@@ -1,9 +1,13 @@
 export default function VSCode() {
   return (
-    <iframe
-      className="size-full bg-[#202020]"
-      src="https://github1s.com/Renovamen/playground-macos/blob/main/README.md"
-      title="VSCode"
-    />
+    <section className="portfolio-app">
+      <header className="portfolio-header">
+        <h1>IDE preview</h1>
+      </header>
+      <p>
+        The custom ASCII OS editor is pending. This preview has no account connection or
+        credential input.
+      </p>
+    </section>
   );
 }

@@ -2,6 +2,10 @@ import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "r
 import type { WindowApplicationId } from "./registry";
 
 const views = {
+  about: lazy(() => import("~/portfolio/About")),
+  projects: lazy(() => import("~/portfolio/Projects")),
+  experience: lazy(() => import("~/portfolio/Experience")),
+  resume: lazy(() => import("~/portfolio/Resume")),
   bear: lazy(() => import("~/components/apps/Bear")),
   typora: lazy(() => import("~/components/apps/Typora")),
   safari: lazy(() => import("~/components/apps/Safari")),
@@ -28,13 +32,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
 }
 
-export default function AppContent({
-  id,
-  width
-}: {
-  id: WindowApplicationId;
-  width: number;
-}) {
+export default function AppContent({ id }: { id: WindowApplicationId }) {
   const View = views[id];
 
   return (
@@ -42,7 +40,7 @@ export default function AppContent({
       <Suspense
         fallback={<div className="p-4 text-sm bg-c-100 text-c-700">Loading…</div>}
       >
-        {id === "safari" ? <views.safari width={width} /> : <View />}
+        <View />
       </Suspense>
     </AppErrorBoundary>
   );

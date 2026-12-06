@@ -1,3 +1,4 @@
+import { projectRepository } from "../portfolio/content.js";
 import { appBarHeight } from "../utils/constants.js";
 
 interface ApplicationMetadata {
@@ -11,6 +12,7 @@ interface ApplicationMetadata {
 export interface WindowApplication extends ApplicationMetadata {
   kind: "window";
   startup?: boolean;
+  portfolio?: boolean;
   defaults: {
     width: number;
     height: number;
@@ -48,13 +50,53 @@ const definitions = [
     action: "launchpad"
   },
   {
+    id: "about",
+    kind: "window",
+    title: "About",
+    icon: "i-lucide:user-round",
+    keywords: ["profile", "biography", "introduction"],
+    pinned: true,
+    portfolio: true,
+    startup: true,
+    defaults: { width: 640, height: 360, offsetX: 230, offsetY: -16 }
+  },
+  {
+    id: "projects",
+    kind: "window",
+    title: "Projects",
+    icon: "i-lucide:folder",
+    keywords: ["software projects", "work", "technology", "ascii os"],
+    pinned: true,
+    portfolio: true,
+    defaults: { width: 860, height: 570 }
+  },
+  {
+    id: "experience",
+    kind: "window",
+    title: "Experience",
+    icon: "i-lucide:briefcase-business",
+    keywords: ["career", "timeline", "employment"],
+    pinned: true,
+    portfolio: true,
+    defaults: { width: 620, height: 400 }
+  },
+  {
+    id: "resume",
+    kind: "window",
+    title: "Résumé",
+    icon: "i-lucide:contact",
+    keywords: ["resume", "cv", "pdf", "download"],
+    pinned: true,
+    portfolio: true,
+    defaults: { width: 700, height: 600 }
+  },
+  {
     id: "bear",
     kind: "window",
     title: "Bear",
     icon: "i-lucide:book-open",
-    keywords: ["about", "projects", "notes"],
+    keywords: ["markdown", "notes"],
     pinned: true,
-    startup: true,
     defaults: { width: 660, height: 460, offsetX: 240, offsetY: -12 }
   },
   {
@@ -118,88 +160,7 @@ const definitions = [
     keywords: ["source", "repository"],
     pinned: true,
     group: "application",
-    href: "https://github.com/Renovamen/playground-macos"
-  },
-  {
-    id: "flint",
-    kind: "external",
-    title: "Flint",
-    icon: "i-lucide:layers",
-    keywords: ["deep learning"],
-    group: "portfolio",
-    href: "https://github.com/Renovamen/flint"
-  },
-  {
-    id: "oh-my-cv",
-    kind: "external",
-    title: "Oh, My CV!",
-    icon: "i-lucide:file-text",
-    keywords: ["curriculum vitae", "markdown"],
-    group: "portfolio",
-    href: "https://ohmycv.app"
-  },
-  {
-    id: "oh-vue-icons",
-    kind: "external",
-    title: "Oh, Vue Icons!",
-    icon: "i-lucide:shapes",
-    keywords: ["vue", "icons"],
-    group: "portfolio",
-    href: "https://oh-vue-icons.js.org"
-  },
-  {
-    id: "gungnir",
-    kind: "external",
-    title: "Gungnir",
-    icon: "i-lucide:paintbrush",
-    keywords: ["vuepress", "theme"],
-    group: "portfolio",
-    href: "https://vuepress-theme-gungnir.vercel.app/"
-  },
-  {
-    id: "what-if",
-    kind: "external",
-    title: "My Notebook",
-    icon: "i-lucide:notebook",
-    keywords: ["blog", "notes"],
-    group: "portfolio",
-    href: "https://note.zxh.io"
-  },
-  {
-    id: "cube",
-    kind: "external",
-    title: "Cube Solver",
-    icon: "i-lucide:box",
-    keywords: ["rubik", "puzzle"],
-    group: "portfolio",
-    href: "https://cube.zxh.io/"
-  },
-  {
-    id: "resume",
-    kind: "external",
-    title: "Résumé",
-    icon: "i-lucide:contact",
-    keywords: ["cv", "career"],
-    group: "portfolio",
-    href: "https://resume.zxh.io/"
-  },
-  {
-    id: "zelda",
-    kind: "external",
-    title: "Webpage for Zelda",
-    icon: "i-lucide:swords",
-    keywords: ["game"],
-    group: "portfolio",
-    href: "https://zelda.zxh.io/"
-  },
-  {
-    id: "fishmail",
-    kind: "external",
-    title: "Fishmail",
-    icon: "i-lucide:mail",
-    keywords: ["mail", "gmail"],
-    group: "portfolio",
-    href: "https://fishmail.vercel.app/"
+    href: projectRepository
   }
 ] as const satisfies readonly ApplicationDefinition[];
 
@@ -217,10 +178,9 @@ export const applications: readonly Application[] = definitions;
 const byId = new Map(applications.map((app) => [app.id, app]));
 
 export const getApplication = (id: string): Application | undefined => byId.get(id);
-export const isPortfolioApplication = (
-  app: Application
-): app is ExternalApplication & { group: "portfolio" } =>
-  app.kind === "external" && app.group === "portfolio";
+export const isPortfolioApplication = (app: Application) =>
+  (app.kind === "window" && app.portfolio === true) ||
+  (app.kind === "external" && app.group === "portfolio");
 
 export const dockApplications = applications.filter((app) => app.pinned);
 export const launchpadApplications = applications.filter(isPortfolioApplication);
