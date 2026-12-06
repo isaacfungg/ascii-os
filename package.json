@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "prepare": "husky",
     "serve": "vite preview --host",
+    "test": "tsc -p tsconfig.test.json && node --test .cache/tests/tests/*.test.js",
     "typecheck": "tsc --noEmit"
   },
   "lint-staged": {
