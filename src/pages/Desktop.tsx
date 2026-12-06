@@ -109,7 +109,7 @@ export default function Desktop(props: SessionActions) {
               minWidth={app.defaults.minWidth}
               minHeight={app.defaults.minHeight}
             >
-              <AppContent id={app.id} width={bounds.width} />
+              <AppContent id={app.id} />
             </AppWindow>
           );
         })}

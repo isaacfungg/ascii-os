@@ -16,10 +16,26 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
   assert.equal(new Set(applications.map((app) => app.id)).size, applications.length);
   assert.deepEqual(
     dockApplications.map((app) => app.id),
-    ["launchpad", "bear", "typora", "safari", "vscode", "facetime", "terminal", "github"]
+    [
+      "launchpad",
+      "about",
+      "projects",
+      "experience",
+      "resume",
+      "bear",
+      "typora",
+      "safari",
+      "vscode",
+      "facetime",
+      "terminal",
+      "github"
+    ]
   );
-  assert.equal(launchpadApplications.length, 9);
-  assert.ok(launchpadApplications.every((app) => app.kind === "external"));
+  assert.deepEqual(
+    launchpadApplications.map((app) => app.id),
+    ["about", "projects", "experience", "resume"]
+  );
+  assert.ok(launchpadApplications.every((app) => app.kind === "window"));
   assert.equal(getApplication("bear")?.kind, "window");
   assert.equal(getApplication("missing"), undefined);
 });
@@ -27,7 +43,7 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
 test("search matches titles, IDs, and individual keywords regardless of case", () => {
   assert.equal(searchApplications("  COMMAND LINE  ")[0]?.id, "terminal");
   assert.equal(searchApplications("resume")[0]?.id, "resume");
-  assert.equal(searchApplications("flint", launchpadApplications)[0]?.id, "flint");
+  assert.equal(searchApplications("career", launchpadApplications)[0]?.id, "experience");
   assert.deepEqual(searchApplications("terminal", launchpadApplications), []);
   assert.deepEqual(searchApplications("no matching app"), []);
 });
@@ -55,13 +71,13 @@ test("launch dispatches windows, shell actions, and external links by ID", () =>
   assert.deepEqual(launch("terminal"), { kind: "window", windowId: "window-1" });
   assert.deepEqual(launch("launchpad", "toggle"), { kind: "shell" });
   assert.deepEqual(launch("launchpad"), { kind: "shell" });
-  assert.deepEqual(launch("flint"), { kind: "external" });
+  assert.deepEqual(launch("github"), { kind: "external" });
   assert.deepEqual(launch("missing"), { kind: "unknown" });
   assert.deepEqual(calls, [
     "window:terminal",
     "shell:launchpad:toggle",
     "shell:launchpad:open",
-    "external:https://github.com/Renovamen/flint"
+    "external:https://github.com/isaacfungg/ascii-os"
   ]);
 });
 

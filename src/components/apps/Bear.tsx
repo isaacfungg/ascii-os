@@ -104,54 +104,40 @@ const Middlebar = ({ items, cur, setContent }: MiddlebarProps) => (
   </ul>
 );
 
-const getRepoURL = (url: string) => {
-  return url.slice(0, -10) + "/";
-};
-
-const fixImageURL = (text: string, contentURL: string): string => {
-  text = text.replace(/&nbsp;/g, "");
-  if (contentURL.indexOf("raw.githubusercontent.com") !== -1) {
-    const repoURL = getRepoURL(contentURL);
-
-    const imgReg = /!\[(.*?)\]\((.*?)\)/;
-    const imgRegGlobal = /!\[(.*?)\]\((.*?)\)/g;
-
-    const imgList = text.match(imgRegGlobal);
-
-    if (imgList) {
-      for (const img of imgList) {
-        const imgURL = (img.match(imgReg) as Array<string>)[2];
-        if (imgURL.indexOf("http") !== -1) continue;
-        const newImgURL = repoURL + imgURL;
-        text = text.replace(imgURL, newImgURL);
-      }
-    }
-  }
-  return text;
-};
-
 const Content = ({ contentID, contentURL }: ContentProps) => {
   const [storeMd, setStoreMd] = useState<{ [key: string]: string }>({});
   const dark = useStore((state) => state.dark);
 
-  const fetchMarkdown = useCallback(
-    (id: string, url: string) => {
-      if (!storeMd[id]) {
-        fetch(url)
-          .then((response) => response.text())
-          .then((text) => {
-            storeMd[id] = fixImageURL(text, url);
-            setStoreMd({ ...storeMd });
-          })
-          .catch((error) => console.error(error));
-      }
-    },
-    [storeMd]
-  );
-
   useEffect(() => {
-    fetchMarkdown(contentID, contentURL);
-  }, [contentID, contentURL, fetchMarkdown]);
+    if (
+      !/^markdown\/[a-z0-9-]+\.md$/.test(contentURL) ||
+      storeMd[contentID] !== undefined
+    )
+      return;
+
+    const controller = new AbortController();
+    fetch(contentURL, {
+      mode: "same-origin",
+      credentials: "omit",
+      redirect: "error",
+      signal: controller.signal
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load bundled note.");
+        return response.text();
+      })
+      .then((text) => setStoreMd((current) => ({ ...current, [contentID]: text })))
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setStoreMd((current) => ({
+            ...current,
+            [contentID]: "Unable to load bundled note."
+          }));
+        }
+      });
+
+    return () => controller.abort();
+  }, [contentID, contentURL, storeMd]);
 
   return (
     <div className="markdown w-2/3 mx-auto px-2 py-6 text-c-700">
@@ -161,7 +147,7 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
           rehypeKatex,
           [rehypeExternalLinks, { target: "_blank", rel: "noopener noreferrer" }]
         ]}
-        components={Highlighter(dark as boolean)}
+        components={{ ...Highlighter(dark), img: ({ alt }) => <span>{alt}</span> }}
       >
         {storeMd[contentID]}
       </ReactMarkdown>

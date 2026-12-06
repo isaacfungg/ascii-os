@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { Editor, rootCtx, defaultValueCtx } from "@milkdown/core";
 import { Milkdown, MilkdownProvider, useEditor } from "@milkdown/react";
 import { commonmark } from "@milkdown/preset-commonmark";
@@ -36,7 +37,20 @@ const MilkdownEditor = () => {
       .use(history)
   );
 
-  return <Milkdown />;
+  const preventNavigation = (event: MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest("a"))
+      event.preventDefault();
+  };
+
+  return (
+    <div
+      className="h-full"
+      onClickCapture={preventNavigation}
+      onAuxClickCapture={preventNavigation}
+    >
+      <Milkdown />
+    </div>
+  );
 };
 
 export default function Typora() {

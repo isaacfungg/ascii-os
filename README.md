@@ -15,6 +15,12 @@ ASCII OS is a premium, minimalist desktop portfolio that pairs modern UI with re
 
 The shell’s palette, spacing, and typography live in [ascii-shell.css](src/styles/ascii-shell.css). The static orbital wallpaper and boot artwork use the same [ASCII frame generator](src/shell/wallpaper.ts). IBM Plex Mono is distributed with its [SIL Open Font License](public/licenses/IBM-Plex-Mono-OFL.txt).
 
+## Portfolio content
+
+Update the profile, projects, career history, and résumé paths in [src/portfolio/content.ts](src/portfolio/content.ts). Missing personal information is displayed as a placeholder. Project screenshots and résumé files are served from [public/portfolio](public/portfolio).
+
+See the [Phase 4A security and privacy review](docs/security-privacy-review.md) for app boundaries and deployment controls.
+
 ## Usage
 
 Clone the repo and install dependencies:

@@ -404,8 +404,7 @@
   color: var(--os-muted);
 }
 
-.os-search-field input,
-.os-input {
+.os-search-field input {
   min-width: 0;
   min-height: var(--os-hit);
   flex: 1;
@@ -593,21 +592,6 @@
   font-size: 28px;
 }
 
-.os-login form,
-.os-password-label {
-  display: grid;
-  gap: var(--os-space-3);
-}
-
-.os-password-label {
-  text-align: left;
-}
-
-.os-input {
-  padding-inline: var(--os-space-2);
-  border: var(--os-line) solid var(--os-border-active);
-}
-
 .os-action {
   display: inline-flex;
   min-height: var(--os-hit);
@@ -672,8 +656,7 @@
     font-size: min(2.5vw, 3.5vh);
   }
 
-  .os-search-field input,
-  .os-input {
+  .os-search-field input {
     font-size: 16px;
   }
 
