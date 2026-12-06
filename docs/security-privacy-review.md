@@ -2,7 +2,7 @@
 
 | Surface | Finding and current behavior |
 | --- | --- |
-| IDE | The GitHub1s frame delegated its content and any account UI to a third party. The IDE now displays a local placeholder. ASCII OS has no GitHub sign-in, OAuth flow, token field, or GitHub API client. |
+| IDE | The GitHub1s frame delegated its content and any account UI to a third party. Phase 4C replaces the placeholder with a bundled Monaco editor. The IDE reads bundled documents and saves scratch files through the same browser-local filesystem used by Terminal and Typora. ASCII OS has no GitHub sign-in, OAuth flow, token field, or GitHub API client. |
 | Browser demo | Arbitrary pages and search queries previously loaded in an unsandboxed frame. The app is now a curated link panel. Its public repository link opens only on activation in a separate tab with opener and referrer isolation. The destination controls its own account behavior. External favicons and automatic searches were removed. |
 | Desktop entry | The old optional password was compared against client configuration. The desktop now uses a plain entry button and has no password setting or credential prompt. |
 | Camera demo | Opening the app previously requested webcam access, and a minimized window could remain mounted with the camera active. The app now displays a local notice. Camera capture code, snapshot state, and the webcam dependency were removed. No microphone or geolocation calls are present. |

@@ -1,0 +1,158 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { editor, KeyCode, KeyMod } from "monaco-editor/editor.js";
+import EditorWorker from "./editor-worker?worker";
+import JsonWorker from "./json-worker?worker";
+import "monaco-editor/languages/definitions/typescript/register.js";
+import "monaco-editor/languages/definitions/javascript/register.js";
+import "monaco-editor/languages/definitions/python/register.js";
+import "monaco-editor/languages/definitions/java/register.js";
+import "monaco-editor/languages/definitions/markdown/register.js";
+import "monaco-editor/languages/features/json/register.js";
+import { editorLanguage, type EditorDocument } from "./documents";
+
+globalThis.MonacoEnvironment = {
+  getWorker: (_id, label) => (label === "json" ? new JsonWorker() : new EditorWorker())
+};
+
+editor.defineTheme("ascii-os", {
+  base: "vs-dark",
+  inherit: true,
+  rules: [
+    { token: "", foreground: "E8E8E8" },
+    { token: "comment", foreground: "A0A0A0", fontStyle: "italic" },
+    { token: "keyword", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "string", foreground: "C8C8C8" },
+    { token: "number", foreground: "B3B3B3" },
+    { token: "type", foreground: "DADADA", fontStyle: "bold" },
+    { token: "invalid", foreground: "FFFFFF", fontStyle: "underline" }
+  ],
+  colors: {
+    "editor.background": "#101010",
+    "editor.foreground": "#E8E8E8",
+    "editorCursor.foreground": "#E8E8E8",
+    "editorLineNumber.foreground": "#858585",
+    "editorLineNumber.activeForeground": "#E8E8E8",
+    "editor.selectionBackground": "#4A4A4A",
+    "editor.inactiveSelectionBackground": "#393939",
+    "editor.lineHighlightBackground": "#191919",
+    "editorIndentGuide.background1": "#333333"
+  }
+});
+
+interface Props {
+  documents: readonly EditorDocument[];
+  active: EditorDocument | undefined;
+  readOnly: boolean;
+  onChange: (path: string, text: string) => void;
+  onSave: (path: string, text: string) => void;
+}
+
+interface OpenModel {
+  model: editor.ITextModel;
+  view?: editor.ICodeEditorViewState | null;
+}
+
+export default function MonacoPane(props: Props) {
+  const element = useRef<HTMLDivElement>(null);
+  const instance = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const models = useRef(new Map<string, OpenModel>());
+  const activePath = useRef<string | undefined>(undefined);
+  const latest = useRef(props);
+  const syncing = useRef(false);
+  const [ready, setReady] = useState(false);
+
+  useLayoutEffect(() => {
+    latest.current = props;
+  });
+
+  useEffect(() => {
+    if (!element.current) return;
+    const cache = models.current;
+    const codeEditor = editor.create(element.current, {
+      model: null,
+      theme: "ascii-os",
+      automaticLayout: true,
+      ariaLabel: "Code editor",
+      fontFamily: '"IBM Plex Mono", monospace',
+      fontSize: 13,
+      lineHeight: 21,
+      minimap: { enabled: false },
+      overviewRulerLanes: 0,
+      scrollBeyondLastLine: false,
+      wordWrap: "on",
+      links: false,
+      readOnly: true,
+      dragAndDrop: false,
+      tabCompletion: "off"
+    });
+    instance.current = codeEditor;
+    const changes = codeEditor.onDidChangeModelContent(() => {
+      const path = activePath.current;
+      const model = codeEditor.getModel();
+      if (path && model && !syncing.current)
+        latest.current.onChange(path, model.getValue());
+    });
+
+    codeEditor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => {
+      const path = activePath.current;
+      const model = codeEditor.getModel();
+      if (path && model) latest.current.onSave(path, model.getValue());
+    });
+    setReady(true);
+
+    return () => {
+      changes.dispose();
+      codeEditor.dispose();
+      for (const { model } of cache.values()) model.dispose();
+      cache.clear();
+      instance.current = null;
+      activePath.current = undefined;
+    };
+  }, []);
+
+  const { active, documents, readOnly } = props;
+  useLayoutEffect(() => {
+    const codeEditor = instance.current;
+    if (!ready || !codeEditor) return;
+    const cache = models.current;
+    const current = activePath.current;
+
+    syncing.current = true;
+    try {
+      if (current !== active?.path) {
+        if (current) {
+          const previous = cache.get(current);
+          if (previous) previous.view = codeEditor.saveViewState();
+        }
+        activePath.current = active?.path;
+        if (active && !cache.has(active.path)) {
+          cache.set(active.path, {
+            model: editor.createModel(active.text, editorLanguage(active.path))
+          });
+        }
+        const next = active ? cache.get(active.path) : undefined;
+        codeEditor.setModel(next?.model ?? null);
+        if (next?.view) codeEditor.restoreViewState(next.view);
+      }
+      if (active) {
+        const model = cache.get(active.path)?.model;
+        if (model && model.getValue() !== active.text) model.setValue(active.text);
+      }
+      const open = new Set(documents.map(({ path }) => path));
+      for (const [path, { model }] of cache) {
+        if (!open.has(path)) {
+          model.dispose();
+          cache.delete(path);
+        }
+      }
+      codeEditor.updateOptions({
+        readOnly,
+        ariaLabel: active ? `Code editor for ${active.path}` : "Code editor"
+      });
+    } finally {
+      syncing.current = false;
+    }
+  }, [active, documents, readOnly, ready]);
+
+  return <div className="ide-monaco" ref={element} hidden={!active} />;
+}

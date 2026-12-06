@@ -120,9 +120,9 @@ const definitions = [
   {
     id: "vscode",
     kind: "window",
-    title: "VSCode",
+    title: "IDE",
     icon: "i-lucide:code-xml",
-    keywords: ["code", "ide", "visual studio code"],
+    keywords: ["code", "ide", "vscode", "visual studio code"],
     pinned: true,
     defaults: { width: 900, height: 600, offsetX: 80, offsetY: -30 }
   },
