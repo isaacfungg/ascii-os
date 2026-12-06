@@ -60,6 +60,7 @@ export default function About() {
         <BracketButton onClick={() => launchApplication("experience")}>
           Experience
         </BracketButton>
+        <BracketButton onClick={() => launchApplication("skills")}>Skills</BracketButton>
         <BracketButton onClick={() => launchApplication("resume")}>Résumé</BracketButton>
       </nav>
     </article>

@@ -39,10 +39,13 @@ interface Experience {
   highlights: readonly string[];
 }
 
+export type SkillCategory = "Languages" | "Frameworks" | "Libraries" | "Developer Tools";
+
 interface PortfolioContent {
   profile: Profile;
   projects: readonly Project[];
   experience: readonly Experience[];
+  skills: Readonly<Record<SkillCategory, readonly string[]>>;
   resume: {
     pdf: string;
     preview: string;
@@ -255,6 +258,30 @@ export const portfolio: PortfolioContent = {
       ]
     }
   ],
+  skills: {
+    Languages: ["C++", "Java", "JavaScript", "Python", "SQL", "TypeScript"],
+    Frameworks: ["React", "React Native", "Node.js", "Express.js", "Django", "JavaFX"],
+    Libraries: [
+      "PyTorch",
+      "NumPy",
+      "pandas",
+      "scikit-learn",
+      "Redux",
+      "JavaParser",
+      "React Flow"
+    ],
+    "Developer Tools": [
+      "Git",
+      "GitHub",
+      "GitHub Actions",
+      "Jest",
+      "JUnit",
+      "MongoDB",
+      "OracleDB",
+      "Playwright",
+      "Vercel"
+    ]
+  },
   resume: {
     pdf: "portfolio/resume-placeholder.pdf",
     preview: "portfolio/resume-placeholder.png",

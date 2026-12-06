@@ -13,6 +13,7 @@ const views = {
   about: lazy(() => import("~/portfolio/About")),
   projects: lazy(() => import("~/portfolio/Projects")),
   experience: lazy(() => import("~/portfolio/Experience")),
+  skills: lazy(() => import("~/portfolio/Skills")),
   resume: lazy(() => import("~/portfolio/Resume")),
   bear: lazy(() => import("~/components/apps/Bear")),
   typora: lazy(() => import("~/components/apps/Typora")),

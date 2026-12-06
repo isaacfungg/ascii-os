@@ -80,6 +80,22 @@ const definitions = [
     defaults: { width: 620, height: 400 }
   },
   {
+    id: "skills",
+    kind: "window",
+    title: "Skills",
+    icon: "i-lucide:cpu",
+    keywords: [
+      "technical skills",
+      "languages",
+      "frameworks",
+      "libraries",
+      "developer tools",
+      "diagnostics"
+    ],
+    portfolio: true,
+    defaults: { width: 1040, height: 585 }
+  },
+  {
     id: "resume",
     kind: "window",
     title: "Résumé",
