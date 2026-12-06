@@ -1,39 +1,31 @@
-import { wallpapers, launchpadApps } from "~/configs";
+import { launchApplication, launchApplicationLink } from "~/apps/launch-application";
+import {
+  launchpadApplications,
+  launchpadSearchApplications,
+  searchApplications
+} from "~/apps/registry";
+import { wallpapers } from "~/configs";
 
-interface LaunchpadProps {
-  show: boolean;
-  toggleLaunchpad: (target: boolean) => void;
-}
-
-const placeholderText = "Search";
-
-export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
+export default function Launchpad() {
   const dark = useStore((state) => state.dark);
-
+  const show = useStore((state) => state.launchpadOpen);
+  const closeLaunchpad = () => useStore.getState().setLaunchpadOpen(false);
   const [searchText, setSearchText] = useState("");
   const [focus, setFocus] = useState(false);
+  const apps = searchText.trim()
+    ? searchApplications(searchText, launchpadSearchApplications)
+    : launchpadApplications;
 
-  const search = () => {
-    if (searchText === "") return launchpadApps;
-    const text = searchText.toLowerCase();
-    const list = launchpadApps.filter((item) => {
-      return (
-        item.title.toLowerCase().includes(text) || item.id.toLowerCase().includes(text)
-      );
-    });
-    return list;
-  };
-
-  const close = show ? "" : "opacity-0 invisible transition-opacity duration-200";
+  const animation = show ? "scale-100 ease-in" : "scale-110 opacity-0 invisible ease-out";
 
   return (
     <div
-      className={`${close} z-30 transform scale-110 size-full fixed overflow-hidden bg-center bg-cover`}
+      className={`${animation} z-30 transform transition duration-200 size-full fixed overflow-hidden bg-center bg-cover`}
       id="launchpad"
       style={{
         backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`
       }}
-      onClick={() => toggleLaunchpad(false)}
+      onClick={closeLaunchpad}
     >
       <div className="size-full absolute bg-gray-900/20 backdrop-blur-2xl">
         <div
@@ -51,7 +43,7 @@ export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
           </div>
           <input
             className="flex-1 min-w-0 no-outline bg-transparent px-1 text-sm text-white"
-            placeholder={placeholderText}
+            placeholder="Search"
             value={searchText}
             onChange={(e) => setSearchText(e.target.value)}
           />
@@ -61,22 +53,43 @@ export default function Launchpad({ show, toggleLaunchpad }: LaunchpadProps) {
           className="max-w-[1100px] mx-auto mt-8 w-full px-4 sm:px-10"
           grid="~ flow-row cols-4 sm:cols-7"
         >
-          {search().map((app) => (
-            <div key={`launchpad-${app.id}`} h="32 sm:36" flex="~ col">
-              <a
-                className="w-14 sm:w-20 mx-auto"
-                href={app.link}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(e) => e.stopPropagation()}
-              >
-                <img src={app.img} alt={app.title} title={app.title} />
-              </a>
-              <span m="t-2 x-auto" text="white xs sm:sm">
-                {app.title}
-              </span>
-            </div>
-          ))}
+          {apps.map((app) => {
+            const image = <img src={app.icon} alt={app.title} title={app.title} />;
+            const className = "w-14 sm:w-20 mx-auto";
+
+            return (
+              <div key={app.id} h="32 sm:36" flex="~ col">
+                {app.kind === "external" ? (
+                  <a
+                    className={className}
+                    href={app.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      launchApplicationLink(event, app.id);
+                    }}
+                  >
+                    {image}
+                  </a>
+                ) : (
+                  <button
+                    className={className}
+                    type="button"
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      launchApplication(app.id);
+                    }}
+                  >
+                    {image}
+                  </button>
+                )}
+                <span m="t-2 x-auto" text="white xs sm:sm">
+                  {app.title}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>

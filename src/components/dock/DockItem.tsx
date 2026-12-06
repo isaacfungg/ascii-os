@@ -8,6 +8,9 @@ import {
   type MotionValue
 } from "framer-motion";
 
+import { launchApplication, launchApplicationLink } from "~/apps/launch-application";
+import type { Application } from "~/apps/registry";
+
 // Hover effect is adopted from https://github.com/PuruVJ/macos-web/blob/main/src/components/dock/DockItem.tsx
 
 const useDockHoverAnimation = (
@@ -65,40 +68,38 @@ const useDockHoverAnimation = (
 };
 
 interface DockItemProps {
-  id: string;
-  title: string;
-  img: string;
+  app: Application;
   mouseX: MotionValue;
-  desktop: boolean;
-  openApp: (id: string) => void;
   isOpen: boolean;
-  link?: string;
   dockSize: number;
   dockMag: number;
 }
 
 export default function DockItem({
-  id,
-  title,
-  img,
+  app,
   mouseX,
-  desktop,
-  openApp,
   isOpen,
-  link,
   dockSize,
   dockMag
 }: DockItemProps) {
+  const { id, title, icon } = app;
   const imgRef = useRef<HTMLImageElement>(null);
   const { width } = useDockHoverAnimation(mouseX, imgRef, dockSize, dockMag);
   const { winWidth } = useWindowSize();
 
+  const image = (
+    <motion.img
+      ref={imgRef}
+      src={icon}
+      alt={title}
+      title={title}
+      draggable={false}
+      style={winWidth < 640 ? {} : { width, willChange: "width" }}
+    />
+  );
+
   return (
-    <li
-      id={`dock-${id}`}
-      onClick={desktop || id === "launchpad" ? () => openApp(id) : () => {}}
-      className="relative flex flex-col justify-end mb-1"
-    >
+    <li id={`dock-${id}`} className="relative flex flex-col justify-end mb-1">
       <p
         className="tooltip absolute inset-x-0 mx-auto w-max rounded-md bg-c-300/80"
         p="x-3 y-1"
@@ -106,26 +107,19 @@ export default function DockItem({
       >
         {title}
       </p>
-      {link ? (
-        <a href={link} target="_blank" rel="noreferrer">
-          <motion.img
-            ref={imgRef}
-            src={img}
-            alt={title}
-            title={title}
-            draggable={false}
-            style={winWidth < 640 ? {} : { width, willChange: "width" }}
-          />
+      {app.kind === "external" ? (
+        <a
+          href={app.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(event) => launchApplicationLink(event, id)}
+        >
+          {image}
         </a>
       ) : (
-        <motion.img
-          ref={imgRef}
-          src={img}
-          alt={title}
-          title={title}
-          draggable={false}
-          style={winWidth < 640 ? {} : { width, willChange: "width" }}
-        />
+        <button type="button" onClick={() => launchApplication(id, "toggle")}>
+          {image}
+        </button>
       )}
       <div
         className={`size-1 mx-auto rounded-full bg-c-800 ${isOpen ? "" : "invisible"}`}

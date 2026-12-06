@@ -1,0 +1,91 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { createStore } from "zustand/vanilla";
+import {
+  applications,
+  dockApplications,
+  getApplication,
+  launchpadApplications,
+  searchApplications
+} from "../src/apps/registry.js";
+import { createApplicationLauncher } from "../src/apps/launcher.js";
+import { nextSearchIndex } from "../src/apps/search-navigation.js";
+import { createWindowSlice, type WindowSlice } from "../src/stores/slices/windows.js";
+
+test("one registry preserves the dock order and the portfolio gallery", () => {
+  assert.equal(new Set(applications.map((app) => app.id)).size, applications.length);
+  assert.deepEqual(
+    dockApplications.map((app) => app.id),
+    ["launchpad", "bear", "typora", "safari", "vscode", "facetime", "terminal", "github"]
+  );
+  assert.equal(launchpadApplications.length, 9);
+  assert.ok(launchpadApplications.every((app) => app.kind === "external"));
+  assert.equal(getApplication("bear")?.kind, "window");
+  assert.equal(getApplication("missing"), undefined);
+});
+
+test("search matches titles, IDs, and individual keywords regardless of case", () => {
+  assert.equal(searchApplications("  COMMAND LINE  ")[0]?.id, "terminal");
+  assert.equal(searchApplications("resume")[0]?.id, "resume");
+  assert.equal(searchApplications("flint", launchpadApplications)[0]?.id, "flint");
+  assert.deepEqual(searchApplications("terminal", launchpadApplications), []);
+  assert.deepEqual(searchApplications("no matching app"), []);
+});
+
+test("keyboard selection is bounded by the current results", () => {
+  assert.equal(nextSearchIndex(0, "ArrowUp", 2), 0);
+  assert.equal(nextSearchIndex(0, "ArrowDown", 2), 1);
+  assert.equal(nextSearchIndex(1, "ArrowDown", 2), 1);
+  assert.equal(nextSearchIndex(1, "ArrowUp", 2), 0);
+  assert.equal(nextSearchIndex(2, "ArrowDown", 1), 0);
+  assert.equal(nextSearchIndex(0, "ArrowDown", 0), 0);
+});
+
+test("launch dispatches windows, shell actions, and external links by ID", () => {
+  const calls: string[] = [];
+  const launch = createApplicationLauncher({
+    openWindow: (app) => {
+      calls.push(`window:${app.id}`);
+      return "window-1";
+    },
+    runShellAction: (action, mode) => calls.push(`shell:${action}:${mode}`),
+    openExternal: (href) => calls.push(`external:${href}`)
+  });
+
+  assert.deepEqual(launch("terminal"), { kind: "window", windowId: "window-1" });
+  assert.deepEqual(launch("launchpad", "toggle"), { kind: "shell" });
+  assert.deepEqual(launch("launchpad"), { kind: "shell" });
+  assert.deepEqual(launch("flint"), { kind: "external" });
+  assert.deepEqual(launch("missing"), { kind: "unknown" });
+  assert.deepEqual(calls, [
+    "window:terminal",
+    "shell:launchpad:toggle",
+    "shell:launchpad:open",
+    "external:https://github.com/Renovamen/flint"
+  ]);
+});
+
+test("launch focuses or restores an unpinned window without changing its geometry", () => {
+  const app = getApplication("terminal");
+  assert.ok(app?.kind === "window");
+  const unpinned = { ...app, pinned: false };
+  const store = createStore<WindowSlice>()(createWindowSlice);
+  const bounds = { x: 30, y: 50, width: 640, height: 400 };
+  const launch = createApplicationLauncher(
+    {
+      openWindow: (entry) => store.getState().openWindow({ appId: entry.id, bounds }),
+      runShellAction: () => assert.fail("unexpected shell action"),
+      openExternal: () => assert.fail("unexpected external link")
+    },
+    (id) => (id === unpinned.id ? unpinned : undefined)
+  );
+
+  const result = launch(unpinned.id);
+  assert.ok(result.kind === "window");
+  const id = result.windowId;
+  store.getState().minimizeWindow(id);
+  assert.deepEqual(launch(unpinned.id), result);
+  assert.equal(store.getState().activeWindowId, id);
+  assert.equal(store.getState().windows[id].mode, "normal");
+  assert.deepEqual(store.getState().windows[id].bounds, bounds);
+});
