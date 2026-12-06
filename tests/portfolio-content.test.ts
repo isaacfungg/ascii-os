@@ -1,3 +1,4 @@
+import { projectArtwork } from "../src/portfolio/project-artwork.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
@@ -95,4 +96,10 @@ test("experience lists the three résumé roles from newest to oldest", () => {
       ["Stay Fresh", "Sep 2023 – Apr 2024"]
     ]
   );
+});
+
+test("every project has distinct locally bundled ASCII artwork", () => {
+  const illustrations = portfolio.projects.map(({ id }) => projectArtwork[id]);
+  assert.ok(illustrations.every((art) => art && art.split("\n").length >= 7));
+  assert.equal(new Set(illustrations).size, portfolio.projects.length);
 });
