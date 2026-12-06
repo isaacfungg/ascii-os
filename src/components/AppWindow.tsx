@@ -1,4 +1,4 @@
-import React from "react";
+import type { ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { appBarHeight } from "~/utils";
 import type { WindowBounds, WindowRecord } from "~/stores/slices/windows";
@@ -50,7 +50,7 @@ interface WindowProps {
   minWidth?: number;
   minHeight?: number;
   z: number;
-  children: React.ReactElement;
+  children: ReactNode;
 }
 
 const TrafficLights = ({ close, disableMax, max, toggleMax, minimize }: TrafficProps) => (
@@ -154,9 +154,7 @@ export default function AppWindow({
         />
         <span className="font-semibold text-c-700">{title}</span>
       </div>
-      <div className="innner-window w-full overflow-y-hidden">
-        {React.cloneElement(children, { width })}
-      </div>
+      <div className="innner-window w-full overflow-y-hidden">{children}</div>
     </Rnd>
   );
 }

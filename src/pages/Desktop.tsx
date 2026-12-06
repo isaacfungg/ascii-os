@@ -1,34 +1,14 @@
 import React from "react";
 import { useShallow } from "zustand/react/shallow";
-import { apps, wallpapers } from "~/configs";
+import AppContent from "~/apps/AppContent";
+import { launchApplication } from "~/apps/launch-application";
+import { applications, getApplication } from "~/apps/registry";
+import { wallpapers } from "~/configs";
 import { getWindowBounds } from "~/stores/slices/windows";
 import { minMarginY } from "~/utils";
 import type { MacActions } from "~/types";
 
-const appsById = new Map(apps.map((app) => [app.id, app]));
-
-function openApp(appId: string) {
-  const app = appsById.get(appId);
-  if (!app?.desktop || !app.content) return;
-
-  const { openWindow, windowWorkspace, dockSize } = useStore.getState();
-  const width = app.width ?? 640;
-  const height = app.height ?? 400;
-
-  openWindow({
-    appId,
-    aspectRatio: app.aspectRatio,
-    bounds: {
-      width,
-      height,
-      x: (windowWorkspace.width - width) / 2 + (app.x ?? 0),
-      y: (windowWorkspace.height - height - dockSize + minMarginY) / 2 + (app.y ?? 0)
-    }
-  });
-}
-
 export default function Desktop(props: MacActions) {
-  const [showLaunchpad, setShowLaunchpad] = useState(false);
   const [spotlight, setSpotlight] = useState(false);
   const [spotlightBtnRef, setSpotlightBtnRef] =
     useState<React.RefObject<HTMLDivElement> | null>(null);
@@ -73,28 +53,21 @@ export default function Desktop(props: MacActions) {
   }, [winWidth, winHeight, dockSize]);
 
   useEffect(() => {
-    for (const app of apps) {
-      if (app.show) openApp(app.id);
+    for (const app of applications) {
+      if (app.kind === "window" && app.startup) launchApplication(app.id);
     }
-    return useStore.getState().resetWindows;
+    return () => {
+      const { resetWindows, setLaunchpadOpen } = useStore.getState();
+      resetWindows();
+      setLaunchpadOpen(false);
+    };
   }, []);
 
   const activeWindow = activeWindowId ? windows[activeWindowId] : undefined;
-  const currentTitle = activeWindow ? appsById.get(activeWindow.appId)?.title : undefined;
+  const currentTitle = activeWindow
+    ? getApplication(activeWindow.appId)?.title
+    : undefined;
   const hideDockAndTopbar = activeWindow?.mode === "maximized";
-  const showApps = Object.fromEntries(
-    Object.values(windows).map((record) => [record.appId, true])
-  );
-
-  const toggleLaunchpad = (target: boolean): void => {
-    const element = document.querySelector<HTMLElement>("#launchpad");
-    if (element) {
-      element.style.transform = target ? "scale(1)" : "scale(1.1)";
-      element.style.transition = target ? "ease-in 0.2s" : "ease-out 0.2s";
-    }
-    setShowLaunchpad(target);
-  };
-
   const toggleSpotlight = (): void => setSpotlight((visible) => !visible);
 
   return (
@@ -120,19 +93,20 @@ export default function Desktop(props: MacActions) {
       {/* Desktop Apps */}
       <div className="absolute inset-0 z-10">
         {Object.values(windows).map((record) => {
-          const app = appsById.get(record.appId);
-          if (!app?.content) return null;
+          const app = getApplication(record.appId);
+          if (app?.kind !== "window") return null;
+          const bounds = getWindowBounds(record, windowWorkspace);
           return (
             <AppWindow
               key={record.id}
               record={record}
               title={app.title}
-              bounds={getWindowBounds(record, windowWorkspace)}
+              bounds={bounds}
               z={windowOrder.indexOf(record.id) + 2}
-              minWidth={app.minWidth}
-              minHeight={app.minHeight}
+              minWidth={app.defaults.minWidth}
+              minHeight={app.defaults.minHeight}
             >
-              {app.content}
+              <AppContent id={app.id} width={bounds.width} />
             </AppWindow>
           );
         })}
@@ -140,25 +114,14 @@ export default function Desktop(props: MacActions) {
 
       {/* Spotlight */}
       {spotlight && spotlightBtnRef && (
-        <Spotlight
-          openApp={openApp}
-          toggleLaunchpad={toggleLaunchpad}
-          toggleSpotlight={toggleSpotlight}
-          btnRef={spotlightBtnRef}
-        />
+        <Spotlight toggleSpotlight={toggleSpotlight} btnRef={spotlightBtnRef} />
       )}
 
       {/* Launchpad */}
-      <Launchpad show={showLaunchpad} toggleLaunchpad={toggleLaunchpad} />
+      <Launchpad />
 
       {/* Dock */}
-      <Dock
-        open={openApp}
-        showApps={showApps}
-        showLaunchpad={showLaunchpad}
-        toggleLaunchpad={toggleLaunchpad}
-        hide={hideDockAndTopbar}
-      />
+      <Dock hide={hideDockAndTopbar} />
     </div>
   );
 }

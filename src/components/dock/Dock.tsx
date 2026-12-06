@@ -1,35 +1,13 @@
 import { useMotionValue } from "framer-motion";
-import { apps } from "~/configs";
+import { dockApplications } from "~/apps/registry";
 
-interface DockProps {
-  open: (id: string) => void;
-  showApps: {
-    [key: string]: boolean;
-  };
-  showLaunchpad: boolean;
-  toggleLaunchpad: (target: boolean) => void;
-  hide: boolean;
-}
-
-export default function Dock({
-  open,
-  showApps,
-  showLaunchpad,
-  toggleLaunchpad,
-  hide
-}: DockProps) {
-  const { dockSize, dockMag } = useStore((state) => ({
+export default function Dock({ hide }: { hide: boolean }) {
+  const { dockSize, dockMag, windows } = useStore((state) => ({
     dockSize: state.dockSize,
-    dockMag: state.dockMag
+    dockMag: state.dockMag,
+    windows: state.windows
   }));
-
-  const openApp = (id: string) => {
-    if (id === "launchpad") toggleLaunchpad(!showLaunchpad);
-    else {
-      toggleLaunchpad(false);
-      open(id);
-    }
-  };
+  const openIds = new Set(Object.values(windows).map((record) => record.appId));
 
   const mouseX = useMotionValue<number | null>(null);
 
@@ -47,17 +25,12 @@ export default function Dock({
           height: `${(dockSize + 15) / 16}rem`
         }}
       >
-        {apps.map((app) => (
+        {dockApplications.map((app) => (
           <DockItem
             key={`dock-${app.id}`}
-            id={app.id}
-            title={app.title}
-            img={app.img}
+            app={app}
             mouseX={mouseX}
-            desktop={app.desktop}
-            openApp={openApp}
-            isOpen={app.desktop && showApps[app.id]}
-            link={app.link}
+            isOpen={openIds.has(app.id)}
             dockSize={dockSize}
             dockMag={dockMag}
           />
