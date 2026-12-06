@@ -1,14 +1,8 @@
-# playground-macos
+# ASCII OS
 
-My portfolio website simulating macOS's GUI: https://portfolio.zxh.me
+A browser desktop that pairs an ASCII wallpaper with windowed portfolio apps, an application dock, and searchable launchers.
 
-Powered by [React](https://reactjs.org/) + [Zustand](https://zustand-demo.pmnd.rs/) + [UnoCSS](https://uno.antfu.me/) + [TypeScript](https://www.typescriptlang.org/) + [Vite](https://vitejs.dev/).
-
-![light mode](./public/screenshots/light.png)
-![dark mode](./public/screenshots/dark.png)
-
-
-&nbsp;
+Built with React, Zustand, UnoCSS, TypeScript, and Vite on the [playground-macos](https://github.com/Renovamen/playground-macos) template.
 
 ## ASCII OS design direction
 
@@ -18,6 +12,8 @@ ASCII OS is a premium, minimalist desktop portfolio that pairs modern UI with re
 - Use minimal monochrome icons and conventional UI controls where they improve usability.
 - Reserve ASCII graphics for wallpapers, boot animations, decorative elements, and interactive experiences. Use conventional layouts and controls for the desktop and apps.
 - Avoid dominant terminal-green palettes, neon effects, glassmorphism, and macOS branding.
+
+The shell’s palette, spacing, and typography live in [ascii-shell.css](src/styles/ascii-shell.css). The static orbital wallpaper and boot artwork use the same [ASCII frame generator](src/shell/wallpaper.ts). IBM Plex Mono is distributed with its [SIL Open Font License](public/licenses/IBM-Plex-Mono-OFL.txt).
 
 ## Usage
 

@@ -7,6 +7,8 @@ import {
   type WindowSlice
 } from "../src/stores/slices/windows.js";
 
+import { appBarHeight } from "../src/utils/constants.js";
+
 const workspace = { width: 1280, height: 720, top: 32, bottom: 65 };
 const bounds = { x: 320, y: 151, width: 640, height: 400 };
 
@@ -107,7 +109,7 @@ test("fixed-aspect windows fit small viewports and cannot maximize", () => {
   assert.equal(state().windows[id].mode, "normal");
   const fitted = getWindowBounds(state().windows[id], { ...workspace, width: 320 });
   assert.equal(fitted.width, 320);
-  assert.ok(Math.abs(fitted.width / (fitted.height - 24) - 1.7) < 0.0001);
+  assert.ok(Math.abs(fitted.width / (fitted.height - appBarHeight) - 1.7) < 0.0001);
 });
 
 test("session reset discards all windows while keeping the current workspace", () => {
@@ -127,6 +129,6 @@ test("even a very short viewport keeps the title bar within its bounds", () => {
   const short = { ...workspace, width: 180, height: 45 };
   const fitted = getWindowBounds(state().windows[id], short);
   assert.ok(fitted.y >= 0);
-  assert.equal(fitted.height, 24);
+  assert.equal(fitted.height, appBarHeight);
   assert.ok(fitted.y + fitted.height <= short.height);
 });

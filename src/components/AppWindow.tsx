@@ -3,90 +3,22 @@ import { Rnd } from "react-rnd";
 import { appBarHeight } from "~/utils";
 import type { WindowBounds, WindowRecord } from "~/stores/slices/windows";
 
-const FullIcon = ({ size }: { size: number }) => (
-  <svg
-    className="icon"
-    viewBox="0 0 13 13"
-    width={size}
-    height={size}
-    xmlns="http://www.w3.org/2000/svg"
-    fillRule="evenodd"
-    clipRule="evenodd"
-    strokeLinejoin="round"
-    strokeMiterlimit={2}
-  >
-    <path d="M9.26 12.03L.006 2.73v9.3H9.26zM2.735.012l9.3 9.3v-9.3h-9.3z" />
-  </svg>
-);
-
-const ExitFullIcon = ({ size }: { size: number }) => (
-  <svg
-    className="icon"
-    viewBox="0 0 19 19"
-    width={size}
-    height={size}
-    xmlns="http://www.w3.org/2000/svg"
-    fillRule="evenodd"
-    clipRule="evenodd"
-    strokeLinejoin="round"
-    strokeMiterlimit={2}
-  >
-    <path d="M18.373 9.23L9.75.606V9.23h8.624zM.6 9.742l8.623 8.624V9.742H.599z" />
-  </svg>
-);
-
-interface TrafficProps {
-  max: boolean;
-  disableMax: boolean;
-  toggleMax: () => void;
-  minimize: () => void;
-  close: () => void;
-}
-
 interface WindowProps {
   record: WindowRecord;
   bounds: WindowBounds;
   title: string;
+  active: boolean;
   minWidth?: number;
   minHeight?: number;
   z: number;
   children: ReactNode;
 }
 
-const TrafficLights = ({ close, disableMax, max, toggleMax, minimize }: TrafficProps) => (
-  <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
-    <button
-      aria-label="Close window"
-      className="window-btn bg-red-500 dark:bg-red-400"
-      onClick={close}
-    >
-      <span className="icon i-gg:close text-[9px]" />
-    </button>
-    <button
-      aria-label="Minimize window"
-      className={`window-btn ${max ? "bg-c-400" : "bg-yellow-500 dark:bg-yellow-400"}`}
-      onClick={minimize}
-      disabled={max}
-    >
-      <span className={`icon i-fe:minus text-[10px] ${max ? "invisible" : ""}`} />
-    </button>
-    <button
-      aria-label={max ? "Restore window" : "Maximize window"}
-      className={`window-btn ${
-        disableMax ? "bg-c-400" : "bg-green-500 dark:bg-green-400"
-      }`}
-      onClick={toggleMax}
-      disabled={disableMax}
-    >
-      {!disableMax && (max ? <ExitFullIcon size={9} /> : <FullIcon size={6} />)}
-    </button>
-  </div>
-);
-
 export default function AppWindow({
   record,
   bounds,
   title,
+  active,
   minWidth,
   minHeight,
   z,
@@ -122,7 +54,7 @@ export default function AppWindow({
       minWidth={Math.min(minWidth ?? 200, width)}
       minHeight={Math.min(minHeight ?? 150, height)}
       dragHandleClassName="window-bar"
-      cancel=".traffic-lights"
+      cancel=".os-window-controls"
       disableDragging={max || minimized}
       enableResizing={!max && !minimized}
       lockAspectRatio={aspectRatio}
@@ -131,30 +63,52 @@ export default function AppWindow({
       onPointerDown={focus}
       onFocus={focus}
       aria-hidden={minimized || undefined}
-      className={`overflow-hidden shadow-lg shadow-black/30 ${
-        max ? "rounded-none" : "rounded-lg border border-gray-500/30"
-      } ${minimized ? "invisible opacity-0" : ""}`}
+      className={`os-window ${active ? "os-window-active" : ""} ${max ? "os-window-maximized" : ""} ${minimized ? "os-window-minimized" : ""}`}
       id={id}
       data-app-id={appId}
     >
       <div
-        className="window-bar relative h-6 text-center bg-c-200"
+        className="window-bar os-window-bar"
         onDoubleClick={(event) => {
-          if (!disableMax && !(event.target as HTMLElement).closest(".traffic-lights")) {
+          if (
+            !disableMax &&
+            !(event.target as HTMLElement).closest(".os-window-controls")
+          ) {
             toggleMax();
           }
         }}
       >
-        <TrafficLights
-          max={max}
-          disableMax={disableMax}
-          toggleMax={toggleMax}
-          minimize={() => useStore.getState().minimizeWindow(id)}
-          close={() => useStore.getState().closeWindow(id)}
-        />
-        <span className="font-semibold text-c-700">{title}</span>
+        <span className="os-window-title">{title}</span>
+        <div className="os-window-controls">
+          <button
+            type="button"
+            aria-label="Minimize window"
+            disabled={max}
+            onClick={() => useStore.getState().minimizeWindow(id)}
+          >
+            <span className="os-icon i-lucide:minus" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label={max ? "Restore window" : "Maximize window"}
+            disabled={disableMax}
+            onClick={toggleMax}
+          >
+            <span
+              className={`os-icon ${max ? "i-lucide:copy" : "i-lucide:square"}`}
+              aria-hidden="true"
+            />
+          </button>
+          <button
+            type="button"
+            aria-label="Close window"
+            onClick={() => useStore.getState().closeWindow(id)}
+          >
+            <span className="os-icon i-lucide:x" aria-hidden="true" />
+          </button>
+        </div>
       </div>
-      <div className="innner-window w-full overflow-y-hidden">{children}</div>
+      <div className="os-window-content">{children}</div>
     </Rnd>
   );
 }

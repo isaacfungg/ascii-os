@@ -8,6 +8,8 @@ import {
   transformerAttributifyJsx
 } from "unocss";
 
+import { applications } from "./src/apps/registry";
+
 const colorReg = (prefix: string) => new RegExp("^" + prefix + "-([0-9a-z]+)(/(\\d+))?$");
 
 const colorAttr = (prefix: string, [, color, , opacity]: RegExpMatchArray) => {
@@ -31,6 +33,7 @@ const colorAttr = (prefix: string, [, color, , opacity]: RegExpMatchArray) => {
 };
 
 export default defineConfig({
+  safelist: applications.map(({ icon }) => icon),
   shortcuts: [
     ["flex-center", "flex items-center justify-center"],
     ["hstack", "flex items-center"],

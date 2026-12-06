@@ -42,7 +42,7 @@ const definitions = [
     id: "launchpad",
     kind: "shell",
     title: "Launchpad",
-    icon: "img/icons/launchpad.png",
+    icon: "i-lucide:layout-grid",
     keywords: ["launcher", "gallery"],
     pinned: true,
     action: "launchpad"
@@ -51,17 +51,17 @@ const definitions = [
     id: "bear",
     kind: "window",
     title: "Bear",
-    icon: "img/icons/bear.png",
+    icon: "i-lucide:book-open",
     keywords: ["about", "projects", "notes"],
     pinned: true,
     startup: true,
-    defaults: { width: 860, height: 500, offsetY: -40 }
+    defaults: { width: 660, height: 460, offsetX: 240, offsetY: -12 }
   },
   {
     id: "typora",
     kind: "window",
     title: "Typora",
-    icon: "img/icons/typora.png",
+    icon: "i-lucide:file-text",
     keywords: ["markdown", "editor"],
     pinned: true,
     defaults: { width: 600, height: 580, offsetY: -20 }
@@ -70,7 +70,7 @@ const definitions = [
     id: "safari",
     kind: "window",
     title: "Safari",
-    icon: "img/icons/safari.png",
+    icon: "i-lucide:globe",
     keywords: ["web", "browser", "bookmarks"],
     pinned: true,
     defaults: { width: 1024, height: 400, minWidth: 375, minHeight: 200, offsetX: -20 }
@@ -79,7 +79,7 @@ const definitions = [
     id: "vscode",
     kind: "window",
     title: "VSCode",
-    icon: "img/icons/vscode.png",
+    icon: "i-lucide:code-xml",
     keywords: ["code", "ide", "visual studio code"],
     pinned: true,
     defaults: { width: 900, height: 600, offsetX: 80, offsetY: -30 }
@@ -88,7 +88,7 @@ const definitions = [
     id: "facetime",
     kind: "window",
     title: "FaceTime",
-    icon: "img/icons/facetime.png",
+    icon: "i-lucide:video",
     keywords: ["camera", "webcam", "photos"],
     pinned: true,
     defaults: {
@@ -105,7 +105,7 @@ const definitions = [
     id: "terminal",
     kind: "window",
     title: "Terminal",
-    icon: "img/icons/terminal.png",
+    icon: "i-lucide:terminal",
     keywords: ["shell", "console", "command line"],
     pinned: true,
     defaults: { width: 640, height: 400 }
@@ -114,7 +114,7 @@ const definitions = [
     id: "github",
     kind: "external",
     title: "Github",
-    icon: "img/icons/github.png",
+    icon: "i-lucide:github",
     keywords: ["source", "repository"],
     pinned: true,
     group: "application",
@@ -124,7 +124,7 @@ const definitions = [
     id: "flint",
     kind: "external",
     title: "Flint",
-    icon: "img/icons/launchpad/flint.png",
+    icon: "i-lucide:layers",
     keywords: ["deep learning"],
     group: "portfolio",
     href: "https://github.com/Renovamen/flint"
@@ -133,7 +133,7 @@ const definitions = [
     id: "oh-my-cv",
     kind: "external",
     title: "Oh, My CV!",
-    icon: "https://ohmycv.app/pwa-512x512.png",
+    icon: "i-lucide:file-text",
     keywords: ["curriculum vitae", "markdown"],
     group: "portfolio",
     href: "https://ohmycv.app"
@@ -142,7 +142,7 @@ const definitions = [
     id: "oh-vue-icons",
     kind: "external",
     title: "Oh, Vue Icons!",
-    icon: "img/icons/launchpad/oh-vue-icons.png",
+    icon: "i-lucide:shapes",
     keywords: ["vue", "icons"],
     group: "portfolio",
     href: "https://oh-vue-icons.js.org"
@@ -151,7 +151,7 @@ const definitions = [
     id: "gungnir",
     kind: "external",
     title: "Gungnir",
-    icon: "img/icons/launchpad/gungnir.png",
+    icon: "i-lucide:paintbrush",
     keywords: ["vuepress", "theme"],
     group: "portfolio",
     href: "https://vuepress-theme-gungnir.vercel.app/"
@@ -160,7 +160,7 @@ const definitions = [
     id: "what-if",
     kind: "external",
     title: "My Notebook",
-    icon: "img/icons/launchpad/notebook.png",
+    icon: "i-lucide:notebook",
     keywords: ["blog", "notes"],
     group: "portfolio",
     href: "https://note.zxh.io"
@@ -169,7 +169,7 @@ const definitions = [
     id: "cube",
     kind: "external",
     title: "Cube Solver",
-    icon: "img/icons/launchpad/cube.png",
+    icon: "i-lucide:box",
     keywords: ["rubik", "puzzle"],
     group: "portfolio",
     href: "https://cube.zxh.io/"
@@ -178,7 +178,7 @@ const definitions = [
     id: "resume",
     kind: "external",
     title: "Résumé",
-    icon: "img/icons/launchpad/resume.png",
+    icon: "i-lucide:contact",
     keywords: ["cv", "career"],
     group: "portfolio",
     href: "https://resume.zxh.io/"
@@ -187,7 +187,7 @@ const definitions = [
     id: "zelda",
     kind: "external",
     title: "Webpage for Zelda",
-    icon: "img/icons/launchpad/zelda.png",
+    icon: "i-lucide:swords",
     keywords: ["game"],
     group: "portfolio",
     href: "https://zelda.zxh.io/"
@@ -196,7 +196,7 @@ const definitions = [
     id: "fishmail",
     kind: "external",
     title: "Fishmail",
-    icon: "img/icons/launchpad/fishmail.png",
+    icon: "i-lucide:mail",
     keywords: ["mail", "gmail"],
     group: "portfolio",
     href: "https://fishmail.vercel.app/"

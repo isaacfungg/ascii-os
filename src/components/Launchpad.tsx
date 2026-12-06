@@ -4,94 +4,104 @@ import {
   launchpadSearchApplications,
   searchApplications
 } from "~/apps/registry";
-import { wallpapers } from "~/configs";
 
 export default function Launchpad() {
-  const dark = useStore((state) => state.dark);
   const show = useStore((state) => state.launchpadOpen);
-  const closeLaunchpad = () => useStore.getState().setLaunchpadOpen(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
   const [searchText, setSearchText] = useState("");
-  const [focus, setFocus] = useState(false);
   const apps = searchText.trim()
     ? searchApplications(searchText, launchpadSearchApplications)
     : launchpadApplications;
 
-  const animation = show ? "scale-100 ease-in" : "scale-110 opacity-0 invisible ease-out";
+  useEffect(() => {
+    if (!show) return;
+    const active = document.activeElement;
+    returnFocus.current =
+      active instanceof HTMLElement && active !== document.body
+        ? active
+        : document.getElementById("dock-launchpad");
+
+    if (matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+    else panelRef.current?.focus();
+  }, [show]);
+
+  const close = () => {
+    useStore.getState().setLaunchpadOpen(false);
+    returnFocus.current?.focus();
+  };
 
   return (
-    <div
-      className={`${animation} z-30 transform transition duration-200 size-full fixed overflow-hidden bg-center bg-cover`}
-      id="launchpad"
-      style={{
-        backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`
-      }}
-      onClick={closeLaunchpad}
-    >
-      <div className="size-full absolute bg-gray-900/20 backdrop-blur-2xl">
-        <div
-          className="mx-auto flex h-7 w-64 mt-5 bg-gray-200/10 border border-gray-200/30 rounded-md"
-          onClick={(e) => e.stopPropagation()}
-          onFocus={() => setFocus(true)}
-          onBlur={() => setFocus(false)}
-        >
-          <div
-            className={`${
-              focus ? "w-6 duration-200" : "w-26 delay-250"
-            } hstack justify-end`}
+    <div className="os-launchpad" hidden={!show} onClick={close}>
+      <section
+        className="os-launchpad-panel"
+        role="dialog"
+        ref={panelRef}
+        tabIndex={-1}
+        aria-labelledby="launchpad-title"
+        onClick={(event) => event.stopPropagation()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") close();
+        }}
+      >
+        <header>
+          <h2 id="launchpad-title">Launchpad</h2>
+          <button
+            className="os-topbar-button"
+            type="button"
+            aria-label="Close Launchpad"
+            onClick={close}
           >
-            <span className="i-bx:search ml-1 text-white" />
-          </div>
+            <span className="os-icon i-lucide:x" aria-hidden="true" />
+          </button>
+        </header>
+        <label className="os-search-field">
+          <span className="os-icon i-lucide:search" aria-hidden="true" />
           <input
-            className="flex-1 min-w-0 no-outline bg-transparent px-1 text-sm text-white"
-            placeholder="Search"
+            type="search"
+            ref={inputRef}
+            aria-label="Search Launchpad"
+            placeholder="Search apps and projects"
             value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
+            onChange={(event) => setSearchText(event.target.value)}
           />
-        </div>
-
-        <div
-          className="max-w-[1100px] mx-auto mt-8 w-full px-4 sm:px-10"
-          grid="~ flow-row cols-4 sm:cols-7"
-        >
+        </label>
+        {apps.length === 0 && (
+          <p className="os-search-empty" role="status">
+            No results
+          </p>
+        )}
+        <ul className="os-launchpad-grid">
           {apps.map((app) => {
-            const image = <img src={app.icon} alt={app.title} title={app.title} />;
-            const className = "w-14 sm:w-20 mx-auto";
+            const content = (
+              <>
+                <span className={`os-icon ${app.icon}`} aria-hidden="true" />
+                <span>{app.title}</span>
+              </>
+            );
 
             return (
-              <div key={app.id} h="32 sm:36" flex="~ col">
+              <li key={app.id}>
                 {app.kind === "external" ? (
                   <a
-                    className={className}
                     href={app.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      launchApplicationLink(event, app.id);
-                    }}
+                    onClick={(event) => launchApplicationLink(event, app.id)}
                   >
-                    {image}
+                    {content}
                   </a>
                 ) : (
-                  <button
-                    className={className}
-                    type="button"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      launchApplication(app.id);
-                    }}
-                  >
-                    {image}
+                  <button type="button" onClick={() => launchApplication(app.id)}>
+                    {content}
                   </button>
                 )}
-                <span m="t-2 x-auto" text="white xs sm:sm">
-                  {app.title}
-                </span>
-              </div>
+              </li>
             );
           })}
-        </div>
-      </div>
+        </ul>
+      </section>
     </div>
   );
 }
