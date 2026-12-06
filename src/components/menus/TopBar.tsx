@@ -1,3 +1,4 @@
+import { AsciiStatus, CharacterEffect } from "~/shell/AsciiUI";
 import { isFullScreen } from "~/utils";
 import { music } from "~/configs";
 import type { RefObject } from "react";
@@ -24,7 +25,7 @@ function Clock() {
       dateTime={date.toISOString()}
       title={clockDate.format(date)}
     >
-      {clockTime.format(date)}
+      <AsciiStatus>{clockTime.format(date)}</AsciiStatus>
     </time>
   );
 }
@@ -89,7 +90,10 @@ export default function TopBar(props: TopBarProps) {
           ref={systemRef}
           onClick={() => togglePanel("system")}
         >
-          <span className="os-icon i-lucide:terminal" aria-hidden="true" />
+          <span className="ascii-prompt" aria-hidden="true">
+            &gt;
+            <CharacterEffect text="_" effect="cursor" />
+          </span>
           <span>ASCII OS</span>
         </button>
         <span className="os-active-app" title={props.title}>

@@ -57,7 +57,7 @@ const definitions = [
     pinned: true,
     portfolio: true,
     startup: true,
-    defaults: { width: 640, height: 360, offsetX: 230, offsetY: -16 }
+    defaults: { width: 720, height: 440, offsetX: 190, offsetY: -16 }
   },
   {
     id: "projects",

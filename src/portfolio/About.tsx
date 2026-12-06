@@ -1,8 +1,22 @@
 import { launchApplication } from "~/apps/launch-application";
+import {
+  AsciiDivider,
+  AsciiIllustration,
+  BracketButton,
+  CharacterEffect
+} from "~/shell/AsciiUI";
 import { portfolio } from "./content";
 
 export default function About() {
   const { profile } = portfolio;
+  const properties = [
+    ["Name", profile.name],
+    ["Role", profile.role],
+    ["Education", profile.education],
+    ["Location", profile.location],
+    ["Interests", profile.interests.join(", ")],
+    ["Current status", profile.status]
+  ];
 
   return (
     <article className="portfolio-app portfolio-about">
@@ -11,26 +25,43 @@ export default function About() {
           src={profile.portrait.src}
           width={profile.portrait.width}
           height={profile.portrait.height}
-          alt="Portrait rendered in ASCII characters"
+          alt="Portrait of Isaac Fung rendered in ASCII characters"
         />
-        <figcaption>ASCII portrait</figcaption>
       </figure>
       <div className="portfolio-introduction">
-        <h1>{profile.name ?? "Name pending"}</h1>
-        <p>{profile.introduction ?? "Personal introduction pending."}</p>
-        <p>Explore software projects, career experience, and a résumé in ASCII OS.</p>
-        <nav className="portfolio-actions" aria-label="Portfolio applications">
-          <button className="os-action" onClick={() => launchApplication("projects")}>
-            Projects
-          </button>
-          <button className="os-action" onClick={() => launchApplication("experience")}>
-            Experience
-          </button>
-          <button className="os-action" onClick={() => launchApplication("resume")}>
-            Résumé
-          </button>
-        </nav>
+        <div className="portfolio-profile-header">
+          <h1 aria-label="isaac@ascii-os">
+            <CharacterEffect text="isaac@ascii-os" effect="typing" />
+            <CharacterEffect text="_" effect="cursor" />
+          </h1>
+          <AsciiIllustration art="////" />
+        </div>
+        <AsciiDivider />
+        <dl className="portfolio-profile-properties">
+          {properties.map(([label, value]) => (
+            <div key={label}>
+              <dt>
+                <span aria-hidden="true">&gt; </span>
+                {label}
+              </dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{profile.introduction}</p>
       </div>
+      <nav className="portfolio-actions" aria-label="Portfolio applications">
+        <BracketButton
+          className="portfolio-profile-primary"
+          onClick={() => launchApplication("projects")}
+        >
+          Projects
+        </BracketButton>
+        <BracketButton onClick={() => launchApplication("experience")}>
+          Experience
+        </BracketButton>
+        <BracketButton onClick={() => launchApplication("resume")}>Résumé</BracketButton>
+      </nav>
     </article>
   );
 }

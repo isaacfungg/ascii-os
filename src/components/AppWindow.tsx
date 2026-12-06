@@ -1,3 +1,5 @@
+import { getApplication } from "~/apps/registry";
+import { AsciiIllustration, BracketButton } from "~/shell/AsciiUI";
 import type { ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { appBarHeight } from "~/utils";
@@ -26,6 +28,7 @@ export default function AppWindow({
 }: WindowProps) {
   const { id, appId, mode, aspectRatio } = record;
   const { x, y, width, height } = bounds;
+  const icon = getApplication(appId)?.icon;
   const max = mode === "maximized";
   const minimized = mode === "minimized";
   const disableMax = aspectRatio !== undefined;
@@ -81,34 +84,34 @@ export default function AppWindow({
           }
         }}
       >
-        <span className="os-window-title">{title}</span>
+        <span className="os-window-title">
+          {icon && <span className={`os-icon ${icon}`} aria-hidden="true" />}
+          <span>{title}</span>
+        </span>
+        <div className="os-window-hatch">
+          <AsciiIllustration art="////////////" />
+        </div>
         <div className="os-window-controls">
-          <button
-            type="button"
+          <BracketButton
             aria-label="Minimize window"
             disabled={max}
             onClick={() => useStore.getState().minimizeWindow(id)}
           >
-            <span className="os-icon i-lucide:minus" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
+            <span aria-hidden="true">−</span>
+          </BracketButton>
+          <BracketButton
             aria-label={max ? "Restore window" : "Maximize window"}
             disabled={disableMax}
             onClick={toggleMax}
           >
-            <span
-              className={`os-icon ${max ? "i-lucide:copy" : "i-lucide:square"}`}
-              aria-hidden="true"
-            />
-          </button>
-          <button
-            type="button"
+            <span aria-hidden="true">{max ? "▣" : "□"}</span>
+          </BracketButton>
+          <BracketButton
             aria-label="Close window"
             onClick={() => useStore.getState().closeWindow(id)}
           >
-            <span className="os-icon i-lucide:x" aria-hidden="true" />
-          </button>
+            <span aria-hidden="true">×</span>
+          </BracketButton>
         </div>
       </div>
       <div className="os-window-content">{children}</div>

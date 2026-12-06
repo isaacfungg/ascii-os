@@ -21,9 +21,10 @@ test("portfolio apps launch as windows and are discoverable through Spotlight", 
   assert.ok(about?.kind === "window" && about.startup);
 });
 
-test("missing personal information is explicit and the resume assets are bundled", () => {
-  assert.equal(portfolio.profile.name, null);
-  assert.equal(portfolio.profile.introduction, null);
+test("the About profile is populated and the résumé placeholder assets are bundled", () => {
+  assert.equal(portfolio.profile.name, "Isaac Fung");
+  assert.match(portfolio.profile.education, /University of British Columbia/);
+  assert.ok(portfolio.profile.introduction.length > 0);
 
   assert.equal(portfolio.resume.placeholder, true);
   assert.equal(

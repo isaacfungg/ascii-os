@@ -1,3 +1,4 @@
+import { AsciiProgress } from "~/shell/AsciiUI";
 import type { Dispatch } from "react";
 import type { SessionEvent, SessionScreen } from "~/shell/session";
 import { orbitalBootMark } from "~/shell/wallpaper";
@@ -24,13 +25,7 @@ export default function Boot({ screen, dispatch }: BootProps) {
         </pre>
         <h1>ASCII OS</h1>
         {screen === "boot" ? (
-          <div
-            className="os-boot-progress"
-            role="progressbar"
-            aria-label="Starting ASCII OS"
-          >
-            <span />
-          </div>
+          <AsciiProgress label="Starting ASCII OS" />
         ) : (
           <button className="os-action" onClick={() => dispatch("power")}>
             {screen === "sleep" ? "Wake desktop" : "Power on"}

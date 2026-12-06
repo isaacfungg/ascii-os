@@ -2,7 +2,7 @@ import { formatPortfolioProjects, portfolio } from "~/portfolio/content";
 import { createVirtualFileSystem } from "./virtual";
 
 export const bundledWorkspaceFiles = {
-  "/about/bio.txt": portfolio.profile.introduction ?? "Personal introduction pending.",
+  "/about/bio.txt": portfolio.profile.introduction,
   "/about/projects.txt": formatPortfolioProjects(),
   "/readme.txt": "ASCII OS. Type help for available commands."
 };

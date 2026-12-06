@@ -1,3 +1,4 @@
+import { AsciiLoading } from "~/shell/AsciiUI";
 import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 
@@ -26,7 +27,7 @@ export default function App() {
       <Suspense
         fallback={
           <main className="os-shell os-entry" role="status">
-            Loading desktop…
+            <AsciiLoading>Loading desktop…</AsciiLoading>
           </main>
         }
       >

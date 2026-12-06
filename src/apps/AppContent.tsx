@@ -1,3 +1,4 @@
+import { AsciiLoading } from "~/shell/AsciiUI";
 import {
   Component,
   lazy,
@@ -43,9 +44,7 @@ export default memo(function AppContent({ id }: { id: WindowApplicationId }) {
 
   return (
     <AppErrorBoundary>
-      <Suspense
-        fallback={<div className="p-4 text-sm bg-c-100 text-c-700">Loading…</div>}
-      >
+      <Suspense fallback={<AsciiLoading>Loading application…</AsciiLoading>}>
         <View />
       </Suspense>
     </AppErrorBoundary>

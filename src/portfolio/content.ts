@@ -1,6 +1,11 @@
 interface Profile {
-  name: string | null;
-  introduction: string | null;
+  name: string;
+  role: string;
+  education: string;
+  location: string;
+  interests: readonly string[];
+  status: string;
+  introduction: string;
   portrait: {
     src: string;
     width: number;
@@ -49,8 +54,14 @@ export const projectRepository = "https://github.com/isaacfungg/ascii-os";
 
 export const portfolio: PortfolioContent = {
   profile: {
-    name: null,
-    introduction: null,
+    name: "Isaac Fung",
+    role: "Software Developer",
+    education: "BSc Computer Science, University of British Columbia",
+    location: "Richmond, BC, Canada",
+    interests: ["Badminton", "Baking", "Golf", "Strategy games"],
+    status: "Studying computer science",
+    introduction:
+      "I build interactive software, from a Rubik’s Cube coach to tools for EEG research.",
     portrait: {
       src: "portfolio/ascii-portrait.webp",
       width: 1580,
