@@ -10,6 +10,15 @@ Powered by [React](https://reactjs.org/) + [Zustand](https://zustand-demo.pmnd.r
 
 &nbsp;
 
+## ASCII OS design direction
+
+ASCII OS is a premium, minimalist desktop portfolio that pairs modern UI with retro computing aesthetics.
+
+- Use black and off-white as the core palette, with monospace typography, thin borders, and clean window layouts.
+- Use minimal monochrome icons and conventional UI controls where they improve usability.
+- Reserve ASCII graphics for wallpapers, boot animations, decorative elements, and interactive experiences. Use conventional layouts and controls for the desktop and apps.
+- Avoid dominant terminal-green palettes, neon effects, glassmorphism, and macOS branding.
+
 ## Usage
 
 Clone the repo and install dependencies:
@@ -60,4 +69,4 @@ pnpm build
 
 ## License
 
-[MIT](MIT)
+[MIT](LICENSE)

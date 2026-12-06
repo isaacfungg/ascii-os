@@ -1,6 +1,7 @@
 import React from "react";
 import { Rnd } from "react-rnd";
-import { minMarginX, minMarginY, appBarHeight } from "~/utils";
+import { appBarHeight } from "~/utils";
+import type { WindowBounds, WindowRecord } from "~/stores/slices/windows";
 
 const FullIcon = ({ size }: { size: number }) => (
   <svg
@@ -35,178 +36,127 @@ const ExitFullIcon = ({ size }: { size: number }) => (
 );
 
 interface TrafficProps {
-  id: string;
   max: boolean;
-  aspectRatio?: number;
-  setMax: (id: string, target?: boolean) => void;
-  setMin: (id: string) => void;
-  close: (id: string) => void;
+  disableMax: boolean;
+  toggleMax: () => void;
+  minimize: () => void;
+  close: () => void;
 }
 
-interface WindowProps extends TrafficProps {
+interface WindowProps {
+  record: WindowRecord;
+  bounds: WindowBounds;
   title: string;
-  min: boolean;
-  width?: number;
-  height?: number;
   minWidth?: number;
   minHeight?: number;
-  x?: number;
-  y?: number;
   z: number;
-  focus: (id: string) => void;
-  children: React.ReactNode;
+  children: React.ReactElement;
 }
 
-interface WindowState {
-  width: number;
-  height: number;
-  x: number;
-  y: number;
-}
+const TrafficLights = ({ close, disableMax, max, toggleMax, minimize }: TrafficProps) => (
+  <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
+    <button
+      aria-label="Close window"
+      className="window-btn bg-red-500 dark:bg-red-400"
+      onClick={close}
+    >
+      <span className="icon i-gg:close text-[9px]" />
+    </button>
+    <button
+      aria-label="Minimize window"
+      className={`window-btn ${max ? "bg-c-400" : "bg-yellow-500 dark:bg-yellow-400"}`}
+      onClick={minimize}
+      disabled={max}
+    >
+      <span className={`icon i-fe:minus text-[10px] ${max ? "invisible" : ""}`} />
+    </button>
+    <button
+      aria-label={max ? "Restore window" : "Maximize window"}
+      className={`window-btn ${
+        disableMax ? "bg-c-400" : "bg-green-500 dark:bg-green-400"
+      }`}
+      onClick={toggleMax}
+      disabled={disableMax}
+    >
+      {!disableMax && (max ? <ExitFullIcon size={9} /> : <FullIcon size={6} />)}
+    </button>
+  </div>
+);
 
-const TrafficLights = ({ id, close, aspectRatio, max, setMax, setMin }: TrafficProps) => {
+export default function AppWindow({
+  record,
+  bounds,
+  title,
+  minWidth,
+  minHeight,
+  z,
+  children
+}: WindowProps) {
+  const { id, appId, mode, aspectRatio } = record;
+  const { x, y, width, height } = bounds;
+  const max = mode === "maximized";
+  const minimized = mode === "minimized";
   const disableMax = aspectRatio !== undefined;
-
-  const closeWindow = (e: React.MouseEvent | React.TouchEvent): void => {
-    e.stopPropagation();
-    close(id);
+  const toggleMax = () => {
+    const { maximizeWindow, restoreWindow } = useStore.getState();
+    if (max) restoreWindow(id);
+    else maximizeWindow(id);
   };
-
-  return (
-    <div className="traffic-lights flex flex-row absolute left-0 space-x-2 pl-2 mt-1.5">
-      <button
-        className="window-btn bg-red-500 dark:bg-red-400"
-        onClick={closeWindow}
-        onTouchEnd={closeWindow}
-      >
-        <span className="icon i-gg:close text-[9px]" />
-      </button>
-      <button
-        className={`window-btn ${max ? "bg-c-400" : "bg-yellow-500 dark:bg-yellow-400"}`}
-        onClick={() => setMin(id)}
-        onTouchEnd={() => setMin(id)}
-        disabled={max}
-      >
-        <span className={`icon i-fe:minus text-[10px] ${max ? "invisible" : ""}`} />
-      </button>
-      <button
-        className={`window-btn ${
-          disableMax ? "bg-c-400" : "bg-green-500 dark:bg-green-400"
-        }`}
-        onClick={() => setMax(id)}
-        onTouchEnd={() => setMax(id)}
-        disabled={disableMax}
-      >
-        {!disableMax && (max ? <ExitFullIcon size={9} /> : <FullIcon size={6} />)}
-      </button>
-    </div>
-  );
-};
-
-const Window = (props: WindowProps) => {
-  const dockSize = useStore((state) => state.dockSize);
-  const { winWidth, winHeight } = useWindowSize();
-
-  const initWidth = Math.min(winWidth, props.width || 640);
-  const initHeight = Math.min(winHeight, props.height || 400);
-
-  const [state, setState] = useState<WindowState>({
-    width: initWidth,
-    height: initHeight,
-    // "+ winWidth" because of the boundary for windows
-    x: winWidth + (winWidth - initWidth) / 2 + (props.x || 0),
-    // "- minMarginY" because of the boundary for windows
-    y: (winHeight - initHeight - dockSize - minMarginY) / 2 + (props.y || 0)
-  });
-
-  useEffect(() => {
-    setState({
-      ...state,
-      width: Math.min(winWidth, state.width),
-      height: Math.min(winHeight, state.height)
-    });
-  }, [winWidth, winHeight]);
-
-  const round = props.max ? "rounded-none" : "rounded-lg";
-  const minimized = props.min
-    ? "opacity-0 invisible transition-opacity duration-300"
-    : "";
-  const border = props.max ? "" : "border border-gray-500/30";
-  const width = props.max ? winWidth : state.width;
-  const height = props.max ? winHeight : state.height;
-  const disableMax = props.aspectRatio !== undefined;
-
-  const children = React.cloneElement(props.children as React.ReactElement, {
-    width: width
-  });
+  const focus = () => useStore.getState().focusWindow(id);
 
   return (
     <Rnd
       bounds="parent"
-      size={{
-        width: width,
-        height: height
+      size={{ width, height }}
+      position={{ x, y }}
+      onDragStop={(_event, position) => {
+        useStore.getState().moveWindow(id, { x: position.x, y: position.y });
       }}
-      position={{
-        x: props.max
-          ? winWidth // because of boundary
-          : Math.min(
-              // "winWidth * 2" because of the boundary for windows
-              winWidth * 2 - minMarginX,
-              Math.max(
-                // "+ winWidth" because we add a boundary for windows
-                winWidth - state.width + minMarginX,
-                state.x
-              )
-            ),
-        y: props.max
-          ? -minMarginY // because of boundary
-          : Math.min(
-              // "- minMarginY" because of the boundary for windows
-              winHeight - minMarginY - (dockSize + 15 + minMarginY),
-              Math.max(0, state.y)
-            )
-      }}
-      onDragStop={(e, d) => {
-        setState({ ...state, x: d.x, y: d.y });
-      }}
-      onResizeStop={(e, direction, ref, delta, position) => {
-        setState({
-          ...state,
-          width: parseInt(ref.style.width),
-          height: parseInt(ref.style.height),
-          ...position
+      onResizeStop={(_event, _direction, element, _delta, position) => {
+        useStore.getState().resizeWindow(id, {
+          ...position,
+          width: element.offsetWidth,
+          height: element.offsetHeight
         });
       }}
-      minWidth={props.minWidth ? props.minWidth : 200}
-      minHeight={props.minHeight ? props.minHeight : 150}
+      minWidth={Math.min(minWidth ?? 200, width)}
+      minHeight={Math.min(minHeight ?? 150, height)}
       dragHandleClassName="window-bar"
-      disableDragging={props.max}
-      enableResizing={!props.max}
-      lockAspectRatio={props.aspectRatio}
-      lockAspectRatioExtraHeight={props.aspectRatio ? appBarHeight : undefined}
-      style={{ zIndex: props.z }}
-      onMouseDown={() => props.focus(props.id)}
-      className={`overflow-hidden ${round} ${border} shadow-lg shadow-black/30 ${minimized}`}
-      id={`window-${props.id}`}
+      cancel=".traffic-lights"
+      disableDragging={max || minimized}
+      enableResizing={!max && !minimized}
+      lockAspectRatio={aspectRatio}
+      lockAspectRatioExtraHeight={aspectRatio ? appBarHeight : undefined}
+      style={{ zIndex: z }}
+      onPointerDown={focus}
+      onFocus={focus}
+      aria-hidden={minimized || undefined}
+      className={`overflow-hidden shadow-lg shadow-black/30 ${
+        max ? "rounded-none" : "rounded-lg border border-gray-500/30"
+      } ${minimized ? "invisible opacity-0" : ""}`}
+      id={id}
+      data-app-id={appId}
     >
       <div
         className="window-bar relative h-6 text-center bg-c-200"
-        onDoubleClick={() => !disableMax && props.setMax(props.id)}
+        onDoubleClick={(event) => {
+          if (!disableMax && !(event.target as HTMLElement).closest(".traffic-lights")) {
+            toggleMax();
+          }
+        }}
       >
         <TrafficLights
-          id={props.id}
-          max={props.max}
-          aspectRatio={props.aspectRatio}
-          setMax={props.setMax}
-          setMin={props.setMin}
-          close={props.close}
+          max={max}
+          disableMax={disableMax}
+          toggleMax={toggleMax}
+          minimize={() => useStore.getState().minimizeWindow(id)}
+          close={() => useStore.getState().closeWindow(id)}
         />
-        <span className="font-semibold text-c-700">{props.title}</span>
+        <span className="font-semibold text-c-700">{title}</span>
       </div>
-      <div className="innner-window w-full overflow-y-hidden">{children}</div>
+      <div className="innner-window w-full overflow-y-hidden">
+        {React.cloneElement(children, { width })}
+      </div>
     </Rnd>
   );
-};
-
-export default Window;
+}

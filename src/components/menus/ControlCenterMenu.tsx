@@ -4,15 +4,15 @@ import "react-rangeslider/lib/index.css";
 import { music } from "~/configs";
 
 interface SliderProps {
-  icon: string;
+  icon: React.ReactNode;
   value: number;
   setValue: (value: number) => void;
 }
 
 const SliderComponent = ({ icon, value, setValue }: SliderProps) => (
   <div className="slider flex">
-    <div className="size-7 flex-center bg-c-100" border="t l b c-300 rounded-l-full">
-      <span className={icon} text="xs c-500" />
+    <div className="size-7 flex-center bg-c-100 border-t border-l border-b border-c-300 rounded-l-full">
+      {icon}
     </div>
     <Slider
       min={1}
@@ -67,9 +67,8 @@ export default function ControlCenterMenu({
 
   return (
     <div
-      className="w-80 h-96 max-w-full shadow-menu p-2.5 text-c-black bg-c-100/70"
+      className="w-80 h-96 max-w-full shadow-menu p-2.5 text-c-black bg-c-100/70 border border-menu rounded-2xl"
       pos="fixed top-9.5 right-0 sm:right-1.5"
-      border="~ menu rounded-2xl"
       grid="~ cols-4 rows-5 gap-2"
       ref={controlCenterRef}
     >
@@ -139,11 +138,19 @@ export default function ControlCenterMenu({
       </div>
       <div className="cc-grid col-span-4 px-2.5 py-2 space-y-1 flex flex-col justify-around">
         <span className="font-medium ml-0.5">Display</span>
-        <SliderComponent icon="i-ion:sunny" value={brightness} setValue={setBrightness} />
+        <SliderComponent
+          icon={<span className="i-ion:sunny text-xs text-c-500" />}
+          value={brightness}
+          setValue={setBrightness}
+        />
       </div>
       <div className="cc-grid col-span-4 px-2.5 py-2 space-y-1 flex flex-col justify-around">
         <span className="font-medium ml-0.5">Sound</span>
-        <SliderComponent icon="i-ion:volume-high" value={volume} setValue={setVolume} />
+        <SliderComponent
+          icon={<span className="i-ion:volume-high text-xs text-c-500" />}
+          value={volume}
+          setValue={setVolume}
+        />
       </div>
       <div className="cc-grid col-span-4 hstack space-x-2.5" p="y-2 l-2 r-4">
         <img className="w-12 rounded-lg" src={music.cover} alt="cover art" />
