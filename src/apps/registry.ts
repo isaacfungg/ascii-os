@@ -106,6 +106,15 @@ const definitions = [
     defaults: { width: 700, height: 600 }
   },
   {
+    id: "contact",
+    kind: "window",
+    title: "Contact",
+    icon: "i-lucide:radio",
+    keywords: ["email", "linkedin", "social links", "communication"],
+    portfolio: true,
+    defaults: { width: 900, height: 510 }
+  },
+  {
     id: "bear",
     kind: "window",
     title: "Bear",

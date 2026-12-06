@@ -32,7 +32,7 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
   );
   assert.deepEqual(
     launchpadApplications.map((app) => app.id),
-    ["about", "projects", "experience", "skills", "resume"]
+    ["about", "projects", "experience", "skills", "resume", "contact"]
   );
   assert.ok(launchpadApplications.every((app) => app.kind === "window"));
   assert.equal(getApplication("bear")?.kind, "window");
@@ -44,6 +44,7 @@ test("search matches titles, IDs, and individual keywords regardless of case", (
   assert.equal(searchApplications("  COMMAND LINE  ")[0]?.id, "terminal");
   assert.equal(searchApplications("resume")[0]?.id, "resume");
   assert.equal(searchApplications("diagnostics")[0]?.id, "skills");
+  assert.equal(searchApplications("communication")[0]?.id, "contact");
   assert.equal(searchApplications("career", launchpadApplications)[0]?.id, "experience");
   assert.deepEqual(searchApplications("terminal", launchpadApplications), []);
   assert.deepEqual(searchApplications("no matching app"), []);

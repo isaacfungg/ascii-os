@@ -46,6 +46,7 @@ interface PortfolioContent {
   projects: readonly Project[];
   experience: readonly Experience[];
   skills: Readonly<Record<SkillCategory, readonly string[]>>;
+  contact: { email: string; github: string; linkedin: string };
   resume: {
     pdf: string;
     preview: string;
@@ -281,6 +282,11 @@ export const portfolio: PortfolioContent = {
       "Playwright",
       "Vercel"
     ]
+  },
+  contact: {
+    email: "isaacfungg@gmail.com",
+    github: "https://github.com/isaacfungg",
+    linkedin: "https://www.linkedin.com/in/isaac-fung-130ab1270/"
   },
   resume: {
     pdf: "portfolio/resume-placeholder.pdf",
