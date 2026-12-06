@@ -35,6 +35,7 @@ interface Experience {
   role: string;
   organization: string;
   period: string;
+  technologies: readonly string[];
   highlights: readonly string[];
 }
 
@@ -212,6 +213,7 @@ export const portfolio: PortfolioContent = {
       role: "Undergraduate Research Assistant",
       organization: "BC Children’s Hospital Research Institute",
       period: "Sep 2024 – Dec 2024",
+      technologies: ["UNeXt", "Slurm", "SSH"],
       highlights: [
         "Trained UNeXt to segment kidney cortex and pyramids on 698 ultrasound images. Five-fold cross-validation yielded Dice scores of 0.75 and 0.67, respectively.",
         "Automated a hyperparameter grid search on UBC ARC Sockeye with SSH and Slurm.",
@@ -223,6 +225,7 @@ export const portfolio: PortfolioContent = {
       role: "Undergraduate Research Assistant",
       organization: "University of British Columbia",
       period: "May 2024 – Aug 2024",
+      technologies: ["Python", "PsychoPy"],
       highlights: [
         "Built a Python and PsychoPy experiment platform that presented 24,000 visual stimuli at 20 images per second for EEG studies.",
         "Used preloading, caching, and multithreaded loading to eliminate dropped frames and cut image load time from 40 ms to 5 ms.",
@@ -234,6 +237,16 @@ export const portfolio: PortfolioContent = {
       role: "Software Developer Intern",
       organization: "Stay Fresh",
       period: "Sep 2023 – Apr 2024",
+      technologies: [
+        "React Native",
+        "TypeScript",
+        "Redux",
+        "Express",
+        "MongoDB",
+        "Shopify Storefront API",
+        "Jest",
+        "React Native Testing Library"
+      ],
       highlights: [
         "Built a sneaker e-commerce app with React Native, TypeScript, and Redux for cart state and product browsing.",
         "Designed Express REST APIs backed by MongoDB for product search, filters, wishlists, and user profiles.",

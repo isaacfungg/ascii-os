@@ -1,0 +1,100 @@
+.experience-app {
+  display: grid;
+  align-content: start;
+  gap: var(--os-space-3);
+  background: var(--os-bg);
+}
+
+.experience-app > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--os-space-3);
+}
+
+.experience-app > header pre { color: var(--os-muted); }
+.experience-layout { display: grid; gap: var(--os-space-3); }
+
+.experience-history {
+  min-width: 0;
+  margin-inline-start: var(--os-space-2);
+  border-inline-start: 1px dashed var(--ascii-frame-active);
+}
+
+.experience-history > li {
+  position: relative;
+  padding-inline-start: var(--os-space-4);
+}
+
+.experience-history > li + li { margin-block-start: var(--os-space-2); }
+
+.experience-node {
+  position: absolute;
+  inset: 9px auto auto -0.5ch;
+  color: var(--os-text);
+  background: var(--os-bg);
+  line-height: 1;
+}
+
+.experience-entry summary {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  min-height: 44px;
+  padding: 4px var(--os-space-6) 5px 5px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  list-style: none;
+}
+
+.experience-entry summary::-webkit-details-marker { display: none; }
+
+.experience-entry summary:hover { background: var(--os-raised); }
+
+.experience-entry summary:focus-visible {
+  outline: 1px dashed var(--os-text);
+  outline-offset: -2px;
+}
+
+.experience-entry[open] summary { border-color: var(--os-border); }
+.experience-period { color: var(--os-muted); font-size: 11px; }
+.experience-role { font-weight: 600; line-height: 1.35; }
+.experience-organization { color: var(--os-muted); font-size: 12px; }
+
+.experience-toggle {
+  position: absolute;
+  inset: 4px 5px auto auto;
+  color: var(--os-muted);
+}
+
+.experience-toggle::before { content: "[+]"; }
+.experience-entry[open] .experience-toggle::before { content: "[-]"; }
+
+.experience-detail {
+  display: grid;
+  gap: var(--os-space-2);
+  padding: var(--os-space-2) 5px;
+}
+
+.experience-detail .portfolio-stack li { padding-inline: 3px; }
+.experience-detail .portfolio-detail-list { margin-block: 0; }
+
+.experience-landscape {
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  color: var(--os-muted);
+}
+
+.experience-landscape pre {
+  font-size: clamp(7px, 1.35cqw, 10px);
+  line-height: 1.04;
+}
+
+@container app-window (min-width: 560px) {
+  .experience-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+}
+
+@container app-window (max-width: 379px) {
+  .experience-app > header pre { display: none; }
+}
