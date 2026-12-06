@@ -27,6 +27,12 @@ Type `help` for the supported commands. Use `mkdir /scratch/notes`, `echo hello 
 
 Bundled virtual files are read-only. Scratch files and directories are stored locally in the current browser and deployment path. Typora can explicitly load and save `/scratch/notes.md`. Run `resetfs --confirm` to clear scratch only. The terminal does not invoke an operating-system shell or access disk, network, or repository APIs.
 
+## IDE
+
+Open **IDE** from the dock or run `open vscode` in Terminal. Use Explorer to create a scratch file or folder. Saved files are available immediately in Terminal and persist in the current browser. Unsaved tabs stay in memory until saved or discarded. Select **Save** or press Ctrl/Cmd+S. If another app changes a file with unsaved edits, the IDE keeps your draft and asks you to reload the file before saving.
+
+The IDE bundles Monaco and its workers with the application. [Monaco license](public/licenses/Monaco-Editor-MIT.txt).
+
 ## Usage
 
 Clone the repo and install dependencies:

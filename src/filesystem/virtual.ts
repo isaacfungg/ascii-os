@@ -95,6 +95,11 @@ export function createVirtualFileSystem(
 
   let scratch = loadScratch(storage);
   const listeners = new Set<() => void>();
+  let revision = 0;
+  const publish = () => {
+    revision++;
+    for (const notify of listeners) notify();
+  };
   const get = (path: string) => bundled.get(path) ?? scratch.get(path);
   const beforeWrite = (path: string) => {
     if (!inScratch(path)) return readOnly;
@@ -112,7 +117,7 @@ export function createVirtualFileSystem(
     } catch {
       warning = "Changed in memory. Browser storage could not be updated.";
     }
-    for (const notify of listeners) notify();
+    publish();
     return warning;
   }
 
@@ -144,6 +149,7 @@ export function createVirtualFileSystem(
         type: get(child)!.type
       }));
     },
+    revision: () => revision,
     subscribe(listener: () => void) {
       listeners.add(listener);
       return () => {
@@ -152,7 +158,7 @@ export function createVirtualFileSystem(
     },
     refresh() {
       scratch = loadScratch(storage);
-      for (const notify of listeners) notify();
+      publish();
     },
     touch: (path: string) => create(path, { type: "file", text: "" }),
     mkdir: (path: string) => create(path, { type: "directory" }),

@@ -9,6 +9,7 @@ const resourcePolicy = [
   "base-uri 'none'",
   "object-src 'none'",
   "frame-src 'none'",
+  "worker-src 'self'",
   "form-action 'none'",
   "font-src 'self'",
   "img-src 'self' data:",
