@@ -1,11 +1,14 @@
+import { memo, useMemo } from "react";
 import { createStarfield, orbitalWallpaper } from "./wallpaper";
 
-export default function AsciiWallpaper() {
-  const { winWidth, winHeight } = useWindowSize();
-  const stars = useMemo(
-    () => createStarfield(winWidth, winHeight),
-    [winWidth, winHeight]
-  );
+export default memo(function AsciiWallpaper({
+  width,
+  height
+}: {
+  width: number;
+  height: number;
+}) {
+  const stars = useMemo(() => createStarfield(width, height), [width, height]);
 
   return (
     <div className="os-wallpaper" aria-hidden="true">
@@ -19,4 +22,4 @@ export default function AsciiWallpaper() {
       <pre className="os-wallpaper-planet">{orbitalWallpaper}</pre>
     </div>
   );
-}
+});

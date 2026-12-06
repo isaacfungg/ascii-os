@@ -7,10 +7,13 @@ export default function About() {
   return (
     <article className="portfolio-app portfolio-about">
       <figure className="portfolio-portrait">
-        <pre role="img" aria-label="ASCII portrait placeholder">
-          {profile.portrait}
-        </pre>
-        <figcaption>Portrait placeholder</figcaption>
+        <img
+          src={profile.portrait.src}
+          width={profile.portrait.width}
+          height={profile.portrait.height}
+          alt="Portrait rendered in ASCII characters"
+        />
+        <figcaption>ASCII portrait</figcaption>
       </figure>
       <div className="portfolio-introduction">
         <h1>{profile.name ?? "Name pending"}</h1>

@@ -1,5 +1,4 @@
 import { projectRepository } from "../portfolio/content.js";
-import { appBarHeight } from "../utils/constants.js";
 
 interface ApplicationMetadata {
   id: string;
@@ -125,23 +124,6 @@ const definitions = [
     keywords: ["code", "ide", "vscode", "visual studio code"],
     pinned: true,
     defaults: { width: 900, height: 600, offsetX: 80, offsetY: -30 }
-  },
-  {
-    id: "facetime",
-    kind: "window",
-    title: "FaceTime",
-    icon: "i-lucide:video",
-    keywords: ["camera", "webcam", "photos"],
-    pinned: true,
-    defaults: {
-      width: 500 * 1.7,
-      height: 500 + appBarHeight,
-      minWidth: 350 * 1.7,
-      minHeight: 350 + appBarHeight,
-      offsetX: -80,
-      offsetY: 20
-    },
-    capabilities: { aspectRatio: 1.7 }
   },
   {
     id: "terminal",

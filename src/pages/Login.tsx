@@ -7,9 +7,10 @@ export default function Login({
   restart,
   shutDown
 }: SessionActions) {
+  const { winWidth, winHeight } = useWindowSize();
   return (
     <main className="os-shell os-entry os-login">
-      <AsciiWallpaper />
+      <AsciiWallpaper width={winWidth} height={winHeight} />
       <section className="os-entry-content os-login-panel">
         <span className="os-entry-icon i-lucide:terminal" aria-hidden="true" />
         <h1>ASCII OS</h1>

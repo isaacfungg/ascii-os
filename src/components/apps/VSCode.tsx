@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { workspace } from "~/filesystem/workspace";
 import Explorer from "~/ide/Explorer";
-import MonacoPane from "~/ide/MonacoPane";
 import {
   childPath,
   editorLanguage,
@@ -14,7 +13,10 @@ import {
   saveDocument,
   type EditorDocument
 } from "~/ide/documents";
+import { keepDialogFocus } from "~/utils/dialog-focus";
 import "~/styles/ide.css";
+
+const MonacoPane = lazy(() => import("~/ide/MonacoPane"));
 
 type Operation =
   | { kind: "file" | "folder"; directory: string }
@@ -38,6 +40,7 @@ export default function VSCode() {
     return initial ? [initial] : [];
   });
   const [activePath, setActivePath] = useState<string | undefined>("/readme.txt");
+  const [editorEnabled, setEditorEnabled] = useState(false);
   const [folder, setFolder] = useState("/scratch");
   const [expanded, setExpanded] = useState(() => new Set(["/scratch"]));
   const [explorerOpen, setExplorerOpen] = useState(true);
@@ -69,6 +72,7 @@ export default function VSCode() {
     if (!document) return;
     if (!existing) setDocuments((open) => [...open, document]);
     setActivePath(path);
+    setEditorEnabled(true);
     setFolder(fileParent(path));
     setMessage("");
     if ((root.current?.clientWidth ?? 0) < 600) setExplorerOpen(false);
@@ -289,7 +293,36 @@ export default function VSCode() {
           </aside>
         )}
         <div className="ide-editor">
-          <div className="ide-tabs" role="tablist" aria-label="Open files">
+          <div
+            className="ide-tabs"
+            role="tablist"
+            aria-label="Open files"
+            onKeyDown={(event) => {
+              if (
+                !(event.target instanceof HTMLButtonElement) ||
+                event.target.getAttribute("role") !== "tab"
+              )
+                return;
+              const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+              if (!keys.includes(event.key)) return;
+              const index = documents.findIndex(({ path }) => path === activePath);
+              const count = documents.length;
+              const offsets = {
+                ArrowLeft: (index + count - 1) % count,
+                ArrowRight: (index + 1) % count,
+                Home: 0,
+                End: count - 1
+              };
+              const next = offsets[event.key as keyof typeof offsets];
+              const tab =
+                event.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[
+                  next
+                ];
+              event.preventDefault();
+              selectFile(documents[next].path);
+              tab?.focus();
+            }}
+          >
             {documents.map((document) => (
               <div
                 className="ide-tab"
@@ -299,6 +332,7 @@ export default function VSCode() {
                 <button
                   type="button"
                   role="tab"
+                  tabIndex={document.path === activePath ? 0 : -1}
                   aria-selected={document.path === activePath}
                   title={document.path}
                   onClick={() => selectFile(document.path)}
@@ -325,19 +359,42 @@ export default function VSCode() {
           </div>
           <div className="ide-code">
             {!active && <p className="ide-empty">Open a file from Explorer.</p>}
-            <MonacoPane
-              active={active}
-              documents={documents}
-              readOnly={!writable}
-              onChange={(path, text) =>
-                setDocuments((open) =>
-                  open.map((document) =>
-                    document.path === path ? { ...document, text } : document
-                  )
-                )
-              }
-              onSave={save}
-            />
+            {editorEnabled ? (
+              <Suspense
+                fallback={
+                  <p className="ide-empty" role="status">
+                    Loading editor…
+                  </p>
+                }
+              >
+                <MonacoPane
+                  active={active}
+                  documents={documents}
+                  readOnly={!writable}
+                  onChange={(path, text) =>
+                    setDocuments((open) =>
+                      open.map((document) =>
+                        document.path === path ? { ...document, text } : document
+                      )
+                    )
+                  }
+                  onSave={save}
+                />
+              </Suspense>
+            ) : (
+              active && (
+                <div className="ide-preview">
+                  <pre>{active.text}</pre>
+                  <button
+                    type="button"
+                    className="os-action"
+                    onClick={() => setEditorEnabled(true)}
+                  >
+                    Open in editor
+                  </button>
+                </div>
+              )
+            )}
           </div>
         </div>
       </div>
@@ -368,19 +425,8 @@ export default function VSCode() {
               if (event.key === "Escape") {
                 event.stopPropagation();
                 finish();
-              } else if (event.key === "Tab") {
-                const controls = Array.from(
-                  event.currentTarget.querySelectorAll<HTMLElement>("input, button")
-                );
-                const first = controls[0];
-                const last = controls.at(-1);
-                if (event.shiftKey && event.target === first && last) {
-                  event.preventDefault();
-                  last.focus();
-                } else if (!event.shiftKey && event.target === last && first) {
-                  event.preventDefault();
-                  first.focus();
-                }
+              } else {
+                keepDialogFocus(event);
               }
             }}
             onSubmit={(event) => {

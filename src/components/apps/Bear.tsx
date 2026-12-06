@@ -1,12 +1,8 @@
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import rehypeKatex from "rehype-katex";
-import rehypeExternalLinks from "rehype-external-links";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { dracula, prism } from "react-syntax-highlighter/dist/esm/styles/prism";
 import bear from "~/configs/bear";
 import type { BearMdData } from "~/types";
+import "~/styles/bear.css";
 
 interface ContentProps {
   contentID: string;
@@ -29,33 +25,6 @@ interface BearState extends ContentProps {
   curMidbar: number;
   midbarList: BearMdData[];
 }
-
-const Highlighter = (dark: boolean): any => {
-  interface codeProps {
-    node: any;
-    inline: boolean;
-    className: string;
-    children: any;
-  }
-
-  return {
-    code({ node, inline, className, children, ...props }: codeProps) {
-      const match = /language-(\w+)/.exec(className || "");
-      return !inline && match ? (
-        <SyntaxHighlighter
-          style={dark ? dracula : prism}
-          language={match[1]}
-          PreTag="div"
-          {...props}
-        >
-          {String(children).replace(/\n$/, "")}
-        </SyntaxHighlighter>
-      ) : (
-        <code className={className}>{children}</code>
-      );
-    }
-  };
-};
 
 const Sidebar = ({ cur, setMidBar }: SidebarProps) => (
   <ul className="bear-categories">
@@ -106,7 +75,6 @@ const Middlebar = ({ items, cur, setContent }: MiddlebarProps) => (
 
 const Content = ({ contentID, contentURL }: ContentProps) => {
   const [storeMd, setStoreMd] = useState<{ [key: string]: string }>({});
-  const dark = useStore((state) => state.dark);
 
   useEffect(() => {
     if (
@@ -142,12 +110,15 @@ const Content = ({ contentID, contentURL }: ContentProps) => {
   return (
     <div className="markdown w-2/3 mx-auto px-2 py-6 text-c-700">
       <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[
-          rehypeKatex,
-          [rehypeExternalLinks, { target: "_blank", rel: "noopener noreferrer" }]
-        ]}
-        components={{ ...Highlighter(dark), img: ({ alt }) => <span>{alt}</span> }}
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ href, children }) => (
+            <a href={href} target="_blank" rel="noopener noreferrer">
+              {children}
+            </a>
+          ),
+          img: ({ alt }) => <span>{alt}</span>
+        }}
       >
         {storeMd[contentID]}
       </ReactMarkdown>
@@ -184,7 +155,7 @@ const Bear = () => {
   };
 
   return (
-    <div className="bear font-avenir flex h-full">
+    <div className="bear flex h-full">
       <div className="bear-sidebar w-44 overflow-auto bg-gray-700">
         <Sidebar cur={state.curSidebar} setMidBar={setMidBar} />
       </div>

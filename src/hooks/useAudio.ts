@@ -1,79 +1,43 @@
-export interface HTMLAudioState {
-  volume: number;
-  playing: boolean;
-}
+export function useAudio(src: string, volume: number) {
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const [playing, setPlaying] = useState(false);
 
-export interface HTMLAudioProps {
-  src: string;
-  autoReplay?: boolean;
-}
+  useEffect(() => {
+    if (audio.current) audio.current.volume = volume;
+  }, [volume]);
 
-export function useAudio(props: HTMLAudioProps) {
-  const element = new Audio(props.src);
-  const ref = useRef<HTMLAudioElement>(element);
-
-  const [state, setState] = useState<HTMLAudioState>({
-    volume: 1,
-    playing: false
-  });
-
-  const controls = {
-    play: (): Promise<void> | void => {
-      const el = ref.current;
-      if (el) {
-        setState({ ...state, playing: true });
-        return el.play();
-      }
+  useEffect(
+    () => () => {
+      const element = audio.current;
+      if (!element) return;
+      audio.current = null;
+      element.onplay = null;
+      element.onpause = null;
+      element.onerror = null;
+      element.pause();
+      element.removeAttribute("src");
+      element.load();
     },
+    []
+  );
 
-    pause: (): Promise<void> | void => {
-      const el = ref.current;
-      if (el) {
-        setState({ ...state, playing: false });
-        return el.pause();
-      }
-    },
+  const pause = () => audio.current?.pause();
 
-    toggle: (): Promise<void> | void => {
-      const el = ref.current;
-      if (el) {
-        const promise = state.playing ? el.pause() : el.play();
-        setState({ ...state, playing: !state.playing });
-        return promise;
-      }
-    },
-
-    volume: (value: number): void => {
-      const el = ref.current;
-      if (el) {
-        value = Math.min(1, Math.max(0, value));
-        el.volume = value;
-        setState({ ...state, volume: value });
-      }
+  const toggle = () => {
+    if (!audio.current) {
+      const element = new Audio();
+      element.loop = true;
+      element.volume = volume;
+      element.onplay = () => setPlaying(true);
+      element.onpause = element.onerror = () => setPlaying(false);
+      element.src = src;
+      audio.current = element;
     }
+
+    const element = audio.current;
+    if (element.paused) void element.play().catch(() => setPlaying(false));
+    else element.pause();
   };
 
-  useEffect(() => {
-    const handler = () => {
-      if (props.autoReplay) controls.play();
-    };
-
-    element.addEventListener("ended", handler);
-    return () => {
-      element.removeEventListener("ended", handler);
-    };
-  }, [props.autoReplay]);
-
-  useEffect(() => {
-    const el = ref.current!;
-
-    if (!el) return;
-
-    setState({
-      volume: el.volume,
-      playing: !el.paused
-    });
-  }, [props.src]);
-
-  return [element, state, controls, ref] as const;
+  return { playing, pause, toggle };
 }

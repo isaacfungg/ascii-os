@@ -1,10 +1,14 @@
+import { memo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { dockApplications } from "~/apps/registry";
 
-export default function Dock({ hide }: { hide: boolean }) {
-  const windows = useStore((state) => state.windows);
-  const activeId = useStore((state) => state.activeWindowId);
-  const open = new Set(Object.values(windows).map((record) => record.appId));
-  const activeApp = activeId ? windows[activeId]?.appId : undefined;
+export default memo(function Dock({ hide }: { hide: boolean }) {
+  const open = useStore(
+    useShallow((state) => Object.values(state.windows).map(({ appId }) => appId))
+  );
+  const activeApp = useStore(({ activeWindowId, windows }) =>
+    activeWindowId ? windows[activeWindowId]?.appId : undefined
+  );
 
   return (
     <nav className={`os-dock ${hide ? "os-chrome-hidden" : ""}`} aria-label="Dock">
@@ -13,11 +17,11 @@ export default function Dock({ hide }: { hide: boolean }) {
           <DockItem
             key={app.id}
             app={app}
-            isOpen={open.has(app.id)}
+            isOpen={open.includes(app.id)}
             active={activeApp === app.id}
           />
         ))}
       </ul>
     </nav>
   );
-}
+});

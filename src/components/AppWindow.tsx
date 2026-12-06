@@ -65,6 +65,9 @@ export default function AppWindow({
       aria-hidden={minimized || undefined}
       className={`os-window ${active ? "os-window-active" : ""} ${max ? "os-window-maximized" : ""} ${minimized ? "os-window-minimized" : ""}`}
       id={id}
+      tabIndex={-1}
+      role="region"
+      aria-label={title}
       data-app-id={appId}
     >
       <div

@@ -10,22 +10,30 @@ export default function Projects() {
         {portfolio.projects.map((project) => (
           <article className="portfolio-project" key={project.id}>
             <figure className="portfolio-project-media">
-              {project.screenshot.kind === "image" ? (
+              {project.screenshots[0] ? (
                 <img
-                  src={project.screenshot.src}
-                  alt={project.screenshot.alt}
+                  src={project.screenshots[0].src}
+                  alt={project.screenshots[0].alt}
                   loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <div className="portfolio-media-placeholder">
                   <span className="os-icon i-lucide:image" aria-hidden="true" />
-                  <span>{project.screenshot.label}</span>
+                  <span>Screenshot pending</span>
                 </div>
               )}
             </figure>
             <div className="portfolio-project-content">
               <h2>{project.title}</h2>
               <p>{project.summary}</p>
+              {project.highlights && (
+                <ul className="portfolio-highlights" aria-label="Highlights">
+                  {project.highlights.map((highlight) => (
+                    <li key={highlight}>{highlight}</li>
+                  ))}
+                </ul>
+              )}
               {project.technologies.length > 0 && (
                 <ul
                   className="portfolio-stack"
@@ -43,6 +51,16 @@ export default function Projects() {
                     <li key={detail}>{detail}</li>
                   ))}
                 </ul>
+                {project.screenshots.slice(1).map(({ src, alt }) => (
+                  <figure className="portfolio-project-media" key={src}>
+                    <img src={src} alt={alt} loading="lazy" decoding="async" />
+                  </figure>
+                ))}
+                {project.projectPage && (
+                  <a href={project.projectPage} target="_blank" rel="noopener noreferrer">
+                    View hackathon submission
+                  </a>
+                )}
                 {project.repository && (
                   <a href={project.repository} target="_blank" rel="noopener noreferrer">
                     Source repository

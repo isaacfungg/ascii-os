@@ -1,4 +1,11 @@
-import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import {
+  Component,
+  lazy,
+  memo,
+  Suspense,
+  type ComponentType,
+  type ReactNode
+} from "react";
 import type { WindowApplicationId } from "./registry";
 
 const views = {
@@ -10,7 +17,6 @@ const views = {
   typora: lazy(() => import("~/components/apps/Typora")),
   safari: lazy(() => import("~/components/apps/Safari")),
   vscode: lazy(() => import("~/components/apps/VSCode")),
-  facetime: lazy(() => import("~/components/apps/FaceTime")),
   terminal: lazy(() => import("~/components/apps/Terminal"))
 } satisfies Record<WindowApplicationId, ComponentType>;
 
@@ -32,7 +38,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
 }
 
-export default function AppContent({ id }: { id: WindowApplicationId }) {
+export default memo(function AppContent({ id }: { id: WindowApplicationId }) {
   const View = views[id];
 
   return (
@@ -44,4 +50,4 @@ export default function AppContent({ id }: { id: WindowApplicationId }) {
       </Suspense>
     </AppErrorBoundary>
   );
-}
+});

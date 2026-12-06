@@ -4,6 +4,8 @@
 
 .typora .milkdown .editor {
   @apply outline-none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 /* headings */

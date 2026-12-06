@@ -181,6 +181,18 @@
   inset: 0;
 }
 
+.ide-preview {
+  height: 100%;
+  overflow: auto;
+  padding: var(--os-space-3);
+}
+
+.ide-preview pre {
+  margin-bottom: var(--os-space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .ide-empty {
   display: grid;
   height: 100%;
@@ -218,6 +230,8 @@
 
 .ide-dialog {
   display: grid;
+  max-height: calc(100% - 16px);
+  overflow: auto;
   width: min(360px, calc(100% - 24px));
   gap: var(--os-space-3);
   padding: var(--os-space-4);

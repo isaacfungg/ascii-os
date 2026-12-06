@@ -26,7 +26,6 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
       "typora",
       "safari",
       "vscode",
-      "facetime",
       "terminal",
       "github"
     ]
@@ -37,6 +36,7 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
   );
   assert.ok(launchpadApplications.every((app) => app.kind === "window"));
   assert.equal(getApplication("bear")?.kind, "window");
+  assert.equal(getApplication("facetime"), undefined);
   assert.equal(getApplication("missing"), undefined);
 });
 

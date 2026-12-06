@@ -104,7 +104,7 @@ test("viewport changes fit visible and minimized windows without erasing normal 
 
 test("fixed-aspect windows fit small viewports and cannot maximize", () => {
   const { state, open } = setup();
-  const id = open("facetime", 1.7);
+  const id = open("about", 1.7);
   state().maximizeWindow(id);
   assert.equal(state().windows[id].mode, "normal");
   const fitted = getWindowBounds(state().windows[id], { ...workspace, width: 320 });

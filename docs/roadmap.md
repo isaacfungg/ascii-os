@@ -1,0 +1,106 @@
+# ASCII OS roadmap
+
+Phase status reflects the local repository and working tree. **Merged** means the work is in local `main`. **Local** means the implementation is present in the working tree and awaits integration. Planned scope is subject to review.
+
+| Phase | Status | Verified implementation |
+| --- | --- | --- |
+| 0 and 0.1 — Baseline and stabilization | Merged | Baseline stabilization commit `1f4e9c9`, dedicated typecheck, and pnpm v9 lockfile. |
+| 1 — Window manager | Merged | PR #1. Zustand owns the window lifecycle, focus, and viewport fitting. |
+| 2 — Application registry | Merged | PR #2. Dock, Spotlight, and Launchpad use the shared registry and launch system. |
+| 3 — Monochrome shell | Merged | PR #3. Monochrome desktop, static ASCII wallpaper and starfield, boot screen, and responsive chrome. |
+| 4A — Portfolio apps and security hardening | Merged | PR #4. Portfolio apps and security restrictions established. See the [security and privacy review](security-privacy-review.md). |
+| 4B — Terminal and shared virtual filesystem | Merged | PR #5. Browser-local scratch persistence, read-only bundled files, and app launching from Terminal. |
+| 4C — Monaco IDE | Merged | PR #6 at `e1fee70`. Monaco shares the filesystem with Terminal and Typora. |
+| 5 — Performance and cleanup | Local | `feat/optimization-cleanup` contains lazy desktop and editor loading, dependency and asset cleanup, and accessibility improvements. Production builds still report size warnings for lazy Monaco chunks. |
+| 6 — Portfolio content | In progress locally | The approved About portrait, seven project entries including AffiniDock, and three résumé roles are present. About name and introduction and the Résumé app still use placeholders. Skills and verified contact links remain to be populated. Two projects still await screenshots. |
+| 7–11 | Planned | The existing shell, static wallpaper and boot screen provide a baseline for the redesign and atmosphere work. |
+
+## Phase 6 — Portfolio Content
+
+- Finalize About, Projects, Experience, and Résumé content.
+- Populate verified personal information, technical skills, and contact links in the typed content layer. Review which information is intended for public display.
+- Preserve existing project descriptions and screenshots. Add missing screenshots when supplied and keep the Projects app and bundled project file consistent.
+
+## Phase 7 — ASCII Visual Redesign
+
+Use the supplied mockups as the primary visual references for a premium, text-native ASCII OS. The workspace shell concept shows a ruled desktop, compact title bars, prompt-like labels, dense monospace content, and a narrow-screen layout. Compare app-specific mockups when available and keep functional controls legible at every window size.
+
+### 7A — Global Design System
+
+Introduce ASCII-inspired window borders, controls and dividers, bracketed buttons, terminal-style headings, and reusable ASCII illustration components. Establish consistent typography, spacing, and hierarchy. Use subtle character-based motion where it serves the interface. See the [implementation plan](#phase-7a-implementation-plan).
+
+### 7B — About
+
+- Build a Neofetch-inspired system profile around the approved ASCII portrait.
+- Present personal information as system properties.
+- Add a subtle blinking cursor and brief text animations with static reduced-motion equivalents.
+
+### 7C — Projects
+
+- Create a distinct ASCII illustration for each project.
+- Use grayscale card screenshots that transition to colour on hover. Show full-colour screenshots in expanded details.
+- Use terminal-inspired navigation and cards. Preserve all existing project content and screenshots.
+
+### 7D — Experience
+
+- Use a Git-inspired branching timeline, ASCII illustrations, and terminal-style date labels.
+- Make experience details expandable while keeping roles, organizations, and dates visible.
+
+### 7E — Skills
+
+- Add a hardware diagnostics-inspired app with a large ASCII retro computer.
+- Group verified skills into languages, frameworks, libraries, and tools, with an ASCII illustration for each category.
+- Use categories and skill names without arbitrary proficiency percentages.
+
+### 7F — Contact
+
+- Add a communication terminal with a large ASCII satellite dish, animated transmission signals, and decorative connection logs.
+- Use verified contact and social links. Keep a backend or message submission service outside this phase unless separately approved.
+
+### 7G — Remaining Applications
+
+- Apply a BIOS-inspired treatment to Settings and ASCII-inspired styling to Launchpad and Spotlight.
+- Design a retro résumé viewer and a music player with an ASCII audio visualizer.
+- Carry the shared visual language through Terminal, the IDE, and other apps.
+
+## Phase 8 — Desktop Atmosphere
+
+- Add slow ASCII planet rotation, subtle starfield movement, and boot initialization logs.
+- Offer optional CRT effects and scanlines plus configurable wallpapers.
+- Provide reduced-motion alternatives for all effects.
+
+## Phase 9 — Virtual Pet
+
+Plan a dedicated app with an interactive animated ASCII pet, a detailed environment, feeding, playing, sleeping, and browser-local persistence. Desktop roaming and window interactions are possibilities. Pet designs, behaviours, and gameplay mechanics remain open for a later review.
+
+## Phase 10 — ASCII Arcade
+
+Plan a dedicated gaming app with ASCII and monochrome pixel art, keyboard and mobile controls, and browser-local high scores and progression. Game selection and implementation remain open for later review.
+
+## Phase 11 — Final Polish and Deployment
+
+- Benchmark performance and test across browsers and mobile devices.
+- Review accessibility, security, and privacy.
+- Add SEO and social previews and prepare custom domain deployment.
+
+## Implementation constraints
+
+- Preserve the current architecture, window manager, application registry, and shared virtual filesystem.
+- Maintain security and privacy restrictions and original MIT attribution.
+- Prefer locally bundled assets and reusable components. Avoid unnecessary dependencies.
+- Maintain responsive layouts, keyboard access, and reduced-motion support.
+- Use a separate feature branch for each implementation phase.
+- Run tests, typecheck, lint, and the production build before review.
+
+## Phase 7A implementation plan
+
+**Entry condition.** Start after plan approval on a dedicated branch such as `feat/ascii-design-system`. Use the agreed, integrated baseline so Phase 5 and local portfolio edits do not become mixed into the redesign diff. Confirm the final mockup set before tuning individual screens. The workspace shell concept is the reference available for this proposal.
+
+1. **Capture the baseline.** Record login, desktop, About, an active and inactive window, Terminal, a populated IDE workspace, and a narrow viewport. Record keyboard focus states and the production entry assets. Use the baseline to check that changing the visual chrome preserves sizing, stacking, scroll, and loading behaviour.
+2. **Extend the existing shell tokens.** Keep IBM Plex Mono and the near-black and off-white palette. In `src/styles/ascii-shell.css`, centralize surface and text roles, border contrast, focus outlines, typography, spacing, and motion timings. Preserve the existing geometry variables used by Desktop and the window manager. Keep CSS borders for continuous outlines, with character corners or short ruled segments at the title bar and section boundaries. Verify those accents at narrow widths and text zoom.
+3. **Establish shared primitives.** Extend `.os-action` for bracketed buttons so existing semantic buttons and links keep their labels and focus behaviour. Add shared terminal-style heading and divider treatments. Add a small ASCII illustration component under `src/shell/` that accepts text art, preserves whitespace, and supports either decorative or labelled artwork. Decorative brackets, separators, and glyphs stay outside accessible names. Keep project and app-specific illustrations for their respective subphases.
+4. **Apply the system to shared desktop chrome.** Update `AppWindow.tsx`, top-bar chrome, and the dock styling with prompt-like labels, thin frames, and consistent active, inactive, hover, focus, and disabled states. Keep conventional icons wherever a character would be ambiguous. Leave window IDs, Zustand actions, drag and resize handles, dock wiring, and app launch behaviour intact. Use one existing app as a proof of the shared heading, divider, and action styles while retaining its content and layout.
+5. **Add restrained motion and responsive rules.** Use a short CSS character accent for a state change such as an active-window prompt. Keep focus indication steady. Honor `prefers-reduced-motion` with a static presentation. Verify that decorative characters stay out of text flow where space is tight, the title ellipsizes before controls disappear, and control hit areas remain usable by touch. Avoid animation work in the window store or wallpaper renderer.
+6. **Verify and present for review.** Run `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, and `git diff --check`. Smoke-test desktop and narrow layouts, keyboard navigation and focus return, window move/resize/minimize/maximize/restore, reduced motion, and Terminal/IDE/Typora shared-file access. Check focus visibility, contrast, text zoom, horizontal overflow, and startup bundle size against the baseline. Share desktop and narrow-screen screenshots for comparison with the mockups.
+
+**Review boundary.** Phase 7A delivers the shared visual system and shell chrome. The app-specific treatments in 7B–7G, wallpaper and boot enhancements, virtual pet, and arcade have their own review stages.

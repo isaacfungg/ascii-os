@@ -16,7 +16,8 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "paths": {
-      "~/*": ["./src/*"]
+      "~/*": ["./src/*"],
+      "monaco-editor/languages/*.js": ["./node_modules/monaco-editor/esm/vs/languages/*.d.ts"]
     }
   },
   "include": ["./src"]

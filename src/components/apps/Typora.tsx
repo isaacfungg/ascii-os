@@ -13,6 +13,7 @@ import { history } from "@milkdown/plugin-history";
 import { listener, listenerCtx } from "@milkdown/plugin-listener";
 
 import { workspace } from "~/filesystem/workspace";
+import "~/styles/typora.css";
 
 const notesPath = "/scratch/notes.md";
 
@@ -23,16 +24,13 @@ const MilkdownEditor = ({
   load: () => void;
   setStatus: (message: string) => void;
 }) => {
-  const { typoraMd, setTyporaMd } = useStore((state) => ({
-    typoraMd: state.typoraMd,
-    setTyporaMd: state.setTyporaMd
-  }));
+  const [initialMarkdown] = useState(() => useStore.getState().typoraMd);
 
   const { get } = useEditor((root) =>
     Editor.make()
       .config((ctx) => {
         ctx.set(rootCtx, root);
-        ctx.set(defaultValueCtx, typoraMd);
+        ctx.set(defaultValueCtx, initialMarkdown);
         ctx
           .get(listenerCtx)
           .mounted((ctx) => {
@@ -42,7 +40,10 @@ const MilkdownEditor = ({
             ) as HTMLDivElement;
             wrapper.onclick = () => editor?.focus();
           })
-          .markdownUpdated((_, markdown) => setTyporaMd(markdown));
+          .destroy(() => {
+            root.onclick = null;
+          })
+          .markdownUpdated((_, markdown) => useStore.getState().setTyporaMd(markdown));
 
         root.className =
           "typora bg-white dark:bg-gray-800 text-c-700 h-full overflow-y-scroll";

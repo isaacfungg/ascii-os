@@ -1,15 +1,19 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { editor, KeyCode, KeyMod } from "monaco-editor/editor.js";
 import EditorWorker from "./editor-worker?worker";
-import JsonWorker from "./json-worker?worker";
-import "monaco-editor/languages/definitions/typescript/register.js";
-import "monaco-editor/languages/definitions/javascript/register.js";
-import "monaco-editor/languages/definitions/python/register.js";
-import "monaco-editor/languages/definitions/java/register.js";
-import "monaco-editor/languages/definitions/markdown/register.js";
-import "monaco-editor/languages/features/json/register.js";
+import JsonWorker from "monaco-editor/languages/features/json/json.worker.js?worker";
 import { editorLanguage, type EditorDocument } from "./documents";
 
+const languageLoaders: Readonly<Record<string, () => Promise<unknown>>> = {
+  typescript: () => import("monaco-editor/languages/definitions/typescript/register.js"),
+  javascript: () => import("monaco-editor/languages/definitions/javascript/register.js"),
+  python: () => import("monaco-editor/languages/definitions/python/register.js"),
+  java: () => import("monaco-editor/languages/definitions/java/register.js"),
+  markdown: () => import("monaco-editor/languages/definitions/markdown/register.js"),
+  json: () => import("monaco-editor/languages/features/json/register.js")
+};
+
+// Use same-origin worker scripts so Monaco works with the production CSP.
 globalThis.MonacoEnvironment = {
   getWorker: (_id, label) => (label === "json" ? new JsonWorker() : new EditorWorker())
 };
@@ -85,6 +89,11 @@ export default function MonacoPane(props: Props) {
       dragAndDrop: false,
       tabCompletion: "off"
     });
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () =>
+      codeEditor.updateOptions({ cursorBlinking: motion.matches ? "solid" : "blink" });
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
     instance.current = codeEditor;
     const changes = codeEditor.onDidChangeModelContent(() => {
       const path = activePath.current;
@@ -101,6 +110,7 @@ export default function MonacoPane(props: Props) {
     setReady(true);
 
     return () => {
+      motion.removeEventListener("change", updateMotion);
       changes.dispose();
       codeEditor.dispose();
       for (const { model } of cache.values()) model.dispose();
@@ -126,9 +136,16 @@ export default function MonacoPane(props: Props) {
         }
         activePath.current = active?.path;
         if (active && !cache.has(active.path)) {
-          cache.set(active.path, {
-            model: editor.createModel(active.text, editorLanguage(active.path))
-          });
+          const model = editor.createModel(active.text);
+          cache.set(active.path, { model });
+          const language = editorLanguage(active.path);
+          void languageLoaders[language]?.()
+            .then(() => {
+              if (!model.isDisposed()) editor.setModelLanguage(model, language);
+            })
+            .catch(() => {
+              // The model remains usable as plain text if highlighting cannot load.
+            });
         }
         const next = active ? cache.get(active.path) : undefined;
         codeEditor.setModel(next?.model ?? null);

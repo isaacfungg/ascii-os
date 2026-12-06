@@ -24,7 +24,8 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
   ];
   const selected = [...apps, ...portfolio][selectedIndex];
 
-  useClickOutside(panelRef, onClose, [btnRef]);
+  const excluded = useMemo(() => [btnRef], [btnRef]);
+  useClickOutside(panelRef, onClose, excluded);
   useEffect(() => {
     selectedRef.current?.scrollIntoView({ block: "nearest" });
   }, [selected?.id]);
@@ -35,8 +36,15 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
   };
 
   const activate = (id: string) => {
-    launchApplication(id);
-    onClose();
+    const result = launchApplication(id);
+    if (result.kind === "window") {
+      onClose();
+      requestAnimationFrame(() => document.getElementById(result.windowId)?.focus());
+    } else if (result.kind === "external") {
+      dismiss();
+    } else {
+      onClose();
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -49,13 +57,19 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
     } else if (key === "Enter" && selected) {
       event.preventDefault();
       activate(selected.id);
-    } else if (key === "Escape") {
-      dismiss();
     }
   };
 
   return (
-    <div className="os-search" ref={panelRef} role="dialog" aria-label="App search">
+    <div
+      className="os-search"
+      ref={panelRef}
+      role="dialog"
+      aria-label="App search"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) dismiss();
+      }}
+    >
       <div className="os-search-field">
         <span className="os-icon i-lucide:search" aria-hidden="true" />
         <input

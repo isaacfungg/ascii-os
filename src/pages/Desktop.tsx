@@ -60,7 +60,13 @@ export default function Desktop(props: SessionActions) {
   const hideDockAndTopbar = activeWindow?.mode === "maximized";
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (
+        !event.defaultPrevented &&
+        !event.isComposing &&
+        !useStore.getState().launchpadOpen &&
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
         event.preventDefault();
         if (!event.repeat) setSpotlight((open) => !open);
       }
@@ -82,7 +88,7 @@ export default function Desktop(props: SessionActions) {
         } as CSSProperties
       }
     >
-      <AsciiWallpaper />
+      <AsciiWallpaper width={winWidth} height={winHeight} />
       <TopBar
         {...props}
         title={currentTitle ?? "Desktop"}

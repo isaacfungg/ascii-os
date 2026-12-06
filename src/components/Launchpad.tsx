@@ -1,3 +1,4 @@
+import { keepDialogFocus } from "~/utils/dialog-focus";
 import { launchApplication, launchApplicationLink } from "~/apps/launch-application";
 import {
   launchpadApplications,
@@ -32,17 +33,25 @@ export default function Launchpad() {
     returnFocus.current?.focus();
   };
 
+  if (!show) return null;
+
   return (
-    <div className="os-launchpad" hidden={!show} onClick={close}>
+    <div className="os-launchpad" onClick={close}>
       <section
         className="os-launchpad-panel"
         role="dialog"
+        aria-modal="true"
         ref={panelRef}
         tabIndex={-1}
         aria-labelledby="launchpad-title"
         onClick={(event) => event.stopPropagation()}
         onKeyDown={(event) => {
-          if (event.key === "Escape") close();
+          if (event.key === "Escape") {
+            event.stopPropagation();
+            close();
+          } else {
+            keepDialogFocus(event);
+          }
         }}
       >
         <header>
@@ -88,12 +97,24 @@ export default function Launchpad() {
                     href={app.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    onClick={(event) => launchApplicationLink(event, app.id)}
+                    onClick={(event) => {
+                      launchApplicationLink(event, app.id);
+                      close();
+                    }}
                   >
                     {content}
                   </a>
                 ) : (
-                  <button type="button" onClick={() => launchApplication(app.id)}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const result = launchApplication(app.id);
+                      if (result.kind === "window")
+                        requestAnimationFrame(() =>
+                          document.getElementById(result.windowId)?.focus()
+                        );
+                    }}
+                  >
                     {content}
                   </button>
                 )}

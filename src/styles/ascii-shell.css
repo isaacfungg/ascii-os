@@ -1,6 +1,6 @@
 @font-face {
   font-family: "IBM Plex Mono";
-  src: url("./fonts/IBMPlexMono-Regular.ttf") format("truetype");
+  src: url("./fonts/IBMPlexMono-Regular.woff2") format("woff2");
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -491,10 +491,6 @@
   place-items: start center;
   padding: clamp(10px, 4vh, 36px) var(--os-space-3) var(--os-space-3);
   background: #080808ed;
-}
-
-.os-launchpad[hidden] {
-  display: none;
 }
 
 .os-launchpad-panel {
