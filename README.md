@@ -21,6 +21,12 @@ Update the profile, projects, career history, and résumé paths in [src/portfol
 
 See the [Phase 4A security and privacy review](docs/security-privacy-review.md) for app boundaries and deployment controls.
 
+## Terminal workspace
+
+Type `help` for the supported commands. Use `mkdir /scratch/notes`, `echo hello > /scratch/notes/draft.txt`, and `tree /scratch` to try the workspace. The terminal can launch registered window apps by ID with `open`. Up and Down browse session history, and Tab completes commands, app IDs, and unambiguous paths.
+
+Bundled virtual files are read-only. Scratch files and directories are stored locally in the current browser and deployment path. Typora can explicitly load and save `/scratch/notes.md`. Run `resetfs --confirm` to clear scratch only. The terminal does not invoke an operating-system shell or access disk, network, or repository APIs.
+
 ## Usage
 
 Clone the repo and install dependencies:

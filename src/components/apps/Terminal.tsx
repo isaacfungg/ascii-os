@@ -1,11 +1,7 @@
-import { portfolio } from "~/portfolio/content";
+import { launchApplication } from "~/apps/launch-application";
+import { applications } from "~/apps/registry";
+import { bundledWorkspaceFiles, workspace } from "~/filesystem/workspace";
 import { createTerminalSession, maxCommandLength } from "~/terminal/session";
-
-const bundled = {
-  "/about/bio.txt": portfolio.profile.introduction ?? "Personal introduction pending.",
-  "/about/projects.txt": "Open Projects from the dock to explore the portfolio.",
-  "/readme.txt": "ASCII OS. Type help for available commands."
-};
 
 interface TranscriptRow {
   directory: string;
@@ -14,10 +10,19 @@ interface TranscriptRow {
 }
 
 export default function Terminal() {
-  const [session] = useState(() => createTerminalSession(bundled));
+  const [session] = useState(() => {
+    const ids = applications.filter((app) => app.kind === "window").map(({ id }) => id);
+    return createTerminalSession(bundledWorkspaceFiles, workspace, {
+      ids,
+      open: (id) =>
+        ids.some((appId) => appId === id) && launchApplication(id).kind === "window"
+    });
+  });
   const [rows, setRows] = useState<TranscriptRow[]>([]);
   const [input, setInput] = useState("");
   const position = useRef(0);
+  const history = useRef<string[]>([]);
+  const historyDraft = useRef("");
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => {
     field.current?.scrollIntoView({ block: "nearest" });
@@ -46,11 +51,15 @@ export default function Terminal() {
               ? []
               : [...previous.slice(-99), { directory, input, output: result.output }]
           );
+          history.current = [...history.current.slice(-99), input];
           position.current = 0;
+          historyDraft.current = "";
           setInput("");
         }}
       >
-        <span>guest@ascii-os {session.cwd()} &gt;</span>
+        <span className="max-w-[62%] truncate" title={session.cwd()}>
+          guest@ascii-os {session.cwd()} &gt;
+        </span>
         <input
           ref={field}
           aria-label="Terminal command"
@@ -65,8 +74,12 @@ export default function Terminal() {
             if (event.key === "ArrowUp" || event.key === "ArrowDown") {
               event.preventDefault();
               const next = position.current + (event.key === "ArrowUp" ? 1 : -1);
-              position.current = Math.max(0, Math.min(next, rows.length));
-              setInput(rows[rows.length - position.current]?.input ?? "");
+              if (position.current === 0) historyDraft.current = input;
+              position.current = Math.max(0, Math.min(next, history.current.length));
+              setInput(
+                history.current[history.current.length - position.current] ??
+                  historyDraft.current
+              );
             } else if (event.key === "Tab" && !event.shiftKey && input) {
               const completed = session.complete(input);
               if (completed !== input) {
