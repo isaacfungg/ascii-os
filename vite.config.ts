@@ -11,6 +11,9 @@ export default defineConfig({
     react(),
     autoImport({
       imports: ["react"],
+      // Keep the browser Window global out of component auto-imports.
+      ignore: ["Window"],
+      ignoreDts: ["Window"],
       dts: "src/auto-imports.d.ts",
       dirs: ["src/hooks", "src/stores", "src/components/**"]
     })

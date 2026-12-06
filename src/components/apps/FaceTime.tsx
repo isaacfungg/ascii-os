@@ -147,7 +147,9 @@ const FaceTime = () => {
             }}
           />
         ) : (
-          state.curImage && <img size-full src={state.curImage} alt="your-image" />
+          state.curImage && (
+            <img className="size-full" src={state.curImage} alt="your-image" />
+          )
         )}
       </div>
     </div>

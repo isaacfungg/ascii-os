@@ -113,7 +113,7 @@ const Middlebar = ({ items, cur, setContent }: MiddlebarProps) => {
               )}
             </span>
           </div>
-          <div className="flex-1 ml-10" p="b-2 r-1" text="sm c-500" border="b c-300">
+          <div className="flex-1 ml-10 border-b border-c-300" p="b-2 r-1" text="sm c-500">
             {item.excerpt}
           </div>
         </li>
@@ -220,7 +220,10 @@ const Bear = () => {
       <div className="w-44 overflow-auto bg-gray-700">
         <Sidebar cur={state.curSidebar} setMidBar={setMidBar} />
       </div>
-      <div className="w-60 overflow-auto" bg="gray-50 dark:gray-800" border="r c-300">
+      <div
+        className="w-60 overflow-auto border-r border-c-300"
+        bg="gray-50 dark:gray-800"
+      >
         <Middlebar
           items={state.midbarList}
           cur={state.curMidbar}
