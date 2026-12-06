@@ -1,253 +1,142 @@
-import React from "react";
 import { format } from "date-fns";
 import { isFullScreen } from "~/utils";
 import { music } from "~/configs";
-import type { MacActions } from "~/types";
+import type { RefObject } from "react";
+import type { SessionActions } from "~/types";
+import type { ShellPanel } from "./SystemPanel";
 
-interface TopBarItemProps {
-  hideOnMobile?: boolean;
-  forceHover?: boolean;
-  children: React.ReactNode;
-  className?: string;
-  onClick?: () => void;
-  onMouseEnter?: () => void;
-}
-
-const TopBarItem = forwardRef(
-  (props: TopBarItemProps, ref: React.ForwardedRef<HTMLDivElement>) => {
-    const hide = props.hideOnMobile ? "hidden sm:inline-flex" : "inline-flex";
-    const bg = props.forceHover
-      ? "bg-gray-100/30 dark:bg-gray-400/40"
-      : "hover:(bg-gray-100/30 dark:bg-gray-400/40)";
-
-    return (
-      <div
-        ref={ref}
-        className={`hstack space-x-1 h-6 px-1 cursor-default rounded ${hide} ${bg} ${
-          props.className || ""
-        }`}
-        onClick={props.onClick}
-        onMouseEnter={props.onMouseEnter}
-      >
-        {props.children}
-      </div>
-    );
-  }
-);
-
-const CCMIcon = ({ size }: { size: number }) => {
-  return (
-    <svg
-      viewBox="0 0 29 29"
-      width={size}
-      height={size}
-      xmlns="http://www.w3.org/2000/svg"
-      fill="currentColor"
-    >
-      <path d="M7.5,13h14a5.5,5.5,0,0,0,0-11H7.5a5.5,5.5,0,0,0,0,11Zm0-9h14a3.5,3.5,0,0,1,0,7H7.5a3.5,3.5,0,0,1,0-7Zm0,6A2.5,2.5,0,1,0,5,7.5,2.5,2.5,0,0,0,7.5,10Zm14,6H7.5a5.5,5.5,0,0,0,0,11h14a5.5,5.5,0,0,0,0-11Zm1.43439,8a2.5,2.5,0,1,1,2.5-2.5A2.5,2.5,0,0,1,22.93439,24Z" />
-    </svg>
-  );
-};
-
-interface TopBarProps extends MacActions {
+interface TopBarProps extends SessionActions {
   title: string;
-  setSpotlightBtnRef: (value: React.RefObject<HTMLDivElement>) => void;
+  searchRef: RefObject<HTMLButtonElement>;
+  searchOpen: boolean;
   hide: boolean;
   toggleSpotlight: () => void;
 }
 
-interface TopBarState {
-  date: Date;
-  showControlCenter: boolean;
-  showWifiMenu: boolean;
-  showAppleMenu: boolean;
-}
+export default function TopBar(props: TopBarProps) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const systemRef = useRef<HTMLButtonElement>(null);
+  const settingsRef = useRef<HTMLButtonElement>(null);
+  const networkRef = useRef<HTMLButtonElement>(null);
+  const [panel, setPanel] = useState<ShellPanel | null>(null);
+  const [date, setDate] = useState(() => new Date());
+  const wifi = useStore((state) => state.wifi);
+  const volume = useStore((state) => state.volume);
+  const [, audioState, controls] = useAudio({ src: music.audio, autoReplay: true });
 
-const TopBar = (props: TopBarProps) => {
-  const appleBtnRef = useRef<HTMLDivElement>(null);
-  const controlCenterBtnRef = useRef<HTMLDivElement>(null);
-  const wifiBtnRef = useRef<HTMLDivElement>(null);
-  const spotlightBtnRef = useRef<HTMLDivElement>(null);
-
-  const [state, setState] = useState<TopBarState>({
-    date: new Date(),
-    showControlCenter: false,
-    showWifiMenu: false,
-    showAppleMenu: false
-  });
-
-  /* eslint-disable-next-line @typescript-eslint/no-unused-vars */
-  const [audio, audioState, controls, audioRef] = useAudio({
-    src: music.audio,
-    autoReplay: true
-  });
-  const { winWidth, winHeight } = useWindowSize();
-
-  const { volume, wifi } = useStore((state) => ({
-    volume: state.volume,
-    wifi: state.wifi
-  }));
-  const { toggleFullScreen, setVolume, setBrightness } = useStore((state) => ({
-    toggleFullScreen: state.toggleFullScreen,
-    setVolume: state.setVolume,
-    setBrightness: state.setBrightness
-  }));
-
-  useInterval(() => {
-    setState({
-      ...state,
-      date: new Date()
-    });
-  }, 60 * 1000);
+  useClickOutside(panelRef, () => setPanel(null), [systemRef, settingsRef, networkRef]);
+  useInterval(() => setDate(new Date()), 1000 * 30);
 
   useEffect(() => {
-    props.setSpotlightBtnRef(spotlightBtnRef);
-    controls.volume(volume / 100);
+    const sync = () => useStore.getState().toggleFullScreen(isFullScreen());
+    sync();
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
 
   useEffect(() => {
-    const isFull = isFullScreen();
-    toggleFullScreen(isFull);
-  }, [winWidth, winHeight]);
+    controls.volume(volume / 100);
+  }, [volume]);
 
-  const setAudioVolume = (value: number): void => {
-    setVolume(value);
-    controls.volume(value / 100);
-  };
+  const togglePanel = (target: ShellPanel) =>
+    setPanel((current) => (current === target ? null : target));
 
-  const setSiteBrightness = (value: number): void => {
-    setBrightness(value);
-  };
-
-  const toggleControlCenter = (): void => {
-    setState({
-      ...state,
-      showControlCenter: !state.showControlCenter
-    });
-  };
-
-  const toggleAppleMenu = (): void => {
-    setState({
-      ...state,
-      showAppleMenu: !state.showAppleMenu
-    });
-  };
-
-  const toggleWifiMenu = (): void => {
-    setState({
-      ...state,
-      showWifiMenu: !state.showWifiMenu
-    });
-  };
-
-  const logout = (): void => {
+  const sessionAction = (action: () => void) => () => {
     controls.pause();
-    props.setLogin(false);
-  };
-
-  const shut = (e: React.MouseEvent<HTMLLIElement>): void => {
-    controls.pause();
-    props.shutMac(e);
-  };
-
-  const restart = (e: React.MouseEvent<HTMLLIElement>): void => {
-    controls.pause();
-    props.restartMac(e);
-  };
-
-  const sleep = (e: React.MouseEvent<HTMLLIElement>): void => {
-    controls.pause();
-    props.sleepMac(e);
+    action();
   };
 
   return (
-    <div
-      className={`w-full h-8 px-2 fixed top-0 hstack justify-between ${
-        props.hide ? "z-0" : "z-20"
-      } text-sm text-white bg-gray-700/10 backdrop-blur-2xl shadow transition`}
+    <header
+      className={`os-topbar ${props.hide ? "os-chrome-hidden" : ""}`}
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && panel) {
+          const trigger = {
+            system: systemRef,
+            settings: settingsRef,
+            network: networkRef
+          };
+          trigger[panel].current?.focus();
+          setPanel(null);
+        }
+      }}
     >
-      <div className="hstack space-x-1">
-        <TopBarItem
-          className="px-2"
-          forceHover={state.showAppleMenu}
-          onClick={toggleAppleMenu}
-          ref={appleBtnRef}
+      <div className="os-topbar-start">
+        <button
+          type="button"
+          className="os-brand os-topbar-button"
+          aria-label="ASCII OS system menu"
+          aria-expanded={panel === "system"}
+          ref={systemRef}
+          onClick={() => togglePanel("system")}
         >
-          <span className="i-ri:apple-fill text-base" />
-        </TopBarItem>
-        <TopBarItem
-          className="font-semibold px-2"
-          onMouseEnter={() => {
-            if (state.showAppleMenu) toggleAppleMenu();
+          <span className="os-icon i-lucide:terminal" aria-hidden="true" />
+          <span>ASCII OS</span>
+        </button>
+        <span className="os-active-app" title={props.title}>
+          {props.title}
+        </span>
+      </div>
+      <div className="os-topbar-end">
+        <Battery />
+        <button
+          type="button"
+          className="os-topbar-button os-network-button"
+          aria-label="Wi-Fi settings"
+          aria-expanded={panel === "network"}
+          ref={networkRef}
+          onClick={() => togglePanel("network")}
+        >
+          <span
+            className={`os-icon ${wifi ? "i-lucide:wifi" : "i-lucide:wifi-off"}`}
+            aria-hidden="true"
+          />
+        </button>
+        <button
+          className="os-topbar-button"
+          type="button"
+          aria-label="Search apps"
+          aria-expanded={props.searchOpen}
+          aria-keyshortcuts="Control+K Meta+K"
+          ref={props.searchRef}
+          onClick={() => {
+            setPanel(null);
+            props.toggleSpotlight();
           }}
         >
-          {props.title}
-        </TopBarItem>
+          <span className="os-icon i-lucide:search" aria-hidden="true" />
+        </button>
+        <button
+          className="os-topbar-button"
+          type="button"
+          aria-label="Settings"
+          aria-expanded={panel === "settings"}
+          ref={settingsRef}
+          onClick={() => togglePanel("settings")}
+        >
+          <span className="os-icon i-lucide:settings-2" aria-hidden="true" />
+        </button>
+        <time
+          className="os-clock"
+          dateTime={date.toISOString()}
+          title={format(date, "eee MMM d")}
+        >
+          {format(date, "HH:mm")}
+        </time>
       </div>
-
-      {/* Open this when clicking on Apple logo */}
-      {state.showAppleMenu && (
-        <AppleMenu
-          logout={logout}
-          shut={shut}
-          restart={restart}
-          sleep={sleep}
-          toggleAppleMenu={toggleAppleMenu}
-          btnRef={appleBtnRef}
-        />
-      )}
-
-      <div className="hstack flex-row justify-end space-x-2">
-        <TopBarItem hideOnMobile={true}>
-          <Battery />
-        </TopBarItem>
-        <TopBarItem
-          hideOnMobile={true}
-          forceHover={state.showWifiMenu}
-          onClick={toggleWifiMenu}
-          ref={wifiBtnRef}
-        >
-          {wifi ? (
-            <span className="i-material-symbols:wifi text-lg" />
-          ) : (
-            <span className="i-material-symbols:wifi-off text-lg" />
-          )}
-        </TopBarItem>
-        <TopBarItem ref={spotlightBtnRef} onClick={props.toggleSpotlight}>
-          <span className="i-bx:search text-[17px]" />
-        </TopBarItem>
-        <TopBarItem
-          forceHover={state.showControlCenter}
-          onClick={toggleControlCenter}
-          ref={controlCenterBtnRef}
-        >
-          <CCMIcon size={16} />
-        </TopBarItem>
-
-        {/* Open this when clicking on Wifi button */}
-        {state.showWifiMenu && (
-          <WifiMenu toggleWifiMenu={toggleWifiMenu} btnRef={wifiBtnRef} />
-        )}
-
-        {/* Open this when clicking on Control Center button */}
-        {state.showControlCenter && (
-          <ControlCenterMenu
+      {panel && (
+        <div className={`os-popover os-popover-${panel}`} ref={panelRef}>
+          <SystemPanel
+            panel={panel}
             playing={audioState.playing}
             toggleAudio={controls.toggle}
-            setVolume={setAudioVolume}
-            setBrightness={setSiteBrightness}
-            toggleControlCenter={toggleControlCenter}
-            btnRef={controlCenterBtnRef}
+            lock={sessionAction(props.lock)}
+            sleep={sessionAction(props.sleep)}
+            restart={sessionAction(props.restart)}
+            shutDown={sessionAction(props.shutDown)}
           />
-        )}
-
-        <TopBarItem>
-          <span>{format(state.date, "eee MMM d")}</span>
-          <span>{format(state.date, "h:mm aa")}</span>
-        </TopBarItem>
-      </div>
-    </div>
+        </div>
+      )}
+    </header>
   );
-};
-
-export default TopBar;
+}

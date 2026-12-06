@@ -1,54 +1,44 @@
-import React from "react";
+import type { CSSProperties } from "react";
 import { useShallow } from "zustand/react/shallow";
 import AppContent from "~/apps/AppContent";
 import { launchApplication } from "~/apps/launch-application";
 import { applications, getApplication } from "~/apps/registry";
-import { wallpapers } from "~/configs";
+import AsciiWallpaper from "~/shell/AsciiWallpaper";
 import { getWindowBounds } from "~/stores/slices/windows";
-import { minMarginY } from "~/utils";
-import type { MacActions } from "~/types";
+import { appBarHeight, desktopBarHeight } from "~/utils";
+import type { SessionActions } from "~/types";
 
-export default function Desktop(props: MacActions) {
+export default function Desktop(props: SessionActions) {
   const [spotlight, setSpotlight] = useState(false);
-  const [spotlightBtnRef, setSpotlightBtnRef] =
-    useState<React.RefObject<HTMLDivElement> | null>(null);
+  const searchRef = useRef<HTMLButtonElement>(null);
   const { winWidth, winHeight } = useWindowSize();
-  const {
-    dark,
-    brightness,
-    dockSize,
-    windows,
-    windowOrder,
-    activeWindowId,
-    windowWorkspace
-  } = useStore(
-    useShallow(
-      ({
-        dark,
-        brightness,
-        dockSize,
-        windows,
-        windowOrder,
-        activeWindowId,
-        windowWorkspace
-      }) => ({
-        dark,
-        brightness,
-        dockSize,
-        windows,
-        windowOrder,
-        activeWindowId,
-        windowWorkspace
-      })
-    )
-  );
+  const { brightness, dockSize, windows, windowOrder, activeWindowId, windowWorkspace } =
+    useStore(
+      useShallow(
+        ({
+          brightness,
+          dockSize,
+          windows,
+          windowOrder,
+          activeWindowId,
+          windowWorkspace
+        }) => ({
+          brightness,
+          dockSize,
+          windows,
+          windowOrder,
+          activeWindowId,
+          windowWorkspace
+        })
+      )
+    );
 
   useLayoutEffect(() => {
     useStore.getState().setWindowWorkspace({
       width: winWidth,
       height: winHeight,
-      top: minMarginY,
-      bottom: dockSize + 15
+      top: desktopBarHeight,
+      bottom: dockSize + 20
     });
   }, [winWidth, winHeight, dockSize]);
 
@@ -68,26 +58,38 @@ export default function Desktop(props: MacActions) {
     ? getApplication(activeWindow.appId)?.title
     : undefined;
   const hideDockAndTopbar = activeWindow?.mode === "maximized";
-  const toggleSpotlight = (): void => setSpotlight((visible) => !visible);
+  useEffect(() => {
+    const handleShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!event.repeat) setSpotlight((open) => !open);
+      }
+    };
+
+    window.addEventListener("keydown", handleShortcut);
+    return () => window.removeEventListener("keydown", handleShortcut);
+  }, []);
 
   return (
-    <div
-      className="size-full overflow-clip bg-center bg-cover"
-      style={{
-        backgroundImage: `url(${dark ? wallpapers.night : wallpapers.day})`,
-        filter: `brightness( ${brightness * 0.7 + 50}% )`
-      }}
+    <main
+      className="os-shell os-desktop"
+      style={
+        {
+          "--os-topbar-height": `${desktopBarHeight}px`,
+          "--os-window-bar-height": `${appBarHeight}px`,
+          "--os-dock-space": `${dockSize + 20}px`,
+          filter: `brightness(${0.4 + brightness * 0.0075})`
+        } as CSSProperties
+      }
     >
-      {/* Top Menu Bar */}
+      <AsciiWallpaper />
       <TopBar
-        title={currentTitle ?? "Finder"}
-        setLogin={props.setLogin}
-        shutMac={props.shutMac}
-        sleepMac={props.sleepMac}
-        restartMac={props.restartMac}
-        toggleSpotlight={toggleSpotlight}
+        {...props}
+        title={currentTitle ?? "Desktop"}
+        searchRef={searchRef}
+        searchOpen={spotlight}
         hide={hideDockAndTopbar}
-        setSpotlightBtnRef={setSpotlightBtnRef}
+        toggleSpotlight={() => setSpotlight((open) => !open)}
       />
 
       {/* Desktop Apps */}
@@ -101,6 +103,7 @@ export default function Desktop(props: MacActions) {
               key={record.id}
               record={record}
               title={app.title}
+              active={record.id === activeWindowId}
               bounds={bounds}
               z={windowOrder.indexOf(record.id) + 2}
               minWidth={app.defaults.minWidth}
@@ -112,16 +115,9 @@ export default function Desktop(props: MacActions) {
         })}
       </div>
 
-      {/* Spotlight */}
-      {spotlight && spotlightBtnRef && (
-        <Spotlight toggleSpotlight={toggleSpotlight} btnRef={spotlightBtnRef} />
-      )}
-
-      {/* Launchpad */}
+      {spotlight && <Spotlight onClose={() => setSpotlight(false)} btnRef={searchRef} />}
       <Launchpad />
-
-      {/* Dock */}
       <Dock hide={hideDockAndTopbar} />
-    </div>
+    </main>
   );
 }
