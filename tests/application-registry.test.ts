@@ -28,6 +28,7 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
       "safari",
       "vscode",
       "terminal",
+      "music",
       "github"
     ]
   );
@@ -50,6 +51,7 @@ test("search matches titles, IDs, and individual keywords regardless of case", (
   assert.equal(searchApplications("resume")[0]?.id, "resume");
   assert.equal(searchApplications("diagnostics")[0]?.id, "skills");
   assert.equal(searchApplications("communication")[0]?.id, "contact");
+  assert.equal(searchApplications("spectrum")[0]?.id, "music");
   assert.equal(searchApplications("career", launchpadApplications)[0]?.id, "experience");
   assert.deepEqual(searchApplications("terminal", launchpadApplications), []);
   assert.deepEqual(searchApplications("no matching app"), []);

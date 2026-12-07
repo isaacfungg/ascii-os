@@ -143,6 +143,15 @@ const definitions = [
     defaults: { width: 768, height: 480 }
   },
   {
+    id: "music",
+    kind: "window",
+    title: "Music",
+    icon: "cassette",
+    keywords: ["audio", "sound", "player", "cassette", "spectrum"],
+    pinned: true,
+    defaults: { width: 700, height: 530 }
+  },
+  {
     id: "github",
     kind: "external",
     title: "Github",

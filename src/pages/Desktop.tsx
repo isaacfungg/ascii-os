@@ -1,3 +1,4 @@
+import { MusicPlaybackProvider } from "~/shell/MusicPlayback";
 import { useVisualPreferences } from "~/shell/animation-preferences";
 import type { CSSProperties } from "react";
 import { useShallow } from "zustand/react/shallow";
@@ -10,6 +11,14 @@ import { appBarHeight, desktopBarHeight } from "~/utils";
 import type { SessionActions } from "~/types";
 
 export default function Desktop(props: SessionActions) {
+  return (
+    <MusicPlaybackProvider>
+      <DesktopShell {...props} />
+    </MusicPlaybackProvider>
+  );
+}
+
+function DesktopShell(props: SessionActions) {
   const wallpaper = useVisualPreferences((state) => state.wallpaper);
   const [spotlight, setSpotlight] = useState(false);
   const searchRef = useRef<HTMLButtonElement>(null);

@@ -1,3 +1,5 @@
+import { ApplicationIcon } from "~/components/ApplicationIcon";
+import { AsciiStatus, TerminalHeading } from "~/shell/AsciiUI";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { workspace } from "~/filesystem/workspace";
 import Explorer from "~/ide/Explorer";
@@ -212,7 +214,7 @@ export default function VSCode() {
           aria-pressed={explorerOpen}
           onClick={() => setExplorerOpen((open) => !open)}
         >
-          <span className="i-lucide:panel-left" aria-hidden="true" /> Explorer
+          <ApplicationIcon name="folder" /> Explorer
         </button>
         <span className="ide-spacer" />
         <button
@@ -240,7 +242,12 @@ export default function VSCode() {
       <div className="ide-workspace">
         {explorerOpen && (
           <aside className="ide-explorer" aria-label="File explorer">
-            <div className="ide-explorer-heading">Workspace</div>
+            <div className="ide-explorer-heading">
+              <TerminalHeading>Workspace</TerminalHeading>
+              <p className="ide-tree-path" title={targetDirectory}>
+                Create in {targetDirectory}
+              </p>
+            </div>
             <div className="ide-explorer-actions">
               <button
                 type="button"
@@ -260,7 +267,8 @@ export default function VSCode() {
             <Explorer
               fs={workspace}
               expanded={expanded}
-              selected={activePath ?? folder}
+              selected={activePath}
+              currentFolder={folder}
               onFolder={(path) => {
                 setFolder(path);
                 setExpanded((previous) => {
@@ -337,7 +345,8 @@ export default function VSCode() {
                   title={document.path}
                   onClick={() => selectFile(document.path)}
                 >
-                  <span>{fileName(document.path)}</span>
+                  <ApplicationIcon name="document" />
+                  <span className="ide-tab-name">{fileName(document.path)}</span>
                   {isDirty(document) && (
                     <span className="ide-dirty" aria-label="Unsaved changes" />
                   )}
@@ -358,7 +367,12 @@ export default function VSCode() {
             ))}
           </div>
           <div className="ide-code">
-            {!active && <p className="ide-empty">Open a file from Explorer.</p>}
+            {!active && (
+              <div className="ide-empty">
+                <ApplicationIcon name="folderOpen" />
+                <p>Open a file from Explorer.</p>
+              </div>
+            )}
             {editorEnabled ? (
               <Suspense
                 fallback={
@@ -402,14 +416,16 @@ export default function VSCode() {
         <span title={activePath}>{activePath ?? "No file open"}</span>
         {active && <span>{editorLanguage(active.path)}</span>}
         {active && (
-          <span>
-            {!workspace.type(active.path)
-              ? "File removed"
-              : writable
-                ? isDirty(active)
-                  ? "Unsaved"
-                  : "Scratch"
-                : "Read-only"}
+          <span className="ide-file-state">
+            <AsciiStatus>
+              {!workspace.type(active.path)
+                ? "File removed"
+                : writable
+                  ? isDirty(active)
+                    ? "Unsaved"
+                    : "Scratch"
+                  : "Read-only"}
+            </AsciiStatus>
           </span>
         )}
         {!operation && <span role="status">{message}</span>}

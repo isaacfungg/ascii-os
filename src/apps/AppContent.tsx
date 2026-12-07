@@ -18,7 +18,8 @@ const views = {
   contact: lazy(() => import("~/portfolio/Contact")),
   safari: lazy(() => import("~/components/apps/Safari")),
   vscode: lazy(() => import("~/components/apps/VSCode")),
-  terminal: lazy(() => import("~/components/apps/Terminal"))
+  terminal: lazy(() => import("~/components/apps/Terminal")),
+  music: lazy(() => import("~/components/apps/Music"))
 } satisfies Record<WindowApplicationId, ComponentType>;
 
 class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {

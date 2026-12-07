@@ -174,3 +174,22 @@ test("terminal Easter eggs offer discoverable text without filesystem side effec
   assert.match(session.run("stars").output, /desktop sky/);
   assert.deepEqual(workspace.list("/scratch"), []);
 });
+
+test("terminal help groups command usage and the ASCII tree marks the last branch", () => {
+  const session = createTerminalSession({});
+  assert.match(session.run("help").output, /\[ Browse \][\s\S]*tree \[directory\]/);
+  assert.match(
+    session.run("help").output,
+    /\[ Scratch files \][\s\S]*Bundled files are read-only/
+  );
+  session.run("mkdir /scratch/docs");
+  session.run("touch /scratch/docs/first.md");
+  session.run("touch /scratch/docs/last.md");
+  session.run("touch /scratch/top.txt");
+  assert.equal(
+    session.run("tree /scratch").output,
+    ["/scratch", "|-- docs/", "|   |-- first.md", "|   `-- last.md", "`-- top.txt"].join(
+      "\n"
+    )
+  );
+});

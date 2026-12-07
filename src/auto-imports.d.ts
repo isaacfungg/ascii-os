@@ -14,6 +14,7 @@ declare global {
   const FaceTime: typeof import('./components/apps/FaceTime')['default']
   const LauncherIcon: typeof import('./components/LauncherIcon')['LauncherIcon']
   const Launchpad: typeof import('./components/Launchpad')['default']
+  const Music: typeof import('./components/apps/Music')['default']
   const Safari: typeof import('./components/apps/Safari')['default']
   const Spotlight: typeof import('./components/Spotlight')['default']
   const SystemPanel: typeof import('./components/menus/SystemPanel')['default']

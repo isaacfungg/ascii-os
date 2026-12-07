@@ -1,43 +1,98 @@
+import { useEffect, useRef, useState } from "react";
+
 export function useAudio(src: string, volume: number) {
-  const audio = useRef<HTMLAudioElement | null>(null);
+  const current = useRef<HTMLAudioElement | null>(null);
+  const graph = useRef<AudioContext | null>(null);
+  const [element, setElement] = useState<HTMLAudioElement | null>(null);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
   const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    if (audio.current) audio.current.volume = volume;
+    if (current.current) current.current.volume = volume;
   }, [volume]);
 
   useEffect(
     () => () => {
-      const element = audio.current;
-      if (!element) return;
-      audio.current = null;
-      element.onplay = null;
-      element.onpause = null;
-      element.onerror = null;
-      element.pause();
-      element.removeAttribute("src");
-      element.load();
+      const audio = current.current;
+      current.current = null;
+      if (audio) {
+        audio.onplay = null;
+        audio.onpause = null;
+        audio.onerror = null;
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (graph.current) {
+        void graph.current.close().catch(() => undefined);
+        graph.current = null;
+      }
     },
     []
   );
 
-  const pause = () => audio.current?.pause();
+  const pause = () => current.current?.pause();
 
   const toggle = () => {
-    if (!audio.current) {
-      const element = new Audio();
-      element.loop = true;
-      element.volume = volume;
-      element.onplay = () => setPlaying(true);
-      element.onpause = element.onerror = () => setPlaying(false);
-      element.src = src;
-      audio.current = element;
+    if (!current.current) {
+      const audio = new Audio(src);
+      audio.loop = true;
+      audio.volume = volume;
+      audio.onplay = () => setPlaying(true);
+      audio.onpause = () => setPlaying(false);
+      audio.onerror = () => {
+        setPlaying(false);
+        setFailed(true);
+      };
+      current.current = audio;
+      setElement(audio);
     }
 
-    const element = audio.current;
-    if (element.paused) void element.play().catch(() => setPlaying(false));
-    else element.pause();
+    const audio = current.current;
+    if (!audio.paused) {
+      pause();
+      return;
+    }
+
+    setFailed(false);
+    if (audio.error) audio.load();
+    if (!graph.current && typeof AudioContext !== "undefined") {
+      try {
+        const context = new AudioContext();
+        graph.current = context;
+        // Only route audio through Web Audio after the browser starts the context.
+        void context
+          .resume()
+          .then(() => {
+            if (current.current !== audio) return;
+            const meter = context.createAnalyser();
+            meter.fftSize = 2048;
+            meter.minDecibels = -80;
+            meter.maxDecibels = -25;
+            const source = context.createMediaElementSource(audio);
+            source.connect(meter);
+            meter.connect(context.destination);
+            setAnalyser(meter);
+          })
+          .catch(() => undefined);
+      } catch {
+        // Playback is still available on browsers without Web Audio.
+      }
+    } else if (graph.current?.state === "suspended") {
+      void graph.current.resume().catch(() => undefined);
+    }
+
+    void audio.play().catch((error: unknown) => {
+      if (
+        current.current === audio &&
+        !(error instanceof DOMException && error.name === "AbortError")
+      ) {
+        setPlaying(false);
+        setFailed(true);
+      }
+    });
   };
 
-  return { playing, pause, toggle };
+  return { playing, pause, toggle, element, analyser, failed };
 }

@@ -1,0 +1,85 @@
+.terminal {
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--os-space-3);
+  background: var(--os-bg);
+  color: var(--os-text);
+  font-family: var(--os-font);
+  line-height: 1.45;
+}
+
+.terminal-intro {
+  margin-block-end: var(--os-space-3);
+  color: var(--os-muted);
+}
+
+.terminal-intro kbd {
+  padding-inline: .35em;
+  border: 1px solid var(--os-border-active);
+  border-radius: var(--os-button-radius);
+  color: var(--os-text);
+}
+
+.terminal-form,
+.terminal-row {
+  margin-block: var(--os-space-2);
+  padding: var(--os-space-1) var(--os-space-2);
+  border-radius: var(--os-radius);
+}
+
+.terminal-row { border-inline-start: var(--os-line) solid var(--os-border); }
+.terminal-row[data-latest="true"] { border-inline-start-color: var(--os-panel-ink); }
+
+.terminal-form {
+  display: flex;
+  align-items: baseline;
+  gap: var(--os-space-1);
+  border: var(--os-line) solid var(--os-border);
+  background: var(--os-surface);
+}
+
+.terminal-form:focus-within { border-color: var(--os-border-active); }
+
+.terminal-echo { overflow-wrap: anywhere; }
+.terminal-prompt { color: var(--os-muted); }
+.terminal-user { font-weight: var(--os-weight-heading); color: var(--os-text); }
+.terminal-path { color: var(--os-text); }
+.terminal-chevron { font-weight: var(--os-weight-heading); }
+.terminal-form > .terminal-prompt { max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.terminal-output {
+  max-width: 100%;
+  overflow: auto;
+  font: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: var(--os-text);
+}
+
+.terminal-output[data-aligned="true"] { white-space: pre; }
+
+.terminal-output:focus-visible {
+  outline: 1px dashed var(--os-border-active);
+  outline-offset: -1px;
+}
+
+.terminal-done {
+  font-size: var(--os-type-detail);
+  color: var(--os-muted);
+}
+
+.terminal-command-entry input {
+  width: 100%;
+  background: transparent;
+}
+
+:root:is([data-motion="full"], [data-motion="subtle"]) .terminal-row[data-latest="true"] {
+  animation: terminal-command-receipt 420ms ease-out;
+  animation-play-state: var(--motion-running);
+}
+
+@keyframes terminal-command-receipt {
+  from { background: var(--os-raised); }
+  to { background: transparent; }
+}

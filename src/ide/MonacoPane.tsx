@@ -1,3 +1,4 @@
+import { useAnimationPreferences } from "~/shell/animation-preferences";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { editor, KeyCode, KeyMod } from "monaco-editor/editor.js";
 import EditorWorker from "./editor-worker?worker";
@@ -20,13 +21,22 @@ globalThis.MonacoEnvironment = {
 
 editor.defineTheme("ascii-os", {
   base: "vs-dark",
-  inherit: true,
+  inherit: false,
   rules: [
     { token: "", foreground: "E8E8E8" },
     { token: "comment", foreground: "A0A0A0", fontStyle: "italic" },
     { token: "keyword", foreground: "FFFFFF", fontStyle: "bold" },
     { token: "string", foreground: "C8C8C8" },
-    { token: "number", foreground: "B3B3B3" },
+    { token: "string.escape", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "number", foreground: "DADADA", fontStyle: "bold" },
+    { token: "constant", foreground: "DADADA", fontStyle: "bold" },
+    { token: "operator", foreground: "C2C2C2" },
+    { token: "delimiter", foreground: "B4B4B4" },
+    { token: "identifier", foreground: "E8E8E8" },
+    { token: "key", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "tag", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "attribute.name", foreground: "D5D5D5", fontStyle: "bold" },
+    { token: "markup.heading", foreground: "FFFFFF", fontStyle: "bold" },
     { token: "type", foreground: "DADADA", fontStyle: "bold" },
     { token: "invalid", foreground: "FFFFFF", fontStyle: "underline" }
   ],
@@ -39,7 +49,10 @@ editor.defineTheme("ascii-os", {
     "editor.selectionBackground": "#4A4A4A",
     "editor.inactiveSelectionBackground": "#393939",
     "editor.lineHighlightBackground": "#191919",
-    "editorIndentGuide.background1": "#333333"
+    "editorIndentGuide.background1": "#333333",
+    "editorIndentGuide.activeBackground1": "#606060",
+    "editorError.foreground": "#F0F0F0",
+    "editorWarning.foreground": "#A0A0A0"
   }
 });
 
@@ -101,9 +114,15 @@ export default function MonacoPane(props: Props) {
     compact.addEventListener("change", updateTypography);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () =>
-      codeEditor.updateOptions({ cursorBlinking: motion.matches ? "solid" : "blink" });
+      codeEditor.updateOptions({
+        cursorBlinking:
+          motion.matches || useAnimationPreferences.getState().preference === "off"
+            ? "solid"
+            : "blink"
+      });
     updateMotion();
     motion.addEventListener("change", updateMotion);
+    const unsubscribeMotion = useAnimationPreferences.subscribe(updateMotion);
     instance.current = codeEditor;
     const changes = codeEditor.onDidChangeModelContent(() => {
       const path = activePath.current;
@@ -120,6 +139,7 @@ export default function MonacoPane(props: Props) {
     setReady(true);
 
     return () => {
+      unsubscribeMotion();
       motion.removeEventListener("change", updateMotion);
       compact.removeEventListener("change", updateTypography);
       changes.dispose();

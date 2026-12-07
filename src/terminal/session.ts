@@ -4,24 +4,54 @@ import {
   type VirtualFileSystem
 } from "../filesystem/virtual.js";
 
-const commands = [
-  "pwd",
-  "ls",
-  "cd",
-  "cat",
-  "clear",
-  "help",
-  "whoami",
-  "open",
-  "tree",
-  "touch",
-  "mkdir",
-  "echo",
-  "rm",
-  "mv",
-  "write",
-  "resetfs"
-];
+const commandGroups = [
+  {
+    label: "Browse",
+    entries: [
+      ["pwd", "", "Print the current path"],
+      ["ls", "[directory]", "List directory contents"],
+      ["tree", "[directory]", "Show the directory hierarchy"],
+      ["cd", "[directory]", "Change directory"],
+      ["cat", "<file>", "Display a file"]
+    ]
+  },
+  {
+    label: "Scratch files",
+    entries: [
+      ["touch", "<file>", "Create an empty file"],
+      ["mkdir", "<directory>", "Create a directory"],
+      ["write", "<file> <text>", "Replace file contents"],
+      ["echo", "<text>", "Print text"],
+      ["rm", "<path>", "Remove a scratch file or empty directory"],
+      ["mv", "<source> <target>", "Move or rename a scratch entry"],
+      ["resetfs", "--confirm", "Clear scratch files"]
+    ]
+  },
+  {
+    label: "Session",
+    entries: [
+      ["open", "<app-id>", "Launch a desktop app"],
+      ["whoami", "", "Show the current user"],
+      ["clear", "", "Clear the transcript"],
+      ["help", "", "Show this reference"]
+    ]
+  }
+] as const;
+const commands = commandGroups.flatMap(({ entries }) => entries.map(([name]) => name));
+const help = [
+  ...commandGroups.map(({ label, entries }) =>
+    [
+      `[ ${label} ]`,
+      ...entries.map(
+        ([name, args, description]) =>
+          `  ${[name, args].filter(Boolean).join(" ").padEnd(24)}${description}`
+      )
+    ].join("\n")
+  ),
+  "Use echo <text> > <file> to write or >> to append.",
+  "Scratch files stay in this browser. Bundled files are read-only.",
+  "Curious? The shell might respond to a beep."
+].join("\n\n");
 export const maxCommandLength = 2048;
 
 const stripQuotes = (text: string) => {
@@ -41,13 +71,16 @@ export function createTerminalSession(
     if (fs.type(directory) !== "directory") directory = "/";
     return directory;
   }
-  const flatten = (folder: string, depth = 0): string[] =>
-    fs
-      .list(folder)
-      .flatMap(({ path, name, type }) => [
-        `${"  ".repeat(depth)}${name}${type === "directory" ? "/" : ""}`,
-        ...(type === "directory" ? flatten(path, depth + 1) : [])
-      ]);
+  const tree = (folder: string, prefix = ""): string[] => {
+    const entries = fs.list(folder);
+    return entries.flatMap(({ path, name, type }, index) => {
+      const last = index === entries.length - 1;
+      const branch = `${prefix}${last ? "`-- " : "|-- "}`;
+      return type === "directory"
+        ? [`${branch}${name}/`, ...tree(path, prefix + (last ? "    " : "|   "))]
+        : [branch + name];
+    });
+  };
 
   return {
     cwd,
@@ -105,9 +138,7 @@ export function createTerminalSession(
         case "":
           return { output: "" };
         case "help":
-          return {
-            output: `${commands.join(", ")}\nopen <app-id> launches a windowed app. echo <text> > <file> writes and >> appends.\nScratch files stay in this browser. resetfs --confirm clears them. Bundled files are read-only.\nCurious? The shell might respond to a beep.`
-          };
+          return { output: help };
         case "clear":
           return { output: "", clear: true };
         case "brew":
@@ -130,7 +161,7 @@ export function createTerminalSession(
           return {
             output:
               command === "tree"
-                ? [folder, ...flatten(folder)].join("\n")
+                ? [folder, ...tree(folder)].join("\n")
                 : fs
                     .list(folder)
                     .map(({ name, type }) => name + (type === "directory" ? "/" : ""))

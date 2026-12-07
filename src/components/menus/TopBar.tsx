@@ -1,6 +1,6 @@
 import { AsciiIndicator, AsciiStatus } from "~/shell/AsciiUI";
 import { isFullScreen } from "~/utils";
-import { music } from "~/configs";
+import { useMusicPlayback } from "~/shell/MusicPlayback";
 import type { RefObject } from "react";
 import type { SessionActions } from "~/types";
 import type { ShellPanel } from "./SystemPanel";
@@ -45,8 +45,7 @@ export default function TopBar(props: TopBarProps) {
   const networkRef = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<ShellPanel | null>(null);
   const wifi = useStore((state) => state.wifi);
-  const volume = useStore((state) => state.volume);
-  const audio = useAudio(music.audio, volume / 100);
+  const audio = useMusicPlayback();
   const panelTriggers = useMemo(() => [systemRef, settingsRef, networkRef], []);
 
   useClickOutside(panelRef, () => setPanel(null), panelTriggers, panel !== null);

@@ -2,6 +2,7 @@
   position: relative;
   display: grid;
   height: 100%;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
   background: var(--os-surface);
@@ -20,6 +21,7 @@
 
 .ide-toolbar {
   min-height: 38px;
+  flex-wrap: wrap;
   padding-inline: var(--os-space-2);
   border-bottom: var(--os-line) solid var(--os-border);
   background: var(--os-bg);
@@ -202,6 +204,7 @@
 }
 
 .ide-status {
+  min-width: 0;
   min-height: 28px;
   padding-inline: var(--os-space-2);
   border-top: var(--os-line) solid var(--os-border);
@@ -285,4 +288,89 @@
   .ide-dialog input {
     font-size: 16px;
   }
+}
+
+.ide-toolbar { gap: var(--os-space-2); }
+
+.ide-toolbar .ide-tool,
+.ide-explorer-actions .ide-tool {
+  border-color: var(--os-border);
+  border-radius: var(--os-button-radius);
+}
+
+.ide-toolbar .os-app-icon { --os-app-icon-size: 16px; }
+
+.ide-explorer-heading .ascii-heading { font-size: var(--os-type-compact); }
+
+.ide-tree-path {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--os-type-detail);
+  color: var(--os-muted);
+}
+
+.ide-tree {
+  padding-inline: var(--os-space-1);
+}
+
+.ide-tree .ide-tree { padding-inline: 0; }
+
+.ide-tree-row {
+  gap: var(--os-space-1);
+  border: 1px solid transparent;
+  border-radius: var(--os-button-radius);
+}
+
+.ide-tree-disclosure {
+  flex: 0 0 1ch;
+  color: var(--os-muted);
+}
+
+.ide-tree-row .os-app-icon,
+.ide-tab [role="tab"] .os-app-icon { --os-app-icon-size: 16px; }
+
+.ide-tree-row[data-location="true"] { border-color: var(--os-border-active); }
+
+.ide-tree-row[aria-current="true"] {
+  border-color: var(--os-border-active);
+  box-shadow: inset var(--os-line) 0 var(--os-text);
+  color: var(--os-text);
+}
+
+.ide-tree-empty {
+  padding-block: var(--os-space-1);
+  color: var(--os-muted);
+  font-size: var(--os-type-detail);
+}
+
+.ide-tabs {
+  gap: var(--os-space-1);
+  padding: var(--os-space-1) var(--os-space-2) 0;
+}
+
+.ide-tab {
+  border: 1px solid var(--os-border);
+  border-radius: var(--os-button-radius) var(--os-button-radius) 0 0;
+}
+
+.ide-tab[data-active="true"] {
+  border-color: var(--os-border-active);
+  box-shadow: inset 0 var(--os-line) var(--os-text);
+}
+
+.ide-tab [role="tab"] { gap: var(--os-space-1); }
+.ide-tab [role="tab"] .ide-tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.ide-empty:has(.os-app-icon) {
+  align-content: center;
+  gap: var(--os-space-2);
+}
+
+.ide-status .ide-file-state .ascii-status { border: 0; padding: 0; }
+.ide-status .ascii-status span { border: 0; padding: 0; }
+
+@container app-window (max-width: 340px) {
+  .ide-toolbar { gap: var(--os-space-1); padding-inline: var(--os-space-1); }
+  .ide-toolbar .ide-tool { padding-inline: var(--os-space-1); }
 }
