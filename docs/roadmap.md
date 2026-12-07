@@ -65,7 +65,7 @@ Introduce ASCII-inspired window borders, controls and dividers, bracketed button
 - **7G.4 — Music.** Retro audio player with a reduced-motion-aware ASCII spectrum and bracketed controls. Preserve existing playback.
 - **7G.5 — Remaining applications.** Apply consistent ASCII styling to Terminal, IDE, the file explorer, and other existing applications while preserving their behaviour.
 
-Phases 7G.1 and 7G.2 are implemented locally for visual review. Bear and Typora were retired before 7G.2. Saved scratch files remain available through Terminal and the IDE. Phases 7G.3–7G.5 are planned.
+Phases 7G.1 and 7G.2 are implemented. Phase 7G.3 is implemented locally for visual review with a retro PDF toolbar and a responsive, zoomable local preview. Bear and Typora were retired before 7G.2. Saved scratch files remain available through Terminal and the IDE. Phases 7G.4 and 7G.5 are planned.
 
 ## Phase 8 — Desktop Atmosphere
 

@@ -167,29 +167,9 @@
   margin-top: var(--os-space-2);
 }
 
-.portfolio-resume-header {
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-}
-
-.portfolio-resume-preview {
-  margin-inline: auto;
-  max-width: 520px;
-  border: var(--os-line) solid var(--os-border);
-  background: #e8e8e8;
-}
-
-.portfolio-resume-preview img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 8.5 / 11;
-}
-
 @container app-window (max-width: 540px) {
   .portfolio-about,
-  .portfolio-project-grid,
-  .portfolio-resume-header {
+  .portfolio-project-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
