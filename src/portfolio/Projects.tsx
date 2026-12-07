@@ -67,8 +67,7 @@ export default function Projects() {
               [{numberLabel(selected)}] {project.title} <AsciiIndicator delay={650} />
             </TerminalHeading>
           </div>
-          <AsciiDivider />
-          <p>{project.summary}</p>
+          <p className="projects-summary">{project.summary}</p>
           {project.highlights && (
             <ul className="portfolio-highlights" aria-label="Highlights">
               {project.highlights.map((item) => (
@@ -134,7 +133,7 @@ export default function Projects() {
           <AsciiDivider />
           <div className="projects-browser">
             <nav className="projects-index" aria-label="Project index">
-              <p>
+              <p className="projects-index-path" title="~/portfolio/projects $ ls">
                 ~/portfolio/projects $ ls
                 <AsciiIndicator glyph="_" delay={250} />
               </p>
@@ -144,6 +143,7 @@ export default function Projects() {
                     <button
                       id={`project-index-${entry.id}`}
                       type="button"
+                      title={entry.title}
                       onClick={(event) => openProject(index, event.currentTarget)}
                     >
                       <span aria-hidden="true">{numberLabel(index)}</span> {entry.title}
@@ -174,7 +174,7 @@ export default function Projects() {
                       effect={projectSignals[entry.id][0]}
                       signal={projectSignals[entry.id][1]}
                     >
-                      <AsciiIllustration art={projectArtwork[entry.id]} animated />
+                      <AsciiIllustration art={projectArtwork[entry.id]} animated shaded />
                     </AsciiPlay>
                   </div>
                   <div className="projects-card-copy">

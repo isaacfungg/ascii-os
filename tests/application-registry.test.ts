@@ -1,3 +1,4 @@
+import { pixelIconPaths } from "../src/apps/pixel-icons.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createStore } from "zustand/vanilla";
@@ -15,6 +16,7 @@ import { createWindowSlice, type WindowSlice } from "../src/stores/slices/window
 
 test("one registry preserves the dock order and the portfolio gallery", () => {
   assert.equal(new Set(applications.map((app) => app.id)).size, applications.length);
+  assert.ok(applications.every((app) => pixelIconPaths[app.icon].length > 0));
   assert.deepEqual(
     dockApplications.map((app) => app.id),
     [

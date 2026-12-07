@@ -79,6 +79,8 @@
 .experience-detail .portfolio-detail-list { margin-block: 0; }
 
 .experience-landscape {
+  --ascii-art-target: clamp(7px, 1.35cqw, calc(10px * var(--os-art-scale)));
+  container-type: inline-size;
   display: grid;
   padding: var(--os-space-2);
   min-width: 0;
@@ -87,8 +89,9 @@
 }
 
 .experience-landscape pre {
-  font-size: clamp(7px, 1.35cqw, calc(10px * var(--os-art-scale)));
-  line-height: 1.04;
+  font-size: min(var(--ascii-art-target), calc(100cqi / var(--ascii-art-width, 16)));
+  line-height: 1.1;
+  padding-block: 1px;
 }
 
 @container app-window (min-width: 560px) {

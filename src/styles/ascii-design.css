@@ -1,10 +1,21 @@
 :root {
   --ascii-frame: #666;
   --ascii-frame-active: #c7c7c7;
-  --ascii-heading-size: clamp(var(--os-type-subhead), 3cqw, calc(22px * var(--os-ui-scale)));
+  --ascii-step: 120ms;
+}
+
+:root,
+:where(.os-window[data-app-id]:not([data-app-id="skills"])) {
+  --ascii-heading-size: clamp(var(--os-type-subhead), calc(3cqw * var(--os-type-scale)), calc(22px * var(--os-ui-scale) * var(--os-type-scale)));
   --ascii-label-size: var(--os-type-body);
   --ascii-detail-size: var(--os-type-detail);
-  --ascii-step: 120ms;
+}
+
+/* Resolve the preferred size against the window before the art frame caps it by width. */
+@property --ascii-art-target {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 8px;
 }
 
 .ascii-illustration {
@@ -12,18 +23,21 @@
   color: var(--os-art-ink);
   font: inherit;
   font-family: var(--os-art-font);
-  font-weight: var(--os-weight-heading);
+  font-weight: var(--os-weight-art);
   line-height: 1;
   overflow: auto;
   white-space: pre;
 }
+
+.ascii-art-highlight { color: #fafafa; }
+.ascii-art-shade { color: #b6b6b6; }
 
 .ascii-heading {
   font: var(--os-weight-heading) var(--ascii-heading-size)/1.3 var(--os-font);
 }
 
 .ascii-heading > span { color: var(--os-muted); }
-.ascii-heading[data-level="1"] { font-size: clamp(calc(20px * var(--os-ui-scale)), 4cqw, calc(30px * var(--os-ui-scale))); }
+.ascii-heading[data-level="1"] { font-size: clamp(calc(20px * var(--os-ui-scale) * var(--os-type-scale)), calc(4cqw * var(--os-type-scale)), calc(30px * var(--os-ui-scale) * var(--os-type-scale))); }
 .ascii-heading[data-level="3"] { font-size: var(--ascii-label-size); }
 
 .ascii-divider { border-block-start: var(--os-divider); }
@@ -73,7 +87,7 @@
 .ascii-brackets {
   display: inline-flex;
   align-items: center;
-  gap: .22em;
+  gap: .18em;
   white-space: nowrap;
 }
 
@@ -109,7 +123,6 @@
   border-radius: var(--os-radius);
 }
 
-.os-dock .os-icon { font-size: var(--os-dock-icon); }
 .os-dock :is(a, button) { color: var(--os-text); }
 
 .os-dock li > button {
@@ -139,18 +152,32 @@
 .os-dock .os-dock-active > button::before { opacity: 1; }
 
 .os-window {
-  --window-frame-ink: #a0a0a0;
+  --window-frame-ink: #8b8b8b;
+  --window-header: #121212;
+  --os-bg: #101010;
+  --os-surface: #141414;
+  --os-muted: #a6a6a6;
   border-color: transparent;
 }
 
-.os-window-active { --window-frame-ink: #e8e8e8; }
+.os-window-active {
+  --window-frame-ink: #fafafa;
+  --window-header: #191919;
+}
 
 .os-window:focus-visible {
   outline: 1px dashed #e8e8e8;
   outline-offset: -6px;
 }
 
-.os-window:not(.os-window-maximized) { border-width: 1px; }
+.os-window:not(.os-window-maximized) {
+  border-width: 1px;
+  box-shadow: 0 6px 18px #0008;
+}
+
+.os-window-active:not(.os-window-maximized) {
+  box-shadow: 0 10px 26px #000b;
+}
 
 .os-window:not(.os-window-maximized)::before {
   position: absolute;
@@ -176,7 +203,7 @@
 .os-window-bar,
 .os-window-active .os-window-bar {
   border-bottom: var(--os-frame-width) solid var(--window-frame-ink);
-  background: var(--os-bg);
+  background: var(--window-header);
 }
 
 .os-window-title {
@@ -185,11 +212,10 @@
   align-items: center;
   gap: var(--os-space-2);
   font-size: var(--ascii-label-size);
-  font-weight: 600;
+  font-weight: var(--os-weight-heading);
 }
 
 .os-window-title > span:last-child { overflow: hidden; text-overflow: ellipsis; }
-.os-window-title .os-icon { font-size: var(--os-icon-size); }
 
 .os-window-hatch {
   position: relative;
@@ -197,7 +223,7 @@
   min-width: 0;
   margin-inline: var(--os-space-2);
   overflow: hidden;
-  font: var(--os-weight-heading) var(--ascii-detail-size)/1 var(--os-art-font);
+  font: var(--os-weight-art) var(--os-art-detail)/1 var(--os-art-font);
   white-space: nowrap;
   pointer-events: none;
   --hatch-base: #555;
@@ -337,6 +363,20 @@
   font-weight: var(--os-weight-heading);
 }
 
+.os-shell :is(
+  .os-window-title,
+  .os-window-content h1,
+  .os-window-content .ascii-heading[data-level="1"],
+  .portfolio-about .portfolio-profile-header h1,
+  .os-launcher-header .ascii-heading,
+  .bios-settings > header .ascii-heading
+) {
+  color: #f4f4f4;
+  font-weight: 800;
+}
+
+.os-window:not(.os-window-active) .os-window-title { color: var(--os-text); }
+
 
 .os-shell button,
 .os-shell .os-action {
@@ -397,13 +437,12 @@
   .terminal-command-entry[data-empty="true"]:focus-within .ascii-indicator { visibility: hidden; }
 }
 
-.os-topbar { border-bottom: var(--os-panel-border) solid var(--os-panel-ink); }
+.os-topbar { border-bottom: var(--os-chrome-stroke) solid var(--os-panel-ink); }
 .os-topbar-start .os-active-app,
 .os-topbar .os-clock { border-color: var(--ascii-frame-active); }
 .os-topbar-end > .os-topbar-button { color: var(--os-text); }
 
-.os-dock { border-width: var(--os-panel-border); }
-.os-dock .os-icon,
+.os-dock { border-width: var(--os-chrome-stroke); }
 .os-topbar-end .os-icon { filter: drop-shadow(.45px 0 currentColor); }
 
 .os-dock-tooltip {

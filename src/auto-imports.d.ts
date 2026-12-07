@@ -6,6 +6,7 @@
 export {}
 declare global {
   const AppWindow: typeof import('./components/AppWindow')['default']
+  const ApplicationIcon: typeof import('./components/ApplicationIcon')['ApplicationIcon']
   const Battery: typeof import('./components/menus/Battery')['default']
   const BiosSettings: typeof import('./components/menus/BiosSettings')['default']
   const Dock: typeof import('./components/dock/Dock')['default']

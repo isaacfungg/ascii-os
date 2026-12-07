@@ -12,6 +12,8 @@
 .contact-console > header { gap: var(--os-space-2); }
 
 .contact-art {
+  --ascii-art-target: clamp(7px, 1.17cqw, calc(12px * var(--os-art-scale)));
+  container-type: inline-size;
   position: relative;
   display: grid;
   min-width: 0;
@@ -21,8 +23,9 @@
 }
 
 .contact-art pre {
-  font-size: clamp(7px, 1.17cqw, calc(12px * var(--os-art-scale)));
-  line-height: 1.04;
+  font-size: min(var(--ascii-art-target), calc(100cqi / var(--ascii-art-width, 16)));
+  line-height: 1.1;
+  padding-block: 1px;
 }
 
 .contact-art > pre {
@@ -54,7 +57,7 @@
   flex: none;
   min-height: var(--os-button-height);
   padding-inline: var(--os-button-padding-compact);
-  border: 1px solid var(--ascii-frame-active);
+  border: calc(1px + var(--os-app-stroke)) solid var(--ascii-frame-active);
 }
 
 .contact-actions [role="status"] { color: var(--os-muted); font-size: var(--os-type-compact); }

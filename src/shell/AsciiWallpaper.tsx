@@ -4,11 +4,13 @@ import { createStarfield, orbitalWallpaper } from "./wallpaper";
 export default memo(function AsciiWallpaper({
   width,
   height,
-  interactive = false
+  interactive = false,
+  showPlanet = true
 }: {
   width: number;
   height: number;
   interactive?: boolean;
+  showPlanet?: boolean;
 }) {
   const [burst, setBurst] = useState<{ x: number; y: number; key: number }>();
   const stars = useMemo(() => createStarfield(width, height), [width, height]);
@@ -19,7 +21,7 @@ export default memo(function AsciiWallpaper({
       aria-hidden="true"
       data-interactive={interactive}
       onPointerMove={
-        interactive
+        interactive && showPlanet
           ? (event) => {
               if (
                 event.pointerType === "touch" ||
@@ -76,13 +78,27 @@ export default memo(function AsciiWallpaper({
       }
     >
       <svg className="os-wallpaper-stars" focusable="false">
-        {stars.map(({ id, glyph, tone, x, y }) => (
-          <text key={id} x={`${x}%`} y={`${y}%`} data-tone={tone}>
+        {stars.map(({ id, glyph, tone, x, y, twinkle }) => (
+          <text
+            key={id}
+            x={`${x}%`}
+            y={`${y}%`}
+            data-tone={tone}
+            data-twinkle={twinkle && interactive ? "" : undefined}
+            style={
+              twinkle && interactive
+                ? {
+                    animationDuration: `${twinkle.duration}s`,
+                    animationDelay: `${-twinkle.duration * twinkle.phase}s`
+                  }
+                : undefined
+            }
+          >
             {glyph}
           </text>
         ))}
       </svg>
-      <pre className="os-wallpaper-planet">{orbitalWallpaper}</pre>
+      {showPlanet && <pre className="os-wallpaper-planet">{orbitalWallpaper}</pre>}
       {burst && (
         <span
           key={burst.key}

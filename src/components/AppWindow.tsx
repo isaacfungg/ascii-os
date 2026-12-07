@@ -1,3 +1,4 @@
+import { ApplicationIcon } from "~/components/ApplicationIcon";
 import { getApplication } from "~/apps/registry";
 import { BracketButton } from "~/shell/AsciiUI";
 import WindowHatch from "~/shell/WindowHatch";
@@ -86,7 +87,7 @@ export default function AppWindow({
         }}
       >
         <span className="os-window-title">
-          {icon && <span className={`os-icon ${icon}`} aria-hidden="true" />}
+          {icon && <ApplicationIcon name={icon} />}
           <span>{title}</span>
         </span>
         <WindowHatch />

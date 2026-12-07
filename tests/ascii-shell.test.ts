@@ -45,6 +45,14 @@ test("the desktop starfield spans the viewport at a density that scales with its
     assert.ok(desktop.some(({ x, y }) => x < 50 === left && y < 50 === top));
   }
   assert.ok(desktop.every(({ x, y }) => x > 0 && y > 0 && x < 100 && y < 100));
+  const twinkles = desktop.flatMap(({ twinkle }) => (twinkle ? [twinkle] : []));
+  assert.ok(twinkles.length > 1 && twinkles.length < desktop.length / 2);
+  assert.ok(new Set(twinkles.map(({ duration }) => duration)).size > 1);
+  assert.ok(
+    twinkles.every(
+      ({ duration, phase }) => duration >= 8 && duration < 17 && phase >= 0 && phase < 1
+    )
+  );
 });
 
 test("planet rotation can change independently of the starfield", () => {

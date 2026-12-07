@@ -1,12 +1,7 @@
 import { useRef } from "react";
 import { useCrtGlitches } from "~/shell/use-crt-glitches";
 import { launchApplication } from "~/apps/launch-application";
-import {
-  AsciiBullet,
-  AsciiDivider,
-  BracketButton,
-  AsciiIndicator
-} from "~/shell/AsciiUI";
+import { AsciiBullet, BracketButton, AsciiIndicator } from "~/shell/AsciiUI";
 import { portfolio } from "./content";
 
 export default function About() {
@@ -42,16 +37,13 @@ export default function About() {
             <AsciiIndicator glyph="_" />
           </h1>
         </div>
-        <AsciiDivider />
         <dl className="portfolio-profile-properties">
           {properties.map(([label, value]) => (
             <div key={label}>
               <dt>
                 <AsciiBullet label={label} /> {label}
               </dt>
-              <dd>
-                {label === "Current status" && <AsciiIndicator delay={750} />} {value}
-              </dd>
+              <dd>{value}</dd>
             </div>
           ))}
         </dl>

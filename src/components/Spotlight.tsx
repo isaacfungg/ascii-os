@@ -1,4 +1,4 @@
-import { LauncherIcon } from "./LauncherIcon";
+import { ApplicationIcon } from "./ApplicationIcon";
 import { BracketButton, TerminalHeading } from "~/shell/AsciiUI";
 import type { KeyboardEvent, RefObject } from "react";
 import { launchApplication } from "~/apps/launch-application";
@@ -135,7 +135,7 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
                             aria-selected={active}
                             onClick={() => activate(app.id)}
                           >
-                            <LauncherIcon id={app.id} />
+                            <ApplicationIcon name={app.icon} />
                             <span>{app.title}</span>
                             {active && (
                               <span className="os-search-enter" aria-hidden="true">

@@ -16,19 +16,28 @@
 .projects-browser { display: grid; gap: var(--os-space-4); }
 
 .projects-index {
-  font-size: var(--os-type-compact);
+  font-size: clamp(12px, 1.39cqw, 15px);
   min-width: 0;
 }
 
+.projects-index-path,
+.projects-index button {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.projects-index-path { letter-spacing: -.025em; }
+
 .projects-index ol {
   margin-block: var(--os-space-2);
-  padding-inline-start: var(--os-space-2);
+  padding-inline-start: var(--os-space-1);
   border-inline-start: var(--os-divider);
 }
 
 .projects-index button {
   width: 100%;
-  padding: 5px;
+  padding: 5px 2px;
   text-align: start;
 }
 
@@ -51,6 +60,7 @@
 }
 
 .projects-app .projects-card h2 {
+  min-block-size: calc(2lh + 2 * var(--os-space-2) + var(--os-panel-border));
   padding: var(--os-space-2);
   border-bottom: var(--os-divider);
   font-size: var(--os-type-body);
@@ -59,20 +69,24 @@
 .projects-card h2 span { color: var(--os-muted); }
 
 .projects-art {
+  --ascii-art-target: clamp(8px, 1.2cqw, calc(10px * var(--os-art-scale)));
+  container-type: inline-size;
   display: grid;
   place-items: center;
-  min-height: 108px;
+  block-size: calc(13 * 1.15 * var(--ascii-art-target) + 2 * var(--os-space-2));
   padding: var(--os-space-2) 2px;
-  border-bottom: var(--os-divider);
-  background: radial-gradient(circle, #262626 0.6px, transparent 0.7px) 0 0 / 8px 8px;
+  background: radial-gradient(circle, #262626 0.6px, transparent 0.7px) center / 8px 8px;
   color: var(--os-text);
 }
 
 .projects-art pre {
-  font-size: clamp(7px, 1.15cqw, calc(10px * var(--os-art-scale)));
+  font-size: min(var(--ascii-art-target), calc(100cqi / var(--ascii-art-width)));
   line-height: 1.15;
   background: var(--os-bg);
 }
+
+.projects-summary,
+.projects-card-copy > p { color: var(--os-muted); }
 
 .projects-card-copy {
   display: grid;
@@ -109,14 +123,13 @@
 .projects-gallery img:hover { --panel-grayscale: 0; }
 
 @container app-window (min-width: 700px) {
-  .projects-browser { grid-template-columns: minmax(145px, 1fr) minmax(0, 4fr); }
+  .projects-browser { grid-template-columns: minmax(174px, 24%) minmax(0, 1fr); }
   .projects-index {
     border-inline-end: var(--os-divider);
-    padding-inline-end: var(--os-space-2);
+    padding-inline-end: var(--os-space-1);
   }
 }
 
 @container app-window (max-width: 540px) {
-  .projects-index ol { columns: 2; }
-  .projects-index li { break-inside: avoid; }
+  .projects-app .projects-card h2 { min-block-size: auto; }
 }

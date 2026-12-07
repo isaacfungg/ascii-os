@@ -59,7 +59,7 @@ Introduce ASCII-inspired window borders, controls and dividers, bracketed button
 
 ### 7G — Remaining Applications
 
-- **7G.1 — Settings.** BIOS-inspired setup panels with ASCII tabs, bracketed toggles, and terminal-style system information. Preserve existing settings and playback controls.
+- **7G.1 — Settings.** BIOS setup with Appearance, Animations, Desktop, Sound and System sections. Includes individual CRT effect controls, Orbit and Starfield wallpapers, and the existing display, audio and simulated connectivity controls.
 - **7G.2 — Launchpad and Spotlight.** Custom ASCII or monochrome pixel-art icons, a terminal-style launcher, and command-line-inspired search with keyboard navigation and clear selection.
 - **7G.3 — Résumé.** Retro document viewer with an ASCII header and toolbar. Preserve PDF viewing and downloads.
 - **7G.4 — Music.** Retro audio player with a reduced-motion-aware ASCII spectrum and bracketed controls. Preserve existing playback.

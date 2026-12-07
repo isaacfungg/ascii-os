@@ -72,7 +72,11 @@ export function createStarfield(width: number, height: number) {
       y: ((Math.floor(index / columns) + 0.1 + scatter(seed + 3) * 0.8) / rows) * 100,
       glyph: starGlyphs[tone],
       tone,
-      density: scatter(seed)
+      density: scatter(seed),
+      twinkle:
+        scatter(seed + 4) < 0.24
+          ? { duration: 8 + scatter(seed + 5) * 9, phase: scatter(seed + 6) }
+          : undefined
     };
   }).filter(({ density }) => density < 0.82);
 }

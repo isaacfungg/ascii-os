@@ -3,44 +3,59 @@ import {
   useMemo,
   useRef,
   type ButtonHTMLAttributes,
+  type CSSProperties,
   type ReactNode
 } from "react";
 
 export function AsciiIllustration({
   art,
   label,
-  animated = false
+  animated = false,
+  shaded = false
 }: {
   art: string;
   label?: string;
   animated?: boolean;
+  shaded?: boolean;
 }) {
   const characters = useMemo(() => {
-    if (!animated) return art;
+    if (!animated && !shaded) return art;
     // Animate only a few glyphs and keep all whitespace in the same preformatted flow.
     let offset = 0;
     const glyphs: ReactNode[] = [];
     for (let index = 0; index < art.length; index++) {
-      if (/\s/.test(art[index]) || (index * 17) % 47 > 1) continue;
+      const glyph = art[index];
+      const flicker = animated && !/\s/.test(glyph) && (index * 17) % 47 <= 1;
+      const tone =
+        shaded &&
+        (/[#%@=]/.test(glyph)
+          ? "ascii-art-highlight"
+          : /[.,:~]/.test(glyph)
+            ? "ascii-art-shade"
+            : "");
+      if (!flicker && !tone) continue;
+
       glyphs.push(art.slice(offset, index));
       glyphs.push(
         <span
           key={index}
-          className="ascii-flicker"
-          style={{ animationDelay: `${-(index % 19) * 310}ms` }}
+          className={[flicker && "ascii-flicker", tone].filter(Boolean).join(" ")}
+          style={flicker ? { animationDelay: `${-(index % 19) * 310}ms` } : undefined}
         >
-          {art[index]}
+          {glyph}
         </span>
       );
       offset = index + 1;
     }
     glyphs.push(art.slice(offset));
     return glyphs;
-  }, [art, animated]);
+  }, [art, animated, shaded]);
+  const artWidth = Math.max(1, ...art.split("\n").map((line) => line.length)) * 0.61;
 
   return (
     <pre
       className={animated ? "ascii-illustration ascii-ripple" : "ascii-illustration"}
+      style={shaded ? ({ "--ascii-art-width": artWidth } as CSSProperties) : undefined}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}

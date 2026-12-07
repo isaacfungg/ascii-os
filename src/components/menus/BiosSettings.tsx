@@ -1,9 +1,13 @@
 import { animationModes } from "~/shell/animation-mode";
-import { useAnimationPreferences } from "~/shell/animation-preferences";
+import {
+  useAnimationPreferences,
+  useVisualPreferences
+} from "~/shell/animation-preferences";
 import { useRef, useState, type KeyboardEvent } from "react";
 import { music } from "~/configs";
 import {
   AsciiDivider,
+  AsciiIllustration,
   AsciiIndicator,
   AsciiStatus,
   BracketButton,
@@ -11,7 +15,18 @@ import {
 } from "~/shell/AsciiUI";
 import "~/styles/bios-settings.css";
 
-const tabs = ["System", "Display", "Network", "Audio"] as const;
+const tabs = ["Appearance", "Animations", "Desktop", "Sound", "System"] as const;
+
+const computer = String.raw`  .-----------------.
+  | .-------------. |
+  | | BIOS   >_   | |
+  | |  [=======]  | |
+  | '-------------' |
+  '--------+--------'
+        .--+--.
+   .----'-----'----.
+   | :: :: :: :: []|
+   '---------------'`;
 
 function BiosToggle({
   label,
@@ -67,6 +82,7 @@ export default function BiosSettings({
 }) {
   const preference = useAnimationPreferences((state) => state.preference);
   const setPreference = useAnimationPreferences((state) => state.setPreference);
+  const { scanlines, glitches, wallpaper, update } = useVisualPreferences();
   const [current, setCurrent] = useState(0);
   const tabList = useRef<HTMLDivElement>(null);
   const wifi = useStore((state) => state.wifi);
@@ -95,7 +111,7 @@ export default function BiosSettings({
   return (
     <section className="bios-settings" aria-label="Settings">
       <header>
-        <TerminalHeading>System setup</TerminalHeading>
+        <TerminalHeading>BIOS setup</TerminalHeading>
       </header>
       <AsciiDivider />
       <div
@@ -130,27 +146,7 @@ export default function BiosSettings({
           tabIndex={name === "System" ? 0 : undefined}
           hidden={current !== index}
         >
-          {name === "System" && (
-            <dl className="bios-system-info">
-              <div>
-                <dt>Environment</dt>
-                <dd>
-                  <AsciiIndicator delay={450} /> ASCII OS
-                </dd>
-              </div>
-              <div>
-                <dt>Runtime</dt>
-                <dd>Browser desktop</dd>
-              </div>
-              <div>
-                <dt>Workspace</dt>
-                <dd>
-                  <AsciiIndicator variant="pulse" delay={1250} /> Browser-local
-                </dd>
-              </div>
-            </dl>
-          )}
-          {name === "Display" && (
+          {name === "Appearance" && (
             <>
               <BiosToggle
                 label="Dark app appearance"
@@ -162,8 +158,12 @@ export default function BiosSettings({
                 value={brightness}
                 onChange={settings.setBrightness}
               />
+            </>
+          )}
+          {name === "Animations" && (
+            <>
               <label className="bios-row">
-                <span>Animations</span>
+                <span>Animation intensity</span>
                 <select
                   value={preference}
                   onChange={(event) => {
@@ -180,6 +180,38 @@ export default function BiosSettings({
                   ))}
                 </select>
               </label>
+              <BiosToggle
+                label="Scanlines"
+                pressed={scanlines}
+                onClick={() => update({ scanlines: !scanlines })}
+              />
+              <BiosToggle
+                label="Image glitches"
+                pressed={glitches}
+                onClick={() => update({ glitches: !glitches })}
+              />
+              <p className="bios-note">
+                Image glitches run in Full mode. Your device’s reduced-motion preference
+                disables both effects.
+              </p>
+            </>
+          )}
+          {name === "Desktop" && (
+            <>
+              <label className="bios-row">
+                <span>Wallpaper</span>
+                <select
+                  value={wallpaper}
+                  onChange={(event) => {
+                    const value = event.target.value;
+                    if (value === "orbit" || value === "stars")
+                      update({ wallpaper: value });
+                  }}
+                >
+                  <option value="orbit">Orbit</option>
+                  <option value="stars">Starfield</option>
+                </select>
+              </label>
               <div className="bios-row">
                 <span>Fullscreen</span>
                 <BracketButton onClick={() => settings.toggleFullScreen(!fullscreen)}>
@@ -188,9 +220,32 @@ export default function BiosSettings({
               </div>
             </>
           )}
-          {name === "Network" && (
+          {name === "System" && (
             <>
-              <p>Simulated desktop controls</p>
+              <div className="bios-system-profile">
+                <div className="ascii-art-frame bios-computer">
+                  <AsciiIllustration art={computer} animated />
+                </div>
+                <dl className="bios-system-info">
+                  <div>
+                    <dt>Environment</dt>
+                    <dd>
+                      <AsciiIndicator delay={450} /> ASCII OS
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Runtime</dt>
+                    <dd>Browser desktop</dd>
+                  </div>
+                  <div>
+                    <dt>Workspace</dt>
+                    <dd>
+                      <AsciiIndicator variant="pulse" delay={1250} /> Browser-local
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+              <p className="bios-note">Simulated desktop controls</p>
               <BiosToggle label="Wi-Fi" pressed={wifi} onClick={settings.toggleWIFI} />
               <BiosToggle
                 label="Bluetooth"
@@ -204,7 +259,7 @@ export default function BiosSettings({
               />
             </>
           )}
-          {name === "Audio" && (
+          {name === "Sound" && (
             <>
               <BiosRange label="Volume" value={volume} onChange={settings.setVolume} />
               <div className="bios-row">

@@ -33,14 +33,40 @@
   --os-text: #e8e8e8;
   --os-muted: #ababab;
   --os-art-font: "IBM Plex Mono", ui-monospace, monospace;
-  --os-font: var(--os-art-font);
-  --os-line: 2px;
-  --os-ui-scale: 1.25;
+  --os-font: "JetBrains Mono", var(--os-art-font);
+  --os-type-scale: 1.07;
+  --os-line: 1.75px;
+  --os-base-ui-scale: 1.25;
+  --os-app-scale: 1;
   --os-art-scale: 1.22;
-  --os-type-body: calc(13px * var(--os-ui-scale));
-  --os-type-compact: calc(12px * var(--os-ui-scale));
-  --os-type-detail: calc(11px * var(--os-ui-scale));
-  --os-type-subhead: calc(15px * var(--os-ui-scale));
+  --os-button-compact-height: 33px;
+  --os-button-border: 2.5px;
+  --os-button-radius: 5px;
+  --os-panel-border: 2.5px;
+  --os-chrome-stroke: 3px;
+  --os-panel-ink: #b6b6b6;
+  --os-art-ink: #dedede;
+  --os-weight-body: 610;
+  --os-weight-heading: 740;
+  --os-weight-art: 600;
+  --os-dock-item: 70px;
+  --os-dock-icon: 30px;
+  --os-radius: 7px;
+  --os-frame-width: 3.5px;
+  --os-frame-cut: 7px;
+  --os-frame-inner-cut: 9px;
+  --os-editor-font: 16;
+  --os-editor-line: 25;
+}
+
+:root,
+:where(.os-window[data-app-id]) {
+  --os-ui-scale: calc(var(--os-base-ui-scale) * var(--os-app-scale));
+  --os-type-body: calc(13px * var(--os-ui-scale) * var(--os-type-scale));
+  --os-type-compact: calc(12px * var(--os-ui-scale) * var(--os-type-scale));
+  --os-type-detail: calc(11px * var(--os-ui-scale) * var(--os-type-scale));
+  --os-type-subhead: calc(15px * var(--os-ui-scale) * var(--os-type-scale));
+  --os-art-detail: calc(11px * var(--os-ui-scale));
   --os-space-1: calc(4px * var(--os-ui-scale));
   --os-space-2: calc(8px * var(--os-ui-scale));
   --os-space-3: calc(12px * var(--os-ui-scale));
@@ -50,24 +76,38 @@
   --os-button-height: max(35px, calc(var(--os-hit) * .72));
   --os-button-padding: calc(var(--os-space-3) * .72);
   --os-button-padding-compact: calc(var(--os-space-2) * .72);
-  --os-button-compact-height: 33px;
-  --os-button-border: 3px;
-  --os-button-radius: 5px;
-  --os-panel-border: 3px;
-  --os-panel-ink: #b6b6b6;
   --os-divider: var(--os-panel-border) dashed var(--os-panel-ink);
-  --os-art-ink: #dedede;
-  --os-weight-body: 500;
-  --os-weight-heading: 600;
   --os-icon-size: calc(17px * var(--os-ui-scale));
-  --os-dock-item: 68px;
-  --os-dock-icon: 26px;
-  --os-radius: 7px;
-  --os-frame-width: 4px;
-  --os-frame-cut: 7px;
-  --os-frame-inner-cut: 9px;
-  --os-editor-font: 16;
-  --os-editor-line: 25;
+}
+
+:where(.os-window[data-app-id], .os-popover, .os-launchpad-panel, .os-search) {
+  --os-radius: 9px;
+  --os-button-radius: 7px;
+}
+
+:where(.os-popover, .os-launchpad-panel, .os-search) {
+  --os-line: 1.5px;
+  --os-button-border: 2.25px;
+  --os-panel-border: 2.25px;
+  --os-divider: var(--os-panel-border) dashed var(--os-panel-ink);
+}
+
+:where(.os-window[data-app-id]) {
+  --os-app-stroke: 0px;
+  --os-line: calc(1.75px + var(--os-app-stroke));
+  --os-button-border: calc(2.5px + var(--os-app-stroke));
+  --os-panel-border: calc(2.5px + var(--os-app-stroke));
+  --os-frame-width: calc(3.5px + var(--os-app-stroke));
+  --os-weight-body: 650;
+  font-size: var(--os-type-body);
+  font-weight: var(--os-weight-body);
+}
+
+:where(.os-window[data-app-id]:not([data-app-id="skills"])) {
+  --os-app-scale: 1.12;
+  --os-app-stroke: .75px;
+  --os-editor-font: 19;
+  --os-editor-line: 29;
 }
 
 .os-shell {
@@ -110,6 +150,12 @@
   transform: translate(-50%, -50%);
   font: 400 clamp(8px, min(3.25vmin, 2.3vw), 29px)/0.96 var(--os-art-font);
   white-space: pre;
+}
+
+.os-wallpaper[data-interactive="true"] .os-wallpaper-planet {
+  left: 38%;
+  color: #929292;
+  font-size: clamp(8px, min(3.55vmin, 2.45vw), 31px);
 }
 
 .os-wallpaper-stars {
@@ -314,6 +360,7 @@
   display: flex;
   width: max-content;
   height: 100%;
+  gap: 3px;
   padding-inline: var(--os-space-1);
 }
 
@@ -330,9 +377,15 @@
   color: var(--os-muted);
 }
 
-.os-dock .os-icon {
-  font-size: 21px;
+.os-app-icon {
+  display: block;
+  flex: none;
+  width: var(--os-app-icon-size, 20px);
+  height: var(--os-app-icon-size, 20px);
 }
+
+.os-dock .os-app-icon { --os-app-icon-size: var(--os-dock-icon); }
+.os-window-title .os-app-icon { --os-app-icon-size: var(--os-icon-size); }
 
 .os-dock :is(a, button):hover {
   background: var(--os-raised);
@@ -342,16 +395,26 @@
 .os-dock li[data-open="true"]::after {
   position: absolute;
   inset: auto 0 3px;
-  width: 4px;
-  height: 4px;
+  width: 6px;
+  height: 3px;
   margin-inline: auto;
+  border-radius: 1px;
   background: var(--os-muted);
   content: "";
   pointer-events: none;
 }
 
+.os-dock li[data-window-mode="minimized"]::after {
+  height: 4px;
+  border: 1px solid currentColor;
+  color: var(--os-muted);
+  background: transparent;
+}
+
 .os-dock .os-dock-active[data-open="true"]::after {
+  width: 12px;
   background: var(--os-text);
+  box-shadow: 0 0 4px #ffffff35;
 }
 
 .os-window {
@@ -671,17 +734,27 @@
 
 @media (max-width: 639px) {
   :root {
-    --os-ui-scale: 1.08;
+    --os-base-ui-scale: 1.08;
     --os-art-scale: 1.06;
-    --os-dock-item: 56px;
-    --os-dock-icon: 22px;
+    --os-dock-item: 58px;
+    --os-dock-icon: 24px;
     --os-editor-font: 14;
     --os-editor-line: 22;
+  }
+
+  :where(.os-window[data-app-id]:not([data-app-id="skills"])) {
+    --os-editor-font: 17;
+    --os-editor-line: 26;
   }
 
   .os-wallpaper-planet {
     left: 50%;
     font-size: min(2.5vw, 3.5vh);
+  }
+
+  .os-wallpaper[data-interactive="true"] .os-wallpaper-planet {
+    left: 50%;
+    font-size: min(2.2vw, 3.5vh);
   }
 
   .os-search-field input {
@@ -750,13 +823,7 @@ html:not(.dark) .os-window-content {
   font-weight: var(--os-weight-heading);
 }
 
-.os-launcher-icon {
-  font-family: var(--os-art-font);
-  font-weight: var(--os-weight-heading);
-  white-space: nowrap;
-}
-
-.os-launchpad-grid .os-launcher-icon { font-size: clamp(18px, 4vw, 30px); }
+.os-launchpad-grid .os-app-icon { --os-app-icon-size: clamp(23px, 4vw, 32px); }
 
 .os-launchpad-grid :is(button, a):focus-visible {
   outline: var(--os-line) dashed currentColor;

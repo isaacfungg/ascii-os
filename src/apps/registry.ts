@@ -1,9 +1,10 @@
+import type { PixelIconName } from "./pixel-icons.js";
 import { projectRepository } from "../portfolio/content.js";
 
 interface ApplicationMetadata {
   id: string;
   title: string;
-  icon: string;
+  icon: PixelIconName;
   keywords: readonly string[];
   pinned?: boolean;
 }
@@ -43,7 +44,7 @@ const definitions = [
     id: "launchpad",
     kind: "shell",
     title: "Launchpad",
-    icon: "i-lucide:layout-grid",
+    icon: "grid",
     keywords: ["launcher", "gallery"],
     pinned: true,
     action: "launchpad"
@@ -52,38 +53,38 @@ const definitions = [
     id: "about",
     kind: "window",
     title: "About",
-    icon: "i-lucide:user-round",
+    icon: "profile",
     keywords: ["profile", "biography", "introduction"],
     pinned: true,
     portfolio: true,
     startup: true,
-    defaults: { width: 760, height: 470, offsetX: 190, offsetY: -16 }
+    defaults: { width: 912, height: 530, offsetX: 190, offsetY: -16 }
   },
   {
     id: "projects",
     kind: "window",
     title: "Projects",
-    icon: "i-lucide:folder",
+    icon: "folder",
     keywords: ["software projects", "work", "technology", "ascii os"],
     pinned: true,
     portfolio: true,
-    defaults: { width: 860, height: 570 }
+    defaults: { width: 1032, height: 684 }
   },
   {
     id: "experience",
     kind: "window",
     title: "Experience",
-    icon: "i-lucide:briefcase-business",
+    icon: "briefcase",
     keywords: ["career", "timeline", "employment"],
     pinned: true,
     portfolio: true,
-    defaults: { width: 620, height: 400 }
+    defaults: { width: 744, height: 480 }
   },
   {
     id: "skills",
     kind: "window",
     title: "Skills",
-    icon: "i-lucide:cpu",
+    icon: "chip",
     keywords: [
       "technical skills",
       "languages",
@@ -99,53 +100,53 @@ const definitions = [
     id: "resume",
     kind: "window",
     title: "Résumé",
-    icon: "i-lucide:contact",
+    icon: "document",
     keywords: ["resume", "cv", "pdf", "download"],
     pinned: true,
     portfolio: true,
-    defaults: { width: 700, height: 600 }
+    defaults: { width: 840, height: 720 }
   },
   {
     id: "contact",
     kind: "window",
     title: "Contact",
-    icon: "i-lucide:radio",
+    icon: "antenna",
     keywords: ["email", "linkedin", "social links", "communication"],
     portfolio: true,
-    defaults: { width: 900, height: 510 }
+    defaults: { width: 1080, height: 570 }
   },
   {
     id: "safari",
     kind: "window",
     title: "Safari",
-    icon: "i-lucide:globe",
+    icon: "globe",
     keywords: ["web", "browser", "bookmarks"],
     pinned: true,
-    defaults: { width: 1024, height: 400, minWidth: 375, minHeight: 200, offsetX: -20 }
+    defaults: { width: 1228, height: 480, minWidth: 375, minHeight: 200, offsetX: -20 }
   },
   {
     id: "vscode",
     kind: "window",
     title: "IDE",
-    icon: "i-lucide:code-xml",
+    icon: "code",
     keywords: ["code", "ide", "vscode", "visual studio code"],
     pinned: true,
-    defaults: { width: 900, height: 600, offsetX: 80, offsetY: -30 }
+    defaults: { width: 1080, height: 720, offsetX: 80, offsetY: -30 }
   },
   {
     id: "terminal",
     kind: "window",
     title: "Terminal",
-    icon: "i-lucide:terminal",
+    icon: "terminal",
     keywords: ["shell", "console", "command line"],
     pinned: true,
-    defaults: { width: 640, height: 400 }
+    defaults: { width: 768, height: 480 }
   },
   {
     id: "github",
     kind: "external",
     title: "Github",
-    icon: "i-lucide:github",
+    icon: "repository",
     keywords: ["source", "repository"],
     pinned: true,
     group: "application",

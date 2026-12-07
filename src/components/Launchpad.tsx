@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { nextLauncherIndex } from "~/apps/search-navigation";
 import { BracketButton, TerminalHeading } from "~/shell/AsciiUI";
-import { LauncherIcon } from "./LauncherIcon";
+import { ApplicationIcon } from "./ApplicationIcon";
 import { keepDialogFocus } from "~/utils/dialog-focus";
 import { launchApplication, launchApplicationLink } from "~/apps/launch-application";
 import {
@@ -130,7 +130,7 @@ export default function Launchpad() {
           {apps.map((app) => {
             const content = (
               <>
-                <LauncherIcon id={app.id} />
+                <ApplicationIcon name={app.icon} />
                 <span>{app.title}</span>
               </>
             );

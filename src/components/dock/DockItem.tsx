@@ -1,22 +1,29 @@
+import { ApplicationIcon } from "~/components/ApplicationIcon";
 import type { CSSProperties } from "react";
 import { launchApplication, launchApplicationLink } from "~/apps/launch-application";
 import type { Application } from "~/apps/registry";
 
 interface DockItemProps {
   app: Application;
-  isOpen: boolean;
+  windowMode?: "normal" | "maximized" | "minimized";
   active: boolean;
   indicatorDelay: number;
 }
 
-export default function DockItem({ app, isOpen, active, indicatorDelay }: DockItemProps) {
+export default function DockItem({
+  app,
+  windowMode,
+  active,
+  indicatorDelay
+}: DockItemProps) {
   const { id, title, icon } = app;
-  const glyph = <span className={`os-icon ${icon}`} aria-hidden="true" />;
+  const glyph = <ApplicationIcon name={icon} />;
 
   return (
     <li
       className={active ? "os-dock-active" : undefined}
-      data-open={isOpen}
+      data-open={Boolean(windowMode)}
+      data-window-mode={windowMode}
       data-dock-label={title}
       style={{ "--dock-indicator-delay": `${indicatorDelay}ms` } as CSSProperties}
     >

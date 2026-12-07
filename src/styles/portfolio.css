@@ -12,13 +12,13 @@
 .portfolio-app h1 {
   font-size: clamp(calc(22px * var(--os-ui-scale)), 4.4cqw, calc(33px * var(--os-ui-scale)));
   line-height: 1.2;
-  font-weight: 500;
+  font-weight: var(--os-weight-body);
   letter-spacing: -0.04em;
 }
 
 .portfolio-app h2 {
   font-size: var(--os-type-subhead);
-  font-weight: 600;
+  font-weight: var(--os-weight-heading);
 }
 
 .portfolio-app p {
@@ -71,6 +71,7 @@
 }
 
 .portfolio-profile-header {
+  padding-block-end: var(--os-space-1);
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -78,8 +79,8 @@
 }
 
 .portfolio-about .portfolio-profile-header h1 {
-  font-size: clamp(23px, 4.1cqw, calc(34px * var(--os-ui-scale)));
-  font-weight: 600;
+  font-size: clamp(calc(23px * var(--os-app-scale) * var(--os-type-scale)), calc(4.1cqw * var(--os-type-scale)), calc(34px * var(--os-ui-scale) * var(--os-type-scale)));
+  font-weight: var(--os-weight-heading);
 }
 
 .portfolio-introduction > p {
@@ -88,18 +89,18 @@
 
 .portfolio-profile-properties {
   display: grid;
-  gap: var(--os-space-1);
+  gap: calc(var(--os-space-1) * 1.2);
   font-size: var(--os-type-compact);
   line-height: 1.35;
 }
 
 .portfolio-profile-properties > div {
   display: grid;
-  grid-template-columns: minmax(0, 15ch) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 13ch) minmax(0, 1fr);
   gap: var(--os-space-2);
 }
 
-.portfolio-profile-properties dt { font-weight: 600; }
+.portfolio-profile-properties dt { font-weight: var(--os-weight-heading); }
 .portfolio-introduction > p { font-size: var(--os-type-compact); line-height: 1.35; }
 
 .portfolio-about .portfolio-actions {

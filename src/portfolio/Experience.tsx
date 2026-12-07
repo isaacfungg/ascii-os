@@ -16,7 +16,7 @@ const mountainLandscape = String.raw` .                   *        .--.
              .   /\       *    '--'
         /\      /::\    /\
    /\  /::\    /::::\  /::\    /\
-  /::\/::::\  /:./\.:\/::::\  /::\
+  /::\/::##\  /:./\.:\/##::\  /::\
  /:::/::::::\/.:/::\.:\:::::\/::::\
 /:::/::...::/:./::::\.:\::...\:::::\
    /:.'  '.:::/      \::'   '.\
@@ -24,7 +24,7 @@ const mountainLandscape = String.raw` .                   *        .--.
  /|\         . : .       /|\     /|\
 /_|_\      ..  :  ..    /_|_\   /_|_\
   |    .....   :   .....  |       |
-------------------------------------
+====-----======--====--======----===
           ---======---
             ---==---
               ----`;
@@ -79,7 +79,7 @@ export default function Experience() {
           ))}
         </ol>
         <div className="experience-landscape ascii-art-frame ascii-scan">
-          <AsciiIllustration art={mountainLandscape} animated />
+          <AsciiIllustration art={mountainLandscape} animated shaded />
         </div>
       </div>
     </article>

@@ -64,7 +64,7 @@
 
 .ascii-scan { position: relative; }
 
-:root:is([data-motion="subtle"], [data-motion="full"]) .ascii-scan::after {
+:root:is([data-motion="subtle"], [data-motion="full"]):not([data-scanlines="off"]) .ascii-scan::after {
   /* Panels with the same index scan together, leaving a short gap between rows. */
   --scan-progress: clamp(0, (var(--ascii-scan-clock) - var(--scan-index, 0)) / .85, 1);
   position: absolute;
@@ -88,7 +88,7 @@
 .crt-filter-definitions { position: absolute; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root[data-motion="full"]:not([data-page-hidden="true"])
+  :root[data-motion="full"]:not([data-page-hidden="true"], [data-glitches="off"])
     .os-window:not(.os-window-minimized) :is(img[data-crt-glitch], .projects-art[data-crt-glitch] pre) {
     filter: grayscale(1) url(#crt-signal);
   }
@@ -99,7 +99,7 @@
 }
 
 :root[data-motion="full"] .ascii-heading > span,
-:root[data-motion="full"] .os-window-title .os-icon {
+:root[data-motion="full"] .os-window-title .os-app-icon {
   animation: ascii-decode var(--motion-reveal) steps(3, end) both;
 }
 
@@ -205,7 +205,7 @@
   to { opacity: 1; }
 }
 
-:root[data-motion="full"] .os-dock li[data-open="true"]::after {
+:root[data-motion="full"] .os-dock li[data-open="true"]:not([data-window-mode="minimized"])::after {
   animation: ascii-indicator-pulse var(--motion-pulse) ease-in-out infinite;
   animation-delay: var(--dock-indicator-delay, 0ms);
 }
@@ -224,7 +224,7 @@
 .os-shell :is(
   .ascii-indicator, .ascii-flicker, .ascii-effect, .ascii-effect > span,
   .ascii-spinner i, .ascii-progress > span, .ascii-log-entry, .contact-art > pre,
-  .ascii-heading > span, .os-window-title .os-icon
+  .ascii-heading > span, .os-window-title .os-app-icon
 ),
 .os-shell :is(.os-window-content, .experience-history, .os-dock li)::after,
 .os-shell .os-window::before {
@@ -288,7 +288,7 @@
   opacity: 0;
   color: #fff;
   background: var(--os-bg);
-  font: 600 var(--os-type-detail)/1.3 var(--os-art-font);
+  font: var(--os-weight-art) var(--os-art-detail)/1.3 var(--os-art-font);
   pointer-events: none;
 }
 
@@ -356,6 +356,21 @@
   translate: var(--planet-x, 0px) var(--planet-y, 0px);
   transition: translate 180ms ease-out;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-wallpaper [data-twinkle] {
+    --twinkle-peak: 1;
+    animation: ascii-star-twinkle ease-in-out infinite;
+    animation-play-state: var(--motion-running);
+  }
+
+  :root[data-motion="subtle"] .os-wallpaper [data-twinkle] { --twinkle-peak: .85; }
+}
+
+@keyframes ascii-star-twinkle {
+  0%, 68%, 100% { opacity: .72; }
+  81% { opacity: var(--twinkle-peak); }
 }
 
 .ascii-star-burst {

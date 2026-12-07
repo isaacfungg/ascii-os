@@ -16,6 +16,7 @@ export function useCrtGlitches(scope: RefObject<HTMLElement>, view?: number | nu
       const glitch = () => {
         if (
           document.documentElement.dataset.motion !== "full" ||
+          document.documentElement.dataset.glitches === "off" ||
           document.hidden ||
           target.closest(".os-window-minimized") ||
           !target.getClientRects().length
