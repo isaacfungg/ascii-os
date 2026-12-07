@@ -106,10 +106,19 @@ export function createTerminalSession(
           return { output: "" };
         case "help":
           return {
-            output: `${commands.join(", ")}\nopen <app-id> launches a windowed app. echo <text> > <file> writes and >> appends.\nScratch files stay in this browser. resetfs --confirm clears them. Bundled files are read-only.`
+            output: `${commands.join(", ")}\nopen <app-id> launches a windowed app. echo <text> > <file> writes and >> appends.\nScratch files stay in this browser. resetfs --confirm clears them. Bundled files are read-only.\nCurious? The shell might respond to a beep.`
           };
         case "clear":
           return { output: "", clear: true };
+        case "brew":
+          return { output: "☕ Simulated coffee. Real productivity sold separately." };
+        case "beep":
+          return { output: "BEEP. The motherboard says hello." };
+        case "stars":
+          return {
+            output:
+              "    .   +   *   :\nThe desktop sky responds to a click in Full motion mode."
+          };
         case "whoami":
           return { output: "guest" };
         case "pwd":

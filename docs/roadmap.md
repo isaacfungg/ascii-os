@@ -10,7 +10,7 @@ Phase status reflects the local repository and working tree. **Merged** means th
 | 3 — Monochrome shell | Merged | PR #3. Monochrome desktop, static ASCII wallpaper and starfield, boot screen, and responsive chrome. |
 | 4A — Portfolio apps and security hardening | Merged | PR #4. Portfolio apps and security restrictions established. See the [security and privacy review](security-privacy-review.md). |
 | 4B — Terminal and shared virtual filesystem | Merged | PR #5. Browser-local scratch persistence, read-only bundled files, and app launching from Terminal. |
-| 4C — Monaco IDE | Merged | PR #6 at `e1fee70`. Monaco shares the filesystem with Terminal and Typora. |
+| 4C — Monaco IDE | Merged | PR #6 at `e1fee70`. Monaco shares the filesystem with Terminal. |
 | 5 — Performance and cleanup | Local | `feat/optimization-cleanup` contains lazy desktop and editor loading, dependency and asset cleanup, and accessibility improvements. Production builds still report size warnings for lazy Monaco chunks. |
 | 6 — Portfolio content | In progress locally | The approved About portrait, seven project entries including AffiniDock, and three résumé roles are present. About name and introduction and the Résumé app still use placeholders. Skills and verified contact links remain to be populated. Two projects still await screenshots. |
 | 7–11 | Planned | The existing shell, static wallpaper and boot screen provide a baseline for the redesign and atmosphere work. |
@@ -59,9 +59,13 @@ Introduce ASCII-inspired window borders, controls and dividers, bracketed button
 
 ### 7G — Remaining Applications
 
-- Apply a BIOS-inspired treatment to Settings and ASCII-inspired styling to Launchpad and Spotlight.
-- Design a retro résumé viewer and a music player with an ASCII audio visualizer.
-- Carry the shared visual language through Terminal, the IDE, and other apps.
+- **7G.1 — Settings.** BIOS-inspired setup panels with ASCII tabs, bracketed toggles, and terminal-style system information. Preserve existing settings and playback controls.
+- **7G.2 — Launchpad and Spotlight.** Custom ASCII or monochrome pixel-art icons, a terminal-style launcher, and command-line-inspired search with keyboard navigation and clear selection.
+- **7G.3 — Résumé.** Retro document viewer with an ASCII header and toolbar. Preserve PDF viewing and downloads.
+- **7G.4 — Music.** Retro audio player with a reduced-motion-aware ASCII spectrum and bracketed controls. Preserve existing playback.
+- **7G.5 — Remaining applications.** Apply consistent ASCII styling to Terminal, IDE, the file explorer, and other existing applications while preserving their behaviour.
+
+Phases 7G.1 and 7G.2 are implemented locally for visual review. Bear and Typora were retired before 7G.2. Saved scratch files remain available through Terminal and the IDE. Phases 7G.3–7G.5 are planned.
 
 ## Phase 8 — Desktop Atmosphere
 
@@ -101,6 +105,6 @@ Plan a dedicated gaming app with ASCII and monochrome pixel art, keyboard and mo
 3. **Establish shared primitives.** Extend `.os-action` for bracketed buttons so existing semantic buttons and links keep their labels and focus behaviour. Add shared terminal-style heading and divider treatments. Add a small ASCII illustration component under `src/shell/` that accepts text art, preserves whitespace, and supports either decorative or labelled artwork. Decorative brackets, separators, and glyphs stay outside accessible names. Keep project and app-specific illustrations for their respective subphases.
 4. **Apply the system to shared desktop chrome.** Update `AppWindow.tsx`, top-bar chrome, and the dock styling with prompt-like labels, thin frames, and consistent active, inactive, hover, focus, and disabled states. Keep conventional icons wherever a character would be ambiguous. Leave window IDs, Zustand actions, drag and resize handles, dock wiring, and app launch behaviour intact. Use one existing app as a proof of the shared heading, divider, and action styles while retaining its content and layout.
 5. **Add restrained motion and responsive rules.** Use a short CSS character accent for a state change such as an active-window prompt. Keep focus indication steady. Honor `prefers-reduced-motion` with a static presentation. Verify that decorative characters stay out of text flow where space is tight, the title ellipsizes before controls disappear, and control hit areas remain usable by touch. Avoid animation work in the window store or wallpaper renderer.
-6. **Verify and present for review.** Run `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, and `git diff --check`. Smoke-test desktop and narrow layouts, keyboard navigation and focus return, window move/resize/minimize/maximize/restore, reduced motion, and Terminal/IDE/Typora shared-file access. Check focus visibility, contrast, text zoom, horizontal overflow, and startup bundle size against the baseline. Share desktop and narrow-screen screenshots for comparison with the mockups.
+6. **Verify and present for review.** Run `pnpm test`, `pnpm typecheck`, `pnpm lint`, `pnpm build`, and `git diff --check`. Smoke-test desktop and narrow layouts, keyboard navigation and focus return, window move/resize/minimize/maximize/restore, reduced motion, and Terminal/IDE shared-file access. Check focus visibility, contrast, text zoom, horizontal overflow, and startup bundle size against the baseline. Share desktop and narrow-screen screenshots for comparison with the mockups.
 
 **Review boundary.** Phase 7A delivers the shared visual system and shell chrome. The app-specific treatments in 7B–7G, wallpaper and boot enhancements, virtual pet, and arcade have their own review stages.

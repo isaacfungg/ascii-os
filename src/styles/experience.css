@@ -12,13 +12,12 @@
   gap: var(--os-space-3);
 }
 
-.experience-app > header pre { color: var(--os-muted); }
 .experience-layout { display: grid; gap: var(--os-space-3); }
 
 .experience-history {
   min-width: 0;
   margin-inline-start: var(--os-space-2);
-  border-inline-start: 1px dashed var(--ascii-frame-active);
+  border-inline-start: var(--os-divider);
 }
 
 .experience-history > li {
@@ -40,9 +39,9 @@
   position: relative;
   display: grid;
   gap: 2px;
-  min-height: 44px;
+  min-height: var(--os-hit);
   padding: 4px var(--os-space-6) 5px 5px;
-  border: 1px solid transparent;
+  border: var(--os-line) solid transparent;
   cursor: pointer;
   list-style: none;
 }
@@ -57,9 +56,9 @@
 }
 
 .experience-entry[open] summary { border-color: var(--os-border); }
-.experience-period { color: var(--os-muted); font-size: 11px; }
+.experience-period { color: var(--os-muted); font-size: var(--os-type-detail); }
 .experience-role { font-weight: 600; line-height: 1.35; }
-.experience-organization { color: var(--os-muted); font-size: 12px; }
+.experience-organization { color: var(--os-muted); font-size: var(--os-type-compact); }
 
 .experience-toggle {
   position: absolute;
@@ -81,13 +80,14 @@
 
 .experience-landscape {
   display: grid;
+  padding: var(--os-space-2);
   min-width: 0;
   place-items: center;
   color: var(--os-muted);
 }
 
 .experience-landscape pre {
-  font-size: clamp(7px, 1.35cqw, 10px);
+  font-size: clamp(7px, 1.35cqw, calc(10px * var(--os-art-scale)));
   line-height: 1.04;
 }
 
@@ -96,5 +96,4 @@
 }
 
 @container app-window (max-width: 379px) {
-  .experience-app > header pre { display: none; }
 }

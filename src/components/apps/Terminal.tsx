@@ -1,3 +1,4 @@
+import { AsciiIndicator } from "~/shell/AsciiUI";
 import { launchApplication } from "~/apps/launch-application";
 import { applications } from "~/apps/registry";
 import { bundledWorkspaceFiles, workspace } from "~/filesystem/workspace";
@@ -60,36 +61,39 @@ export default function Terminal() {
         <span className="max-w-[62%] truncate" title={session.cwd()}>
           guest@ascii-os {session.cwd()} &gt;
         </span>
-        <input
-          ref={field}
-          aria-label="Terminal command"
-          autoComplete="off"
-          autoCapitalize="off"
-          maxLength={maxCommandLength}
-          spellCheck={false}
-          className="min-w-0 flex-1 bg-transparent"
-          value={input}
-          onChange={(event) => setInput(event.target.value)}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowUp" || event.key === "ArrowDown") {
-              event.preventDefault();
-              const next = position.current + (event.key === "ArrowUp" ? 1 : -1);
-              if (position.current === 0) historyDraft.current = input;
-              position.current = Math.max(0, Math.min(next, history.current.length));
-              setInput(
-                history.current[history.current.length - position.current] ??
-                  historyDraft.current
-              );
-            } else if (event.key === "Tab" && !event.shiftKey && input) {
-              const completed = session.complete(input);
-              if (completed !== input) {
+        <div className="terminal-command-entry" data-empty={!input}>
+          <input
+            ref={field}
+            aria-label="Terminal command"
+            autoComplete="off"
+            autoCapitalize="off"
+            maxLength={maxCommandLength}
+            spellCheck={false}
+            className="min-w-0 w-full bg-transparent"
+            value={input}
+            onChange={(event) => setInput(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowUp" || event.key === "ArrowDown") {
                 event.preventDefault();
-                setInput(completed);
+                const next = position.current + (event.key === "ArrowUp" ? 1 : -1);
+                if (position.current === 0) historyDraft.current = input;
+                position.current = Math.max(0, Math.min(next, history.current.length));
+                setInput(
+                  history.current[history.current.length - position.current] ??
+                    historyDraft.current
+                );
+              } else if (event.key === "Tab" && !event.shiftKey && input) {
+                const completed = session.complete(input);
+                if (completed !== input) {
+                  event.preventDefault();
+                  setInput(completed);
+                }
               }
-            }
-          }}
-          autoFocus
-        />
+            }}
+            autoFocus
+          />
+          {!input && <AsciiIndicator glyph="_" delay={500} />}
+        </div>
       </form>
     </div>
   );

@@ -1,2 +1,3 @@
-export const desktopBarHeight = 44; // top bar height
-export const appBarHeight = 36; // app window's title bar height
+export const desktopBarHeight = 48;
+export const appBarHeight = 40;
+export const defaultDockSize = 65;

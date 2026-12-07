@@ -1,3 +1,5 @@
+import { CrtSignalFilter } from "~/shell/CrtSignalFilter";
+import { syncAnimationPreferences } from "~/shell/animation-preferences";
 import { AsciiLoading } from "~/shell/AsciiUI";
 import React, { lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
@@ -9,6 +11,15 @@ import { transitionSession } from "~/shell/session";
 import "@unocss/reset/tailwind.css";
 import "uno.css";
 import "~/styles/index.css";
+
+const fontPreview = new URLSearchParams(window.location.search).get("font");
+const previewFonts = ["space-mono", "departure-mono", "jetbrains-mono", "vt323"];
+if (fontPreview && previewFonts.includes(fontPreview)) {
+  document.documentElement.dataset.uiFont = fontPreview;
+}
+
+const stopSyncingAnimation = syncAnimationPreferences();
+import.meta.hot?.dispose(stopSyncingAnimation);
 
 const Desktop = lazy(() => import("~/pages/Desktop"));
 
@@ -44,6 +55,7 @@ const root = createRoot(rootElement);
 
 root.render(
   <React.StrictMode>
+    <CrtSignalFilter />
     <App />
   </React.StrictMode>
 );

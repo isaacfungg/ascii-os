@@ -21,15 +21,15 @@
 }
 
 .contact-art pre {
-  font-size: clamp(7px, 1.17cqw, 12px);
+  font-size: clamp(7px, 1.17cqw, calc(12px * var(--os-art-scale)));
   line-height: 1.04;
 }
 
-.contact-art pre + pre {
+.contact-art > pre {
   position: absolute;
   inset: 9% 6% auto auto;
   color: var(--os-muted);
-  animation: contact-signal 2.1s steps(3, end) 3;
+  animation: contact-signal 4.8s steps(3, end) 600ms infinite;
 }
 
 @keyframes contact-signal {
@@ -52,26 +52,25 @@
 
 .contact-copy {
   flex: none;
-  min-height: 44px;
-  padding-inline: var(--os-space-2);
+  min-height: var(--os-button-height);
+  padding-inline: var(--os-button-padding-compact);
   border: 1px solid var(--ascii-frame-active);
 }
 
-.contact-actions [role="status"] { color: var(--os-muted); font-size: 12px; }
+.contact-actions [role="status"] { color: var(--os-muted); font-size: var(--os-type-compact); }
 
 .contact-log-label {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--os-space-2);
-  font-size: 11px;
+  font-size: var(--os-type-detail);
 }
 
-.contact-logs { color: var(--os-muted); font-size: 12px; }
+.contact-logs { color: var(--os-muted); font-size: var(--os-type-compact); }
 
 @container app-window (min-width: 660px) {
   .contact-layout { grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr); }
-  .contact-art { border-inline-end: 1px dashed var(--ascii-frame); }
 }
 
 @container app-window (max-width: 659px) {
@@ -79,5 +78,14 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .contact-art pre + pre { animation: none; }
+  .contact-art > pre { animation: none; }
+}
+
+.contact-app { padding: var(--os-space-4); }
+.contact-console { gap: var(--os-space-2); }
+.contact-channels { gap: var(--os-space-1); }
+
+.contact-console .ascii-panel {
+  gap: var(--os-space-1);
+  padding: var(--os-space-2);
 }

@@ -1,9 +1,12 @@
+import { useRef } from "react";
+import { useScanRows } from "~/shell/use-scan-rows";
+import { AsciiPlay } from "~/shell/AsciiPlay";
 import {
   AsciiDivider,
   AsciiIllustration,
   AsciiPanel,
   AsciiStatus,
-  CharacterEffect,
+  AsciiIndicator,
   TerminalHeading
 } from "~/shell/AsciiUI";
 import { portfolio, type SkillCategory } from "./content";
@@ -61,11 +64,13 @@ const categoryArt: Record<SkillCategory, string> = {
 };
 
 export default function Skills() {
+  const container = useRef<HTMLElement>(null);
+  useScanRows(container);
   const { profile, skills } = portfolio;
   const categories = Object.keys(categoryArt) as SkillCategory[];
 
   return (
-    <article className="portfolio-app skills-app">
+    <article className="portfolio-app skills-app" ref={container}>
       <div className="skills-layout">
         <div className="skills-machine">
           <header>
@@ -75,8 +80,15 @@ export default function Skills() {
               <span aria-hidden="true">&gt; </span>Developer diagnostics
             </p>
           </header>
-          <AsciiIllustration art={computer} />
-          <AsciiPanel title="System profile">
+          <AsciiPlay
+            className="ascii-art-frame ascii-scan"
+            label="Wake the ASCII computer"
+            effect="boot"
+            signal="> POST OK"
+          >
+            <AsciiIllustration art={computer} animated />
+          </AsciiPlay>
+          <AsciiPanel className="ascii-scan" title="System profile">
             <dl>
               <div>
                 <dt>User</dt>
@@ -94,24 +106,30 @@ export default function Skills() {
           </AsciiPanel>
         </div>
         <div className="skills-main">
-          <AsciiPanel title="Skill overview">
+          <AsciiPanel className="ascii-scan" title="Skill overview">
             <div className="skills-overview">
               <ul aria-label="Skill categories">
-                {categories.map((category) => (
+                {categories.map((category, index) => (
                   <li key={category}>
-                    <CharacterEffect effect="cursor" text="▪" />
+                    <AsciiIndicator delay={index * 450} />
                     <span>{category}</span>
                   </li>
                 ))}
               </ul>
               <div className="skills-waveform">
-                <AsciiIllustration art={waveform} />
+                <AsciiPlay
+                  label="Pulse the diagnostic waveform"
+                  effect="score"
+                  signal="▂ ▄ ▃ ▆ ▇"
+                >
+                  <AsciiIllustration art={waveform} animated />
+                </AsciiPlay>
               </div>
             </div>
           </AsciiPanel>
           <div className="skills-categories">
             {categories.map((category) => (
-              <AsciiPanel title={category} key={category}>
+              <AsciiPanel className="ascii-scan" title={category} key={category}>
                 <div className="skills-category-body">
                   <ul>
                     {skills[category].map((skill) => (
@@ -120,7 +138,7 @@ export default function Skills() {
                       </li>
                     ))}
                   </ul>
-                  <AsciiIllustration art={categoryArt[category]} />
+                  <AsciiIllustration art={categoryArt[category]} animated />
                 </div>
               </AsciiPanel>
             ))}

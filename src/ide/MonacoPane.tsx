@@ -72,14 +72,21 @@ export default function MonacoPane(props: Props) {
   useEffect(() => {
     if (!element.current) return;
     const cache = models.current;
-    const codeEditor = editor.create(element.current, {
+    const host = element.current;
+    const typography = () => {
+      const style = getComputedStyle(host);
+      return {
+        fontSize: Number(style.getPropertyValue("--os-editor-font")) || 13,
+        lineHeight: Number(style.getPropertyValue("--os-editor-line")) || 21
+      };
+    };
+    const codeEditor = editor.create(host, {
       model: null,
       theme: "ascii-os",
       automaticLayout: true,
       ariaLabel: "Code editor",
       fontFamily: '"IBM Plex Mono", monospace',
-      fontSize: 13,
-      lineHeight: 21,
+      ...typography(),
       minimap: { enabled: false },
       overviewRulerLanes: 0,
       scrollBeyondLastLine: false,
@@ -89,6 +96,9 @@ export default function MonacoPane(props: Props) {
       dragAndDrop: false,
       tabCompletion: "off"
     });
+    const compact = matchMedia("(max-width: 639px)");
+    const updateTypography = () => codeEditor.updateOptions(typography());
+    compact.addEventListener("change", updateTypography);
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
     const updateMotion = () =>
       codeEditor.updateOptions({ cursorBlinking: motion.matches ? "solid" : "blink" });
@@ -111,6 +121,7 @@ export default function MonacoPane(props: Props) {
 
     return () => {
       motion.removeEventListener("change", updateMotion);
+      compact.removeEventListener("change", updateTypography);
       changes.dispose();
       codeEditor.dispose();
       for (const { model } of cache.values()) model.dispose();

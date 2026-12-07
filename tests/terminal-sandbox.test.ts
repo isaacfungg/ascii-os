@@ -164,3 +164,13 @@ test("refresh updates subscribers after another workspace changes shared storage
   assert.equal(updates, 2);
   unsubscribe();
 });
+
+test("terminal Easter eggs offer discoverable text without filesystem side effects", () => {
+  const workspace = createVirtualFileSystem(bundle);
+  const session = createTerminalSession(bundle, workspace);
+  assert.match(session.run("help").output, /might respond to a beep/);
+  assert.match(session.run("beep").output, /motherboard/);
+  assert.match(session.run("brew").output, /Simulated coffee/);
+  assert.match(session.run("stars").output, /desktop sky/);
+  assert.deepEqual(workspace.list("/scratch"), []);
+});

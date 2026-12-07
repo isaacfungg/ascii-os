@@ -23,7 +23,7 @@ function setup() {
 test("opening an app reuses its window and focuses it", () => {
   const { state, open } = setup();
   const first = open("terminal");
-  const second = open("bear");
+  const second = open("vscode");
   assert.notEqual(first, "terminal");
   assert.notEqual(first, second);
   assert.equal(open("terminal"), first);
@@ -36,8 +36,8 @@ test("opening an app reuses its window and focuses it", () => {
 test("minimize and restore preserve bounds and immutably transfer focus", () => {
   const { state, open } = setup();
   const first = open("terminal");
-  const second = open("bear");
-  const third = open("typora");
+  const second = open("vscode");
+  const third = open("projects");
   state().minimizeWindow(second);
   assert.equal(state().activeWindowId, third);
   const previous = state();
@@ -54,7 +54,7 @@ test("minimize and restore preserve bounds and immutably transfer focus", () => 
   assert.equal(state().activeWindowId, first);
   state().closeWindow(first);
   assert.equal(state().activeWindowId, null);
-  assert.equal(open("bear"), second);
+  assert.equal(open("vscode"), second);
   assert.equal(state().windows[second].mode, "normal");
 });
 
@@ -114,13 +114,13 @@ test("fixed-aspect windows fit small viewports and cannot maximize", () => {
 
 test("session reset discards all windows while keeping the current workspace", () => {
   const { state, open } = setup();
-  const id = open("bear");
+  const id = open("vscode");
   state().resetWindows();
   assert.deepEqual(state().windows, {});
   assert.deepEqual(state().windowOrder, []);
   assert.equal(state().activeWindowId, null);
   assert.deepEqual(state().windowWorkspace, workspace);
-  assert.notEqual(open("bear"), id);
+  assert.notEqual(open("vscode"), id);
 });
 
 test("even a very short viewport keeps the title bar within its bounds", () => {

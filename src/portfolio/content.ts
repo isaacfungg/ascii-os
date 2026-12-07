@@ -198,7 +198,7 @@ export const portfolio: PortfolioContent = {
       technologies: ["React", "TypeScript", "Zustand", "Vite", "UnoCSS", "Monaco Editor"],
       details: [
         "The custom window manager handles focus, resizing, and minimizing while preserving window geometry and application state.",
-        "Terminal, IDE, and Typora share a browser-local virtual filesystem with persistent scratch files and read-only bundled portfolio content.",
+        "Terminal and IDE share a browser-local virtual filesystem with persistent scratch files and read-only bundled portfolio content.",
         "Terminal provides filesystem commands, command history, and tab completion. The Monaco IDE provides tabs, syntax highlighting, and scratch file editing.",
         "The app registry connects the dock, Spotlight, and Launchpad. The monochrome desktop features an ASCII orbital wallpaper and responsive starfield."
       ],
@@ -286,7 +286,7 @@ export const portfolio: PortfolioContent = {
   contact: {
     email: "isaacfungg@gmail.com",
     github: "https://github.com/isaacfungg",
-    linkedin: "https://www.linkedin.com/in/isaac-fung-130ab1270/"
+    linkedin: "https://www.linkedin.com/in/fungisaac/"
   },
   resume: {
     pdf: "portfolio/resume-placeholder.pdf",

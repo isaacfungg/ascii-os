@@ -1,4 +1,4 @@
-import { AsciiStatus, CharacterEffect } from "~/shell/AsciiUI";
+import { AsciiIndicator, AsciiStatus } from "~/shell/AsciiUI";
 import { isFullScreen } from "~/utils";
 import { music } from "~/configs";
 import type { RefObject } from "react";
@@ -92,7 +92,7 @@ export default function TopBar(props: TopBarProps) {
         >
           <span className="ascii-prompt" aria-hidden="true">
             &gt;
-            <CharacterEffect text="_" effect="cursor" />
+            <AsciiIndicator glyph="_" variant="pulse" delay={750} />
           </span>
           <span>ASCII OS</span>
         </button>

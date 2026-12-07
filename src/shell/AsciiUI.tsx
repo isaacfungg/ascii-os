@@ -1,15 +1,101 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  type ButtonHTMLAttributes,
+  type ReactNode
+} from "react";
 
-export function AsciiIllustration({ art, label }: { art: string; label?: string }) {
+export function AsciiIllustration({
+  art,
+  label,
+  animated = false
+}: {
+  art: string;
+  label?: string;
+  animated?: boolean;
+}) {
+  const characters = useMemo(() => {
+    if (!animated) return art;
+    // Animate only a few glyphs and keep all whitespace in the same preformatted flow.
+    let offset = 0;
+    const glyphs: ReactNode[] = [];
+    for (let index = 0; index < art.length; index++) {
+      if (/\s/.test(art[index]) || (index * 17) % 47 > 1) continue;
+      glyphs.push(art.slice(offset, index));
+      glyphs.push(
+        <span
+          key={index}
+          className="ascii-flicker"
+          style={{ animationDelay: `${-(index % 19) * 310}ms` }}
+        >
+          {art[index]}
+        </span>
+      );
+      offset = index + 1;
+    }
+    glyphs.push(art.slice(offset));
+    return glyphs;
+  }, [art, animated]);
+
   return (
     <pre
-      className="ascii-illustration"
+      className={animated ? "ascii-illustration ascii-ripple" : "ascii-illustration"}
       role={label ? "img" : undefined}
       aria-label={label}
       aria-hidden={label ? undefined : true}
+      onPointerMove={
+        animated
+          ? (event) => {
+              if (
+                document.documentElement.dataset.motion !== "full" ||
+                event.pointerType === "touch"
+              )
+                return;
+              const element = event.currentTarget;
+              const box = element.getBoundingClientRect();
+              element.style.setProperty("--ripple-x", `${event.clientX - box.left}px`);
+              element.style.setProperty("--ripple-y", `${event.clientY - box.top}px`);
+            }
+          : undefined
+      }
     >
-      {art}
+      {characters}
+      {animated && (
+        <span aria-hidden="true" className="ascii-ripple-layer">
+          {art}
+        </span>
+      )}
     </pre>
+  );
+}
+
+export function AsciiBullet({ label }: { label: string }) {
+  const animation = useRef<Animation | null>(null);
+  useEffect(() => () => animation.current?.cancel(), []);
+
+  return (
+    <button
+      className="ascii-bullet"
+      type="button"
+      aria-label={`Highlight ${label}`}
+      onClick={(event) => {
+        const mode = document.documentElement.dataset.motion;
+        if (mode === "off" || document.hidden) return;
+        animation.current?.cancel();
+        const row = event.currentTarget.closest("dt");
+        animation.current = (row ?? event.currentTarget).animate(
+          [
+            { textShadow: "none" },
+            { textShadow: ".35ch 0 5px #fff8" },
+            { textShadow: "none" }
+          ],
+          { duration: 360, easing: "ease-out" }
+        );
+      }}
+    >
+      <span aria-hidden="true">&gt;</span>
+    </button>
   );
 }
 
@@ -32,9 +118,20 @@ export function AsciiDivider() {
   return <div className="ascii-divider" aria-hidden="true" />;
 }
 
-export function AsciiPanel({ title, children }: { title: string; children: ReactNode }) {
+export function AsciiPanel({
+  title,
+  children,
+  className
+}: {
+  title: string;
+  children: ReactNode;
+  className?: string;
+}) {
   return (
-    <section className="ascii-panel" aria-label={title}>
+    <section
+      className={className ? `ascii-panel ${className}` : "ascii-panel"}
+      aria-label={title}
+    >
       <TerminalHeading>{title}</TerminalHeading>
       <AsciiDivider />
       {children}
@@ -69,6 +166,26 @@ export function AsciiStatus({ children }: { children: ReactNode }) {
   return (
     <span className="ascii-status">
       <BracketText>{children}</BracketText>
+    </span>
+  );
+}
+
+export function AsciiIndicator({
+  glyph = "▪",
+  variant = "blink",
+  delay = 0
+}: {
+  glyph?: string;
+  variant?: "blink" | "pulse";
+  delay?: number;
+}) {
+  return (
+    <span
+      className={`ascii-indicator ascii-indicator-${variant}`}
+      aria-hidden="true"
+      style={{ animationDelay: `${delay}ms` }}
+    >
+      {glyph}
     </span>
   );
 }

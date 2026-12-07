@@ -1,13 +1,27 @@
+import { useCrtGlitches } from "~/shell/use-crt-glitches";
+import { useScanRows } from "~/shell/use-scan-rows";
+import { AsciiPlay } from "~/shell/AsciiPlay";
 import { useLayoutEffect, useRef, useState } from "react";
 import {
   AsciiDivider,
   AsciiIllustration,
+  AsciiIndicator,
   BracketButton,
   TerminalHeading
 } from "~/shell/AsciiUI";
 import { portfolio } from "./content";
 import { projectArtwork } from "./project-artwork";
 import "~/styles/projects.css";
+
+const projectSignals: Readonly<Record<string, readonly [string, string]>> = {
+  cubingcoach: ["turn", "R  U  R′  U′"],
+  nutrisnap: ["scan", "[ + + + ]"],
+  "control-flow-visualizer": ["trace", "[] → <> → []"],
+  affinidock: ["orbit", "o──o···o"],
+  "event-scheduling-dsl": ["stamp", "[ SLOT RESERVED ]"],
+  "video-game-statistics-platform": ["score", "▂ ▄ ▃ ▆ ▇"],
+  "ascii-os": ["boot", ">_ BOOT OK"]
+};
 
 const numberLabel = (index: number) => String(index + 1).padStart(2, "0");
 
@@ -19,6 +33,9 @@ export default function Projects() {
   const activeTrigger = useRef<string | undefined>(undefined);
   const gridScroll = useRef(0);
   const project = selected === null ? undefined : portfolio.projects[selected];
+
+  useScanRows(container, selected === null);
+  useCrtGlitches(container, selected);
 
   const openProject = (index: number, trigger: HTMLButtonElement) => {
     gridScroll.current = container.current?.scrollTop ?? 0;
@@ -47,7 +64,7 @@ export default function Projects() {
           </BracketButton>
           <div className="projects-detail-heading" ref={detailHeading} tabIndex={-1}>
             <TerminalHeading level={1}>
-              [{numberLabel(selected)}] {project.title}
+              [{numberLabel(selected)}] {project.title} <AsciiIndicator delay={650} />
             </TerminalHeading>
           </div>
           <AsciiDivider />
@@ -97,7 +114,14 @@ export default function Projects() {
                 </BracketButton>
               </header>
               {project.screenshots.map(({ src, alt }) => (
-                <img key={src} src={src} alt={alt} loading="lazy" decoding="async" />
+                <img
+                  data-crt-artwork
+                  key={src}
+                  src={src}
+                  alt={alt}
+                  loading="lazy"
+                  decoding="async"
+                />
               ))}
             </section>
           )}
@@ -106,12 +130,14 @@ export default function Projects() {
         <>
           <header className="projects-heading">
             <TerminalHeading level={1}>Projects</TerminalHeading>
-            <AsciiIllustration art="////////////////////////" />
           </header>
           <AsciiDivider />
           <div className="projects-browser">
             <nav className="projects-index" aria-label="Project index">
-              <p>~/portfolio/projects $ ls</p>
+              <p>
+                ~/portfolio/projects $ ls
+                <AsciiIndicator glyph="_" delay={250} />
+              </p>
               <ol>
                 {portfolio.projects.map((entry, index) => (
                   <li key={entry.id}>
@@ -129,12 +155,27 @@ export default function Projects() {
             </nav>
             <div className="portfolio-project-grid">
               {portfolio.projects.map((entry, index) => (
-                <article className="projects-card" key={entry.id}>
+                <article
+                  className="projects-card ascii-scan"
+                  key={entry.id}
+                  onClick={(event) => {
+                    if (event.target instanceof Element && event.target.closest("button"))
+                      return;
+                    const trigger = event.currentTarget.querySelector("button");
+                    if (trigger) openProject(index, trigger);
+                  }}
+                >
                   <h2>
                     <span aria-hidden="true">[{numberLabel(index)}]</span> {entry.title}
                   </h2>
-                  <div className="projects-art">
-                    <AsciiIllustration art={projectArtwork[entry.id]} />
+                  <div className="projects-art" data-crt-artwork>
+                    <AsciiPlay
+                      label={`Animate ${entry.title} illustration`}
+                      effect={projectSignals[entry.id][0]}
+                      signal={projectSignals[entry.id][1]}
+                    >
+                      <AsciiIllustration art={projectArtwork[entry.id]} animated />
+                    </AsciiPlay>
                   </div>
                   <div className="projects-card-copy">
                     <p>{entry.summary}</p>

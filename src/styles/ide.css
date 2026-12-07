@@ -6,7 +6,7 @@
   overflow: hidden;
   background: var(--os-surface);
   color: var(--os-text);
-  font: 12px/1.4 var(--os-font);
+  font: var(--os-weight-body) var(--os-type-compact)/1.4 var(--os-font);
 }
 
 .ide-toolbar,
@@ -240,7 +240,7 @@
 }
 
 .ide-dialog h2 {
-  font-size: 15px;
+  font-size: var(--os-type-subhead);
 }
 
 .ide-dialog label {

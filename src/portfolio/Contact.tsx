@@ -1,7 +1,9 @@
+import { AsciiPlay } from "~/shell/AsciiPlay";
 import { useState } from "react";
 import {
   AsciiDivider,
   AsciiIllustration,
+  AsciiIndicator,
   AsciiPanel,
   AsciiStatus,
   BracketButton,
@@ -10,36 +12,39 @@ import {
 import { portfolio } from "./content";
 import "~/styles/contact.css";
 
-const dish = String.raw`   .     .--.             .         *
-        /::::\
-  *     ':::-'       .                    .
-                                 ))     )))
-                            )      )       )
-                      o      )      )       )
-                   .-/|\      )      )      )
-         .----..--' / | \      )      )     )
-       .'::::::\   /  |  \      )     )    )
-      /:.:.:::::\ /   |   \      )    )   )
-     /:.:::::.:.'/____|____\
-     |.::::.:::/  \.  |    /'.
-     |:::.:.::/___/\._|___/   '.
-     |:.:::::|    \  \|  / .:::.\
-     \::::.::|-----\--+--/::.::::|
-      \:.::::\     /\/ \/.::::.:/
-       '.::::.\___/  \  |::.::.'
-         '-.___   '---\_|__.-'
-              _|\  /|_
-             /_|_\/_|_\
-              / / \ \
-             /_/___\_\
-         .--/_________\--.
-   ._____|===============|_____.  .
-    \___/| [] [] [] []  |\___/
-      |  | [] [] [] []  |  |
-  ^   |__|______________|__|      ^
- /|\  ..::::.::::..:.::.:..     /|\
-/_|_\ ----------------------  /_|_\
-`.trimEnd();
+const dish = String.raw`     .   .-:--.                  +           .
+         /%%:. \
+   *    |%%:.  |                    .-''''-.
+         \%%:. /                 .-'        '-.
+          '-:-'     .         .-'   .-''''-.   '.
+                            .'   .-'  .--.  '.   )
+                       <*>     .'   .'    )   )  )
+                     _/|||\_                .'
+                   _/ / | \ \_
+        .---....--/--/--|--\--\--.
+      .'::::...__/  /   |   \  \_ ''-.
+     /:::..__.-./__/____|____\__\'-._ '-.
+    /::..-'  _/| /_\.../|\.../_\ |\::'-.'.
+   |::.'  .-' /|/:::\/::|::\/:::\| \-.::'.\
+   |:/ .-'___/ |::../\..|../\..::|  \_'-.:\|
+   |/.'     /\ |.../::\.|./::\...| /\    '.|
+   |/______/__\|__/::::\|/::::\__|/__\____\|
+    \:::...\   \  '---' + '---'  /   /...:/
+     '._:::..\   \'-----|-----'/   /::_.'
+        '---._'._ \     |     / _.'_---'
+              '--.\_____|____/.-'
+                   '-.====.-'
+                    /|####|\
+                 __/_|####|_\__
+                /===/|####|\===\
+               /___/ |####| \___\
+            .------/========\------.
+      ______|_____/__________\_____|______
+  ^   '-----|=[]=[]=[]=[]=[]=[]=====|-----'   ^
+ /|\    :   |  ::  ::  ::  ::     |   .    /|\
+/_|_\ .::::.|_____________________|.::::. /_|_\
+        ...:::....:::.....:::::....:::..
+            ~~~:::::::::::::::~~~`;
 
 const logs = [
   "[01] Initialize console",
@@ -63,8 +68,14 @@ export default function Contact() {
   return (
     <article className="portfolio-app contact-app">
       <div className="contact-layout">
-        <div className="contact-art">
-          <AsciiIllustration art={dish} />
+        <div className="contact-art ascii-art-frame ascii-scan">
+          <AsciiPlay
+            label="Send a simulated satellite transmission"
+            effect="transmit"
+            signal=")  ))  )))"
+          >
+            <AsciiIllustration art={dish} animated />
+          </AsciiPlay>
           <AsciiIllustration art="· · + · )))   )))" />
         </div>
         <div className="contact-console">
@@ -113,12 +124,20 @@ export default function Contact() {
           </div>
           <AsciiPanel title="connection.log">
             <div className="contact-log-label">
-              <AsciiStatus>SIMULATION</AsciiStatus>
+              <AsciiStatus>
+                <AsciiIndicator delay={900} /> SIMULATION
+              </AsciiStatus>
               <p>Decorative logs only. No network activity.</p>
             </div>
             <ol className="contact-logs">
-              {logs.map((log) => (
-                <li key={log}>{log}</li>
+              {logs.map((log, index) => (
+                <li
+                  className="ascii-log-entry"
+                  key={log}
+                  style={{ animationDelay: `${index * 360}ms` }}
+                >
+                  {log}
+                </li>
               ))}
             </ol>
           </AsciiPanel>

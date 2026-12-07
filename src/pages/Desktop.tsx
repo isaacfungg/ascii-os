@@ -88,7 +88,7 @@ export default function Desktop(props: SessionActions) {
         } as CSSProperties
       }
     >
-      <AsciiWallpaper width={winWidth} height={winHeight} />
+      <AsciiWallpaper width={winWidth} height={winHeight} interactive />
       <TopBar
         {...props}
         title={currentTitle ?? "Desktop"}
@@ -99,7 +99,7 @@ export default function Desktop(props: SessionActions) {
       />
 
       {/* Desktop Apps */}
-      <div className="absolute inset-0 z-10">
+      <div className="absolute inset-0 z-10 os-window-plane">
         {Object.values(windows).map((record) => {
           const app = getApplication(record.appId);
           if (app?.kind !== "window") return null;

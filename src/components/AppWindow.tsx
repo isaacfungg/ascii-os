@@ -1,5 +1,6 @@
 import { getApplication } from "~/apps/registry";
-import { AsciiIllustration, BracketButton } from "~/shell/AsciiUI";
+import { BracketButton } from "~/shell/AsciiUI";
+import WindowHatch from "~/shell/WindowHatch";
 import type { ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { appBarHeight } from "~/utils";
@@ -88,9 +89,7 @@ export default function AppWindow({
           {icon && <span className={`os-icon ${icon}`} aria-hidden="true" />}
           <span>{title}</span>
         </span>
-        <div className="os-window-hatch">
-          <AsciiIllustration art="////////////" />
-        </div>
+        <WindowHatch />
         <div className="os-window-controls">
           <BracketButton
             aria-label="Minimize window"

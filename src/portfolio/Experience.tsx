@@ -1,6 +1,8 @@
+import { AsciiPlay } from "~/shell/AsciiPlay";
 import {
   AsciiDivider,
   AsciiIllustration,
+  AsciiIndicator,
   AsciiStatus,
   TerminalHeading
 } from "~/shell/AsciiUI";
@@ -32,16 +34,22 @@ export default function Experience() {
     <article className="portfolio-app experience-app">
       <header>
         <TerminalHeading level={1}>Experience</TerminalHeading>
-        <AsciiIllustration art="////////////" />
       </header>
       <AsciiDivider />
       <div className="experience-layout">
         <ol className="experience-history" aria-label="Career timeline">
-          {portfolio.experience.map((entry) => (
+          {portfolio.experience.map((entry, index) => (
             <li key={entry.id}>
-              <span className="experience-node" aria-hidden="true">
-                ○─
-              </span>
+              <div className="experience-node">
+                <AsciiPlay
+                  label={`Send a pulse from ${entry.organization}`}
+                  effect="branch"
+                  signal="⋮"
+                >
+                  <AsciiIndicator glyph="○" variant="pulse" delay={350 + index * 650} />
+                  <span aria-hidden="true">─</span>
+                </AsciiPlay>
+              </div>
               <details className="experience-entry">
                 <summary>
                   <span className="experience-period">
@@ -70,8 +78,8 @@ export default function Experience() {
             </li>
           ))}
         </ol>
-        <div className="experience-landscape">
-          <AsciiIllustration art={mountainLandscape} />
+        <div className="experience-landscape ascii-art-frame ascii-scan">
+          <AsciiIllustration art={mountainLandscape} animated />
         </div>
       </div>
     </article>

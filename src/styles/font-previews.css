@@ -1,0 +1,39 @@
+@font-face {
+  font-family: "Space Mono";
+  src: url("./fonts/SpaceMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("./fonts/SpaceMono-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Departure Mono";
+  src: url("./fonts/DepartureMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("./fonts/JetBrainsMono-Variable.woff2") format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "VT323";
+  src: url("./fonts/VT323-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root[data-ui-font="space-mono"] { --os-font: "Space Mono", var(--os-art-font); }
+:root[data-ui-font="departure-mono"] { --os-font: "Departure Mono", var(--os-art-font); }
+:root[data-ui-font="jetbrains-mono"] { --os-font: "JetBrains Mono", var(--os-art-font); }
+:root[data-ui-font="vt323"] { --os-font: "VT323", var(--os-art-font); }

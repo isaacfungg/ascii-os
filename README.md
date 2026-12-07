@@ -29,7 +29,7 @@ See the [Phase 4A security and privacy review](docs/security-privacy-review.md) 
 
 Type `help` for the supported commands. Use `mkdir /scratch/notes`, `echo hello > /scratch/notes/draft.txt`, and `tree /scratch` to try the workspace. The terminal can launch registered window apps by ID with `open`. Up and Down browse session history, and Tab completes commands, app IDs, and unambiguous paths.
 
-Bundled virtual files are read-only. Scratch files and directories are stored locally in the current browser and deployment path. Typora can explicitly load and save `/scratch/notes.md`. Run `resetfs --confirm` to clear scratch only. The terminal does not invoke an operating-system shell or access disk, network, or repository APIs.
+Bundled virtual files are read-only. Scratch files and directories are stored locally in the current browser and deployment path. Terminal and the IDE share these files. Run `resetfs --confirm` to clear scratch only. The terminal does not invoke an operating-system shell or access disk, network, or repository APIs.
 
 ## IDE
 
@@ -64,7 +64,6 @@ pnpm build
 
 - **Update 2023.06.26**: Improve [FaceTime](https://support.apple.com/en-us/HT208176).
 
-- **Update 2023.06.25**: Add [Typora](https://typora.io/), built on top of [Milkdown](https://milkdown.dev/).
 
 - **Update 2021.12.05**: Simulated the device's actual battery state using [Battery API](https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API), displaying 100% charge on [unsupported browsers](https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API#browser_compatibility).
 

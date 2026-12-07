@@ -57,7 +57,7 @@ const definitions = [
     pinned: true,
     portfolio: true,
     startup: true,
-    defaults: { width: 720, height: 440, offsetX: 190, offsetY: -16 }
+    defaults: { width: 760, height: 470, offsetX: 190, offsetY: -16 }
   },
   {
     id: "projects",
@@ -113,24 +113,6 @@ const definitions = [
     keywords: ["email", "linkedin", "social links", "communication"],
     portfolio: true,
     defaults: { width: 900, height: 510 }
-  },
-  {
-    id: "bear",
-    kind: "window",
-    title: "Bear",
-    icon: "i-lucide:book-open",
-    keywords: ["markdown", "notes"],
-    pinned: true,
-    defaults: { width: 660, height: 460, offsetX: 240, offsetY: -12 }
-  },
-  {
-    id: "typora",
-    kind: "window",
-    title: "Typora",
-    icon: "i-lucide:file-text",
-    keywords: ["markdown", "editor"],
-    pinned: true,
-    defaults: { width: 600, height: 580, offsetY: -20 }
   },
   {
     id: "safari",

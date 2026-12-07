@@ -6,10 +6,11 @@ import {
   dockApplications,
   getApplication,
   launchpadApplications,
+  launchpadSearchApplications,
   searchApplications
 } from "../src/apps/registry.js";
 import { createApplicationLauncher } from "../src/apps/launcher.js";
-import { nextSearchIndex } from "../src/apps/search-navigation.js";
+import { nextLauncherIndex, nextSearchIndex } from "../src/apps/search-navigation.js";
 import { createWindowSlice, type WindowSlice } from "../src/stores/slices/windows.js";
 
 test("one registry preserves the dock order and the portfolio gallery", () => {
@@ -22,8 +23,6 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
       "projects",
       "experience",
       "resume",
-      "bear",
-      "typora",
       "safari",
       "vscode",
       "terminal",
@@ -35,7 +34,11 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
     ["about", "projects", "experience", "skills", "resume", "contact"]
   );
   assert.ok(launchpadApplications.every((app) => app.kind === "window"));
-  assert.equal(getApplication("bear")?.kind, "window");
+  for (const id of ["bear", "typora"]) {
+    assert.equal(getApplication(id), undefined);
+    assert.deepEqual(searchApplications(id), []);
+    assert.deepEqual(searchApplications(id, launchpadSearchApplications), []);
+  }
   assert.equal(getApplication("facetime"), undefined);
   assert.equal(getApplication("missing"), undefined);
 });
@@ -59,6 +62,17 @@ test("keyboard selection is bounded by the current results", () => {
   assert.equal(nextSearchIndex(0, "ArrowDown", 0), 0);
 });
 
+test("launcher arrow navigation follows desktop and compact grid columns", () => {
+  assert.equal(nextLauncherIndex(1, "ArrowDown", 6, 4), 5);
+  assert.equal(nextLauncherIndex(3, "ArrowDown", 6, 4), 5);
+  assert.equal(nextLauncherIndex(5, "ArrowDown", 6, 4), 5);
+  assert.equal(nextLauncherIndex(1, "ArrowDown", 6, 2), 3);
+  assert.equal(nextLauncherIndex(3, "ArrowUp", 6, 2), 1);
+  assert.equal(nextLauncherIndex(1, "ArrowUp", 6, 2), -1);
+  assert.equal(nextLauncherIndex(2, "ArrowLeft", 6, 2), 1);
+  assert.equal(nextLauncherIndex(5, "ArrowRight", 6, 2), 5);
+});
+
 test("launch dispatches windows, shell actions, and external links by ID", () => {
   const calls: string[] = [];
   const launch = createApplicationLauncher({
@@ -75,6 +89,8 @@ test("launch dispatches windows, shell actions, and external links by ID", () =>
   assert.deepEqual(launch("launchpad"), { kind: "shell" });
   assert.deepEqual(launch("github"), { kind: "external" });
   assert.deepEqual(launch("missing"), { kind: "unknown" });
+  assert.deepEqual(launch("bear"), { kind: "unknown" });
+  assert.deepEqual(launch("typora"), { kind: "unknown" });
   assert.deepEqual(calls, [
     "window:terminal",
     "shell:launchpad:toggle",
