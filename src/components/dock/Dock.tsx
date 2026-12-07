@@ -1,6 +1,8 @@
 import { memo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { dockApplications } from "~/apps/registry";
+import { NekoPixel } from "~/pet/NekoPixel";
+import { useNekoVisibility } from "~/pet/visibility";
 
 export default memo(function Dock({ hide }: { hide: boolean }) {
   const open = useStore(
@@ -13,6 +15,9 @@ export default memo(function Dock({ hide }: { hide: boolean }) {
   const activeApp = useStore(({ activeWindowId, windows }) =>
     activeWindowId ? windows[activeWindowId]?.appId : undefined
   );
+
+  const nekoVisible = useNekoVisibility((state) => state.visible);
+  const toggleNeko = useNekoVisibility((state) => state.toggle);
 
   const [tooltip, setTooltip] = useState<{ title: string; center: number }>();
   const dismiss = () => setTooltip(undefined);
@@ -52,6 +57,22 @@ export default memo(function Dock({ hide }: { hide: boolean }) {
               active={activeApp === app.id}
             />
           ))}
+          <li
+            className={nekoVisible ? "os-dock-active" : undefined}
+            data-open={nekoVisible}
+            data-dock-label="Neko"
+          >
+            <button
+              id="dock-neko"
+              type="button"
+              aria-label="Neko"
+              aria-controls="neko-device"
+              aria-pressed={nekoVisible}
+              onClick={toggleNeko}
+            >
+              <NekoPixel glyph="cat" className="os-app-icon" />
+            </button>
+          </li>
         </ul>
       </nav>
       {!hide && tooltip && (

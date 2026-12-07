@@ -38,10 +38,13 @@ test("visual settings restore stored properties independently", () => {
     desktopEffects: true,
     wallpaper: "stars"
   });
-  assert.deepEqual(readVisualPreferences('{"glitches":false,"desktopEffects":false}'), {
-    scanlines: true,
-    glitches: false,
-    desktopEffects: false,
-    wallpaper: "orbit"
-  });
+  assert.deepEqual(
+    readVisualPreferences('{"glitches":false,"desktopEffects":false,"showPet":true}'),
+    {
+      scanlines: true,
+      glitches: false,
+      desktopEffects: false,
+      wallpaper: "orbit"
+    }
+  );
 });

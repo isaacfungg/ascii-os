@@ -1,3 +1,5 @@
+import NekoDevice from "~/pet/NekoDevice";
+import { useNekoVisibility } from "~/pet/visibility";
 import { MusicPlaybackProvider } from "~/shell/MusicPlayback";
 import { useVisualPreferences } from "~/shell/animation-preferences";
 import type { CSSProperties } from "react";
@@ -19,6 +21,7 @@ export default function Desktop(props: SessionActions) {
 }
 
 function DesktopShell(props: SessionActions) {
+  const showPet = useNekoVisibility((state) => state.visible);
   const wallpaper = useVisualPreferences((state) => state.wallpaper);
   const [spotlight, setSpotlight] = useState(false);
   const searchRef = useRef<HTMLButtonElement>(null);
@@ -59,6 +62,7 @@ function DesktopShell(props: SessionActions) {
     }
     return () => {
       const { resetWindows, setLaunchpadOpen } = useStore.getState();
+      useNekoVisibility.setState({ visible: false });
       resetWindows();
       setLaunchpadOpen(false);
     };
@@ -113,6 +117,8 @@ function DesktopShell(props: SessionActions) {
         hide={hideDockAndTopbar}
         toggleSpotlight={() => setSpotlight((open) => !open)}
       />
+
+      <NekoDevice hidden={hideDockAndTopbar || !showPet} />
 
       {/* Desktop Apps */}
       <div className="absolute inset-0 z-10 os-window-plane">

@@ -73,7 +73,9 @@ Implemented. The orbit renderer rotates the illuminated surface without moving t
 
 ## Phase 9 — Virtual Pet
 
-Plan a dedicated app with an interactive animated ASCII pet, a detailed environment, feeding, playing, sleeping, and browser-local persistence. Desktop roaming and window interactions are possibilities. Pet designs, behaviours, and gameplay mechanics remain open for a later review.
+- **9A — Desktop device.** Implemented. Neko lives in a rectangular pixel-art device with a lightly animated cat, three stat bars and physical-style buttons. Neko starts hidden and can be toggled from the Dock or BIOS Settings. Drag the shell or focus it and use the arrow keys. Position and progress are browser-local.
+- **9B — Expandable side panel.** Implemented. The panel starts closed, follows the device and adapts to available space. Its sections cover care, games, stats, inventory and shop, customization and progression.
+- **9C — Pet behaviour.** Implemented. Neko supports care, autonomous poses, three coin-earning minigames, unlockable appearances and browser-local progression. Inactivity only changes stats within gentle limits.
 
 ## Phase 10 — ASCII Arcade
 

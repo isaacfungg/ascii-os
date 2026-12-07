@@ -1,3 +1,4 @@
+import { useNekoVisibility } from "~/pet/visibility";
 import { animationModes } from "~/shell/animation-mode";
 import {
   useAnimationPreferences,
@@ -84,6 +85,8 @@ export default function BiosSettings({
   const setPreference = useAnimationPreferences((state) => state.setPreference);
   const { scanlines, glitches, desktopEffects, wallpaper, update } =
     useVisualPreferences();
+  const showPet = useNekoVisibility((state) => state.visible);
+  const toggleNeko = useNekoVisibility((state) => state.toggle);
   const [current, setCurrent] = useState(0);
   const tabList = useRef<HTMLDivElement>(null);
   const wifi = useStore((state) => state.wifi);
@@ -218,6 +221,7 @@ export default function BiosSettings({
                 pressed={desktopEffects}
                 onClick={() => update({ desktopEffects: !desktopEffects })}
               />
+              <BiosToggle label="Show Neko" pressed={showPet} onClick={toggleNeko} />
               <div className="bios-row">
                 <span>Fullscreen</span>
                 <BracketButton onClick={() => settings.toggleFullScreen(!fullscreen)}>
