@@ -17,7 +17,12 @@ test("reduced motion overrides any stored animation preference", () => {
 });
 
 test("visual settings retain approved defaults for existing users and invalid storage", () => {
-  const defaults = { scanlines: true, glitches: true, wallpaper: "orbit" };
+  const defaults = {
+    scanlines: true,
+    glitches: true,
+    desktopEffects: true,
+    wallpaper: "orbit"
+  };
   assert.deepEqual(readVisualPreferences(null), defaults);
   assert.deepEqual(readVisualPreferences("invalid JSON"), defaults);
   assert.deepEqual(
@@ -30,11 +35,13 @@ test("visual settings restore stored properties independently", () => {
   assert.deepEqual(readVisualPreferences('{"scanlines":false,"wallpaper":"stars"}'), {
     scanlines: false,
     glitches: true,
+    desktopEffects: true,
     wallpaper: "stars"
   });
-  assert.deepEqual(readVisualPreferences('{"glitches":false}'), {
+  assert.deepEqual(readVisualPreferences('{"glitches":false,"desktopEffects":false}'), {
     scanlines: true,
     glitches: false,
+    desktopEffects: false,
     wallpaper: "orbit"
   });
 });

@@ -82,7 +82,8 @@ export default function BiosSettings({
 }) {
   const preference = useAnimationPreferences((state) => state.preference);
   const setPreference = useAnimationPreferences((state) => state.setPreference);
-  const { scanlines, glitches, wallpaper, update } = useVisualPreferences();
+  const { scanlines, glitches, desktopEffects, wallpaper, update } =
+    useVisualPreferences();
   const [current, setCurrent] = useState(0);
   const tabList = useRef<HTMLDivElement>(null);
   const wifi = useStore((state) => state.wifi);
@@ -212,6 +213,11 @@ export default function BiosSettings({
                   <option value="stars">Starfield</option>
                 </select>
               </label>
+              <BiosToggle
+                label="Desktop effects"
+                pressed={desktopEffects}
+                onClick={() => update({ desktopEffects: !desktopEffects })}
+              />
               <div className="bios-row">
                 <span>Fullscreen</span>
                 <BracketButton onClick={() => settings.toggleFullScreen(!fullscreen)}>

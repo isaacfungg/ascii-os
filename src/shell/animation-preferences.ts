@@ -20,8 +20,8 @@ export const useVisualPreferences = create<
 >((set, get) => ({
   ...readVisualPreferences(readPreference(visualKey)),
   update: (change) => {
-    const { scanlines, glitches, wallpaper } = get();
-    const next = { scanlines, glitches, wallpaper, ...change };
+    const { scanlines, glitches, desktopEffects, wallpaper } = get();
+    const next = { scanlines, glitches, desktopEffects, wallpaper, ...change };
     set(next);
     try {
       localStorage.setItem(visualKey, JSON.stringify(next));

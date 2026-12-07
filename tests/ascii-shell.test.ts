@@ -1,10 +1,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { transitionSession } from "../src/shell/session.js";
-import { createOrbitalFrame, createStarfield } from "../src/shell/wallpaper.js";
+import { projectOrbit, ringRadius, ringTilt } from "../src/shell/solar-orbit.js";
+import {
+  createOrbitalFrame,
+  createStarfield,
+  renderOrbitalWallpaper
+} from "../src/shell/wallpaper.js";
 
 test("the shell preserves sleep, wake, restart, power on, and desktop entry", () => {
-  assert.equal(transitionSession("login", "enter"), "desktop");
+  assert.equal(transitionSession("login", "enter"), "starting");
+  assert.equal(transitionSession("starting", "booted"), "desktop");
   assert.equal(transitionSession("desktop", "lock"), "login");
   assert.equal(transitionSession("desktop", "sleep"), "sleep");
   assert.equal(transitionSession("sleep", "power"), "login");
@@ -59,5 +65,27 @@ test("planet rotation can change independently of the starfield", () => {
   const stationary = createOrbitalFrame(100, 43, { includeStars: false });
   const rotated = createOrbitalFrame(100, 43, { includeStars: false, rotation: 0.2 });
   assert.notDeepEqual(rotated, stationary);
-  assert.equal(rotated[0], stationary[0]);
+  assert.deepEqual(
+    rotated.map((row) => row.replace(/\S/g, "#")),
+    stationary.map((row) => row.replace(/\S/g, "#"))
+  );
+  assert.deepEqual(
+    createOrbitalFrame(100, 43, { rotation: 2 * Math.PI, includeStars: false }),
+    stationary
+  );
+});
+
+test("orbiting objects disappear only while behind the planet disk", () => {
+  const orbit = (phase: number) =>
+    projectOrbit(phase, ringRadius.major, ringRadius.minor, ringTilt);
+  assert.equal(orbit(Math.PI / 2).occluded, false);
+  assert.equal(orbit((3 * Math.PI) / 2).occluded, true);
+  assert.equal(orbit(Math.PI + 0.2).occluded, false);
+});
+
+test("travelling ring highlights preserve the occupied character cells", () => {
+  const before = renderOrbitalWallpaper();
+  const illuminated = renderOrbitalWallpaper(0, 1.5);
+  assert.notEqual(illuminated, before);
+  assert.equal(illuminated.replace(/\S/g, "#"), before.replace(/\S/g, "#"));
 });

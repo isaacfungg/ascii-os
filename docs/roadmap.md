@@ -69,9 +69,7 @@ Phases 7G.1 and 7G.2 are implemented. Phase 7G.3 is implemented with a retro PDF
 
 ## Phase 8 — Desktop Atmosphere
 
-- Add slow ASCII planet rotation, subtle starfield movement, and boot initialization logs.
-- Offer optional CRT effects and scanlines plus configurable wallpapers.
-- Provide reduced-motion alternatives for all effects.
+Implemented. The orbit renderer rotates the illuminated surface without moving the ring or silhouette. The desktop includes staggered star twinkling, randomized ASCII shooting stars, comets, distant spacecraft, orbiting satellites, travelling ring highlights, and pointer parallax. BIOS Settings retain the wallpaper, CRT, and motion controls and add a separate desktop-effects toggle. Startup diagnostics display staged progress before desktop entry, with reduced-motion and hidden-tab handling.
 
 ## Phase 9 — Virtual Pet
 

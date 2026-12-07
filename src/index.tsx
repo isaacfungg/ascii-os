@@ -21,12 +21,16 @@ if (fontPreview && previewFonts.includes(fontPreview)) {
 const stopSyncingAnimation = syncAnimationPreferences();
 import.meta.hot?.dispose(stopSyncingAnimation);
 
-const Desktop = lazy(() => import("~/pages/Desktop"));
+const loadDesktop = () => import("~/pages/Desktop");
+const Desktop = lazy(loadDesktop);
 
 export default function App() {
   const [screen, dispatch] = useReducer(transitionSession, "login");
   const actions = {
-    enterDesktop: () => dispatch("enter"),
+    enterDesktop: () => {
+      void loadDesktop().catch(() => undefined);
+      dispatch("enter");
+    },
     lock: () => dispatch("lock"),
     shutDown: () => dispatch("shutdown"),
     restart: () => dispatch("restart"),
@@ -47,7 +51,7 @@ export default function App() {
     );
   }
   if (screen === "login") return <Login {...actions} />;
-  return <Boot screen={screen} dispatch={dispatch} />;
+  return <Boot key={screen} screen={screen} dispatch={dispatch} />;
 }
 
 const rootElement = document.getElementById("root") as HTMLElement;

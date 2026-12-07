@@ -284,20 +284,17 @@
   width: 100%;
   height: 100%;
   background: repeating-linear-gradient(90deg, var(--os-text) 0 8px, transparent 8px 10px);
-  transform-origin: left center;
-  animation: ascii-progress 900ms steps(20, end) both;
+  transition: width 160ms ease-out;
 }
 
 @keyframes ascii-spin { 0% { opacity: 1; } 25%, 100% { opacity: 0; } }
 @keyframes ascii-blink { 50% { opacity: 0; } }
 @keyframes ascii-reveal { from { opacity: 0; } to { opacity: 1; } }
-@keyframes ascii-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 @media (prefers-reduced-motion: reduce) {
   .ascii-effect,
   .ascii-effect > span,
-  .ascii-spinner i,
-  .ascii-progress > span { animation: none; }
+  .ascii-spinner i { animation: none; }
   .ascii-spinner i:first-child { opacity: 1; }
 }
 

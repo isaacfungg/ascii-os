@@ -243,10 +243,15 @@ export function AsciiLoading({ children }: { children: ReactNode }) {
   );
 }
 
-export function AsciiProgress({ label }: { label: string }) {
+export function AsciiProgress({ label, value }: { label: string; value: number }) {
   return (
-    <div className="ascii-progress" role="progressbar" aria-label={label}>
-      <span aria-hidden="true" />
+    <div
+      className="ascii-progress"
+      role="progressbar"
+      aria-label={label}
+      aria-valuenow={value}
+    >
+      <span aria-hidden="true" style={{ width: `${value}%` }} />
     </div>
   );
 }

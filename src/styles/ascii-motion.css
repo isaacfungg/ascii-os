@@ -223,7 +223,7 @@
 
 .os-shell :is(
   .ascii-indicator, .ascii-flicker, .ascii-effect, .ascii-effect > span,
-  .ascii-spinner i, .ascii-progress > span, .ascii-log-entry, .contact-art > pre,
+  .ascii-spinner i, .ascii-log-entry, .contact-art > pre,
   .ascii-heading > span, .os-window-title .os-app-icon
 ),
 .os-shell :is(.os-window-content, .experience-history, .os-dock li)::after,
@@ -350,12 +350,30 @@
 .os-window-plane { pointer-events: none; }
 .os-window-plane > .os-window:not(.os-window-minimized) { pointer-events: auto; }
 
-:root[data-motion="full"] .os-wallpaper[data-interactive="true"] { pointer-events: auto; }
+:root:is([data-motion="full"], [data-motion="subtle"]) .os-wallpaper[data-effects="true"] {
+  pointer-events: auto;
+}
 
-:root[data-motion="full"] .os-wallpaper[data-interactive="true"] .os-wallpaper-planet {
+:root:is([data-motion="full"], [data-motion="subtle"]) .os-wallpaper[data-effects="true"] .os-wallpaper-stars {
+  translate: var(--stars-x, 0px) var(--stars-y, 0px);
+  transition: translate 240ms ease-out;
+  pointer-events: none;
+}
+
+:root[data-motion="full"] .os-wallpaper[data-effects="true"] .os-wallpaper-orbit {
   translate: var(--planet-x, 0px) var(--planet-y, 0px);
   transition: translate 180ms ease-out;
   pointer-events: none;
+}
+
+:root:is([data-motion="full"], [data-motion="subtle"]) .os-desktop {
+  animation: ascii-desktop-enter 280ms ease-out both;
+  animation-play-state: var(--motion-running);
+}
+
+@keyframes ascii-desktop-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
