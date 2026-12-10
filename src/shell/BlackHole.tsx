@@ -1,4 +1,7 @@
 import { useLayoutEffect, useRef, type CSSProperties } from "react";
+import { getDesktopScale, viewportToDesktop } from "./desktop-scale";
+import { resolveInteractionMotion } from "./animation-mode";
+import { useAnimationPreferences } from "./animation-preferences";
 import BlackHoleArtwork from "./BlackHoleArtwork";
 import { spiralPoint, viewportToLocal, type Point } from "./black-hole-path";
 import "~/styles/black-hole.css";
@@ -80,19 +83,26 @@ export default function BlackHole({
     if (!layer || !desktop || !artwork) return;
 
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const quiet = motion.matches || document.documentElement.dataset.motion === "off";
+    const shouldReduce = () =>
+      resolveInteractionMotion(
+        useAnimationPreferences.getState().preference,
+        motion.matches
+      ) === "off";
+    const quiet = shouldReduce();
     const layerBox = layer.getBoundingClientRect();
+    const scale = getDesktopScale(layer);
     const center = { x: origin.x, y: origin.y };
-    artwork.style.setProperty("--hole-x", `${center.x - layerBox.left}px`);
-    artwork.style.setProperty("--hole-y", `${center.y - layerBox.top}px`);
+    const local = viewportToDesktop(center, layerBox, scale);
+    artwork.style.setProperty("--hole-x", `${local.x}px`);
+    artwork.style.setProperty("--hole-y", `${local.y}px`);
     const dock = desktop.querySelector(".os-dock")?.getBoundingClientRect();
     const frame = dockFrame.current;
     if (dock && frame) {
       Object.assign(frame.style, {
-        left: `${dock.left - layerBox.left}px`,
-        top: `${dock.top - layerBox.top}px`,
-        width: `${dock.width}px`,
-        height: `${dock.height}px`
+        left: `${(dock.left - layerBox.left) / scale}px`,
+        top: `${(dock.top - layerBox.top) / scale}px`,
+        width: `${dock.width / scale}px`,
+        height: `${dock.height / scale}px`
       });
     }
     desktop.dataset.blackHole = quiet ? "quiet" : "active";
@@ -109,10 +119,12 @@ export default function BlackHole({
       : Array.from(
           desktop.querySelectorAll<HTMLElement>(
             ".os-window:not(.os-window-minimized), .os-dock li, .os-topbar, .os-launchpad, .os-search, .neko-workspace:not([hidden]) .neko-drag-frame"
-          ),
-          (element, index) => pull(element, center, index)
+          )
+        ).flatMap((element, index) =>
+          typeof element.animate === "function" ? [pull(element, center, index)] : []
         );
-    if (!quiet && frame && dock) actors.push(pull(frame, center, actors.length, true));
+    if (!quiet && frame && dock && typeof frame.animate === "function")
+      actors.push(pull(frame, center, actors.length, true));
     const cover = quiet
       ? undefined
       : window.setTimeout(() => {
@@ -120,7 +132,7 @@ export default function BlackHole({
         }, blackoutStart);
     let timer = window.setTimeout(() => complete.current(), quiet ? 1200 : sequence);
     const reduce = () => {
-      if (!motion.matches || desktop.dataset.blackHole === "quiet") return;
+      if (!shouldReduce() || desktop.dataset.blackHole === "quiet") return;
       desktop.dataset.blackHole = "quiet";
       window.clearTimeout(cover);
       delete desktop.dataset.blackHoleBlackout;
@@ -129,11 +141,13 @@ export default function BlackHole({
       timer = window.setTimeout(() => complete.current(), 1200);
     };
     motion.addEventListener("change", reduce);
+    const unsubscribe = useAnimationPreferences.subscribe(reduce);
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(cover);
       delete desktop.dataset.blackHoleBlackout;
       motion.removeEventListener("change", reduce);
+      unsubscribe();
       delete desktop.dataset.blackHole;
       for (const actor of actors) actor.cancel();
       for (const { node, inert } of surfaces) node.inert = inert;

@@ -7,12 +7,14 @@ interface SystemPanelProps extends Omit<SessionActions, "enterDesktop"> {
   panel: ShellPanel;
   playing: boolean;
   toggleAudio: () => void;
+  inspectPlanet?: () => void;
 }
 
 export default function SystemPanel({
   panel,
   playing,
   toggleAudio,
+  inspectPlanet,
   lock,
   sleep,
   restart,
@@ -28,6 +30,11 @@ export default function SystemPanel({
         <button onClick={sleep}>Sleep</button>
         <button onClick={restart}>Restart</button>
         <button onClick={shutDown}>Shut down</button>
+        {inspectPlanet && (
+          <button type="button" onClick={inspectPlanet}>
+            Inspect planet
+          </button>
+        )}
       </div>
     );
   }

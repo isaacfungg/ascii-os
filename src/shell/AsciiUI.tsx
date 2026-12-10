@@ -1,3 +1,4 @@
+import { getDesktopScale } from "./desktop-scale";
 import {
   useEffect,
   useMemo,
@@ -69,8 +70,15 @@ export function AsciiIllustration({
                 return;
               const element = event.currentTarget;
               const box = element.getBoundingClientRect();
-              element.style.setProperty("--ripple-x", `${event.clientX - box.left}px`);
-              element.style.setProperty("--ripple-y", `${event.clientY - box.top}px`);
+              const scale = getDesktopScale(element);
+              element.style.setProperty(
+                "--ripple-x",
+                `${(event.clientX - box.left) / scale}px`
+              );
+              element.style.setProperty(
+                "--ripple-y",
+                `${(event.clientY - box.top) / scale}px`
+              );
             }
           : undefined
       }

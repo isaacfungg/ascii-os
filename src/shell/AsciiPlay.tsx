@@ -1,3 +1,4 @@
+import { getDesktopScale } from "./desktop-scale";
 import { useState, type ReactNode } from "react";
 
 export function AsciiPlay({
@@ -28,13 +29,14 @@ export function AsciiPlay({
         const art = event.currentTarget.querySelector(".ascii-ripple");
         if (!art) return;
         const bounds = art.getBoundingClientRect();
+        const scale = getDesktopScale(art);
         event.currentTarget.style.setProperty(
           "--ripple-x",
-          `${event.clientX - bounds.left}px`
+          `${(event.clientX - bounds.left) / scale}px`
         );
         event.currentTarget.style.setProperty(
           "--ripple-y",
-          `${event.clientY - bounds.top}px`
+          `${(event.clientY - bounds.top) / scale}px`
         );
       }}
     >

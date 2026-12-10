@@ -37,7 +37,7 @@
   overflow: hidden;
 }
 
-.os-desktop[data-black-hole="active"] .black-hole-vortex {
+.os-desktop[data-black-hole] .black-hole-vortex {
   display: block;
   position: absolute;
   left: var(--hole-x);
@@ -45,6 +45,11 @@
   width: clamp(310px, 91vmin, 750px);
   height: auto;
   translate: -50% -50%;
+}
+
+.os-desktop[data-black-hole="quiet"] .black-hole-artwork-layer { z-index: 75; }
+
+.os-desktop[data-black-hole="active"] .black-hole-vortex {
   animation: black-hole-form 6s ease-in-out both;
 }
 

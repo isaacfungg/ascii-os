@@ -240,3 +240,27 @@ test("an in-window drop settles onto a nearby interior surface without moving si
   });
   assert.equal(dropInsideWindow([card], { x: 200, y: 146 }, windowId), undefined);
 });
+
+test("a narrow window interior connects its floor to a wall and ceiling", () => {
+  const floor = { ...platform("interior-floor", 0, 390, 715), angle: 0 as const };
+  const ceiling = { ...platform("interior-ceiling", 0, 390, 228), angle: 180 as const };
+  const wall: DesktopSurface = {
+    id: "interior-left",
+    from: { x: 0, y: 228 },
+    to: { x: 0, y: 715 },
+    kind: "wall",
+    angle: 90
+  };
+  const highPanel = platform("high-panel", 260, 340, 315);
+  const route = planDesktopRoute(
+    [floor, ceiling, wall, highPanel],
+    { x: 160, y: 715 },
+    { x: 110, y: 228 },
+    ceiling.id
+  );
+  const climb = route.findIndex(({ gait }) => gait === "climb");
+  assert.ok(climb > 0);
+  assert.ok(route.slice(0, climb).every(({ to, angle }) => to.y === 715 && angle === 0));
+  assert.deepEqual(route[climb], { to: { x: 0, y: 228 }, gait: "climb", angle: 90 });
+  assert.deepEqual(route.at(-1), { to: { x: 110, y: 228 }, gait: "walk", angle: 180 });
+});

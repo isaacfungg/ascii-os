@@ -95,7 +95,7 @@ function pickCharacter(desktop: HTMLElement, origin: Point): Character | undefin
   return undefined;
 }
 
-function coverCharacter(desktop: HTMLElement, target: Character) {
+function coverCharacter(desktop: HTMLElement, target: Character, scale: number) {
   CSS.highlights.set(name, new Highlight(target.range));
   const effect = document.createElement("span");
   effect.className = "neko-borrowed-character";
@@ -106,14 +106,14 @@ function coverCharacter(desktop: HTMLElement, target: Character) {
   effect.style.fontSize = style.fontSize;
   effect.style.fontWeight = style.fontWeight;
   effect.style.fontStyle = style.fontStyle;
-  effect.style.lineHeight = `${target.rect.height}px`;
+  effect.style.lineHeight = `${target.rect.height / scale}px`;
   effect.style.color = style.color;
   effect.style.textTransform = style.textTransform;
   desktop.append(effect);
   return effect;
 }
 
-export function createNekoCharacterTheft(desktop: HTMLElement) {
+export function createNekoCharacterTheft(desktop: HTMLElement, scale: number) {
   let current: Theft | undefined;
   let next = performance.now() + between(26_000, 48_000);
 
@@ -148,7 +148,7 @@ export function createNekoCharacterTheft(desktop: HTMLElement) {
         }
         const glyph = middle(target.rect);
         const direction = glyph.x > innerWidth / 2 ? -1 : 1;
-        const pickup = { x: glyph.x - 13 * direction, y: glyph.y + 1 };
+        const pickup = { x: glyph.x - 13 * direction * scale, y: glyph.y + scale };
         current = {
           target,
           started: now,
@@ -198,8 +198,11 @@ export function createNekoCharacterTheft(desktop: HTMLElement) {
       if (elapsed < pickupTime)
         return travel(theft.origin, pickup, elapsed / pickupTime, 13);
 
-      theft.overlay ??= coverCharacter(desktop, target);
-      const mouth = ({ x, y }: Point): Point => ({ x: x + 13 * direction, y: y - 1 });
+      theft.overlay ??= coverCharacter(desktop, target, scale);
+      const mouth = ({ x, y }: Point): Point => ({
+        x: x + 13 * direction * scale,
+        y: y - scale
+      });
       const dropped = { x: play.x + 17 * direction, y: play.y + 21 };
       const batted = { x: play.x + 53 * direction, y: dropped.y };
       const catchPoint = { x: batted.x - 13 * direction, y: batted.y + 1 };
@@ -246,7 +249,7 @@ export function createNekoCharacterTheft(desktop: HTMLElement) {
         character = mouth(pet);
       }
       const box = desktop.getBoundingClientRect();
-      theft.overlay.style.transform = `translate(${character.x - box.left}px, ${character.y - box.top}px) translate(-50%, -50%)`;
+      theft.overlay.style.transform = `translate(${(character.x - box.left) / scale}px, ${(character.y - box.top) / scale}px) translate(-50%, -50%)`;
       return pet;
     }
   };

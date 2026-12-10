@@ -159,7 +159,8 @@ export default function BlackHoleArtwork() {
   useLayoutEffect(() => {
     const canvas = surface.current;
     const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
+    const desktop = canvas?.closest<HTMLElement>(".os-desktop");
+    if (!canvas || !ctx || !desktop) return;
 
     const resolution = Math.min(devicePixelRatio || 1, 2);
     canvas.width = width * resolution;
@@ -167,26 +168,34 @@ export default function BlackHoleArtwork() {
     ctx.scale(resolution, resolution);
     const font =
       getComputedStyle(canvas).getPropertyValue("--os-art-font").trim() || "monospace";
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
     let request = 0;
     let previous = -Infinity;
-    let started = 0;
+    const started = performance.now();
     const frame = (now: number) => {
-      if (!started) started = now;
+      if (document.hidden) return;
+      if (desktop.dataset.blackHole === "quiet") {
+        draw(ctx, 2, font);
+        return;
+      }
       const elapsed = (now - started) / 1000;
-      if (elapsed > 6 || document.hidden || media.matches) return;
+      if (elapsed > 6) return;
       if (now - previous >= 1000 / 32) {
         draw(ctx, elapsed, font);
         previous = now;
       }
       request = requestAnimationFrame(frame);
     };
+    const syncVisibility = () => {
+      cancelAnimationFrame(request);
+      if (!document.hidden) request = requestAnimationFrame(frame);
+    };
 
-    if (!media.matches && document.documentElement.dataset.motion !== "off") {
-      draw(ctx, 0, font);
-      request = requestAnimationFrame(frame);
-    }
-    return () => cancelAnimationFrame(request);
+    syncVisibility();
+    document.addEventListener("visibilitychange", syncVisibility);
+    return () => {
+      cancelAnimationFrame(request);
+      document.removeEventListener("visibilitychange", syncVisibility);
+    };
   }, []);
 
   return <canvas ref={surface} className="black-hole-vortex" aria-hidden="true" />;

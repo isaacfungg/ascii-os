@@ -42,8 +42,17 @@ function DesktopShell(props: DesktopProps) {
       setBlackHole(center);
     }
   };
+  const desktopRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLButtonElement>(null);
+  const inspectCoveredPlanet = () =>
+    desktopRef.current?.querySelector<HTMLButtonElement>(".os-planet-trigger")?.click();
   const { winWidth, winHeight } = useWindowSize();
+  const uiScale = useVisualPreferences((state) => state.uiScale);
+  const mobile =
+    winWidth < 640 || matchMedia("(pointer: coarse) and (hover: none)").matches;
+  const scale = mobile ? 1 : uiScale / 100;
+  const width = winWidth / scale;
+  const height = winHeight / scale;
   const { brightness, dockSize, windows, windowOrder, activeWindowId, windowWorkspace } =
     useStore(
       useShallow(
@@ -67,12 +76,12 @@ function DesktopShell(props: DesktopProps) {
 
   useLayoutEffect(() => {
     useStore.getState().setWindowWorkspace({
-      width: winWidth,
-      height: winHeight,
+      width,
+      height,
       top: desktopBarHeight,
       bottom: dockSize + 20
     });
-  }, [winWidth, winHeight, dockSize]);
+  }, [width, height, dockSize]);
 
   useEffect(() => {
     for (const app of applications) {
@@ -112,9 +121,13 @@ function DesktopShell(props: DesktopProps) {
 
   return (
     <main
+      ref={desktopRef}
       className="os-shell os-desktop"
       style={
         {
+          zoom: scale,
+          width,
+          height,
           "--os-topbar-height": `${desktopBarHeight}px`,
           "--os-window-bar-height": `${appBarHeight}px`,
           "--os-dock-space": `${dockSize + 20}px`,
@@ -123,8 +136,8 @@ function DesktopShell(props: DesktopProps) {
       }
     >
       <AsciiWallpaper
-        width={winWidth}
-        height={winHeight}
+        width={width}
+        height={height}
         interactive
         showPlanet={wallpaper === "orbit"}
         onPlanetClick={inspectPlanet}
@@ -133,6 +146,7 @@ function DesktopShell(props: DesktopProps) {
       <TopBar
         {...props}
         title={currentTitle ?? "Desktop"}
+        inspectPlanet={mobile && wallpaper === "orbit" ? inspectCoveredPlanet : undefined}
         searchRef={searchRef}
         searchOpen={spotlight}
         hide={hideDockAndTopbar}
@@ -140,11 +154,13 @@ function DesktopShell(props: DesktopProps) {
       />
 
       <NekoDevice
+        scale={scale}
         hidden={hideDockAndTopbar || !showPet}
         abduction={abduction}
         suspendEscape={Boolean(blackHole)}
       />
       <UfoEncounter
+        scale={scale}
         enabled={desktopEffects && !hideDockAndTopbar && !blackHole}
         onAbduction={setAbduction}
       />
@@ -162,6 +178,7 @@ function DesktopShell(props: DesktopProps) {
               title={app.title}
               active={record.id === activeWindowId}
               bounds={bounds}
+              scale={scale}
               z={windowOrder.indexOf(record.id) + 2}
               minWidth={app.defaults.minWidth}
               minHeight={app.defaults.minHeight}

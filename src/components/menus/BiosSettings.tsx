@@ -1,5 +1,6 @@
 import { useNekoVisibility } from "~/pet/visibility";
-import { animationModes } from "~/shell/animation-mode";
+import { uiScales } from "~/shell/visual-preferences";
+import { animationPreferences } from "~/shell/animation-mode";
 import {
   useAnimationPreferences,
   useVisualPreferences
@@ -83,7 +84,7 @@ export default function BiosSettings({
 }) {
   const preference = useAnimationPreferences((state) => state.preference);
   const setPreference = useAnimationPreferences((state) => state.setPreference);
-  const { scanlines, glitches, desktopEffects, wallpaper, update } =
+  const { uiScale, scanlines, glitches, desktopEffects, wallpaper, update } =
     useVisualPreferences();
   const showPet = useNekoVisibility((state) => state.visible);
   const toggleNeko = useNekoVisibility((state) => state.toggle);
@@ -157,6 +158,24 @@ export default function BiosSettings({
                 pressed={dark}
                 onClick={settings.toggleDark}
               />
+              <label className="bios-row">
+                <span>UI Scale (desktop)</span>
+                <select
+                  value={uiScale}
+                  onChange={(event) => {
+                    const value = uiScales.find(
+                      (scale) => scale === Number(event.target.value)
+                    );
+                    if (value !== undefined) update({ uiScale: value });
+                  }}
+                >
+                  {uiScales.map((scale) => (
+                    <option key={scale} value={scale}>
+                      {scale}%
+                    </option>
+                  ))}
+                </select>
+              </label>
               <BiosRange
                 label="Brightness"
                 value={brightness}
@@ -171,15 +190,17 @@ export default function BiosSettings({
                 <select
                   value={preference}
                   onChange={(event) => {
-                    const mode = animationModes.find(
+                    const mode = animationPreferences.find(
                       (item) => item === event.target.value
                     );
                     if (mode) setPreference(mode);
                   }}
                 >
-                  {animationModes.map((mode) => (
+                  {animationPreferences.map((mode) => (
                     <option key={mode} value={mode}>
-                      {mode[0].toUpperCase() + mode.slice(1)}
+                      {mode === "system"
+                        ? "Use device setting"
+                        : mode[0].toUpperCase() + mode.slice(1)}
                     </option>
                   ))}
                 </select>
