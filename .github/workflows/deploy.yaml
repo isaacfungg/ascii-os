@@ -31,6 +31,12 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Validate source
+        run: |
+          pnpm test
+          pnpm lint
+          pnpm typecheck
+
       - name: Build site
         run: pnpm build
 

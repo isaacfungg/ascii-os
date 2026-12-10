@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { secretWorkspaceFiles } from "../src/filesystem/secret-files.js";
 import { createVirtualFileSystem } from "../src/filesystem/virtual.js";
 import { createTerminalSession } from "../src/terminal/session.js";
 
@@ -177,7 +178,10 @@ test("terminal Easter eggs offer discoverable text without filesystem side effec
 
 test("terminal help groups command usage and the ASCII tree marks the last branch", () => {
   const session = createTerminalSession({});
-  assert.match(session.run("help").output, /\[ Browse \][\s\S]*tree \[directory\]/);
+  assert.match(
+    session.run("help").output,
+    /\[ Browse \][\s\S]*tree \[-a\] \[directory\]/
+  );
   assert.match(
     session.run("help").output,
     /\[ Scratch files \][\s\S]*Bundled files are read-only/
@@ -192,4 +196,30 @@ test("terminal help groups command usage and the ASCII tree marks the last branc
       "\n"
     )
   );
+});
+
+test("hidden Easter egg files are discoverable without changing the shared explorer", () => {
+  const files = { ...bundle, ...secretWorkspaceFiles };
+  const fs = createVirtualFileSystem(files);
+  const session = createTerminalSession(files, fs);
+  assert.doesNotMatch(session.run("ls").output, /\.archive|\.system/);
+  assert.doesNotMatch(session.run("tree /").output, /\.archive|\.system/);
+  assert.match(session.run("ls -a").output, /\.archive\/[\s\S]*\.system\//);
+  assert.match(session.run("ls / -a").output, /\.system\//);
+  assert.match(session.run("tree -a /").output, /unknown-signal\.txt/);
+  assert.equal(session.complete("cd .s"), "cd .system/");
+  assert.equal(session.run("cd /.system").output, "");
+  assert.match(session.run("cat field-notes.txt").output, /five/);
+  assert.ok(
+    fs.list("/").some(({ path, type }) => path === "/.system" && type === "directory")
+  );
+  assert.equal(
+    fs.read("/.archive/unknown-signal.txt"),
+    secretWorkspaceFiles["/.archive/unknown-signal.txt"]
+  );
+  assert.match(session.run("write field-notes.txt changed").output, /read-only/);
+  assert.match(session.run("rm /.archive/dev-jokes.txt").output, /read-only/);
+  assert.match(session.run("mv /.archive /scratch/archive").output, /read-only/);
+  assert.equal(session.run("write /scratch/notes.txt mine").output, "");
+  assert.equal(session.run("cat /scratch/notes.txt").output, "mine");
 });

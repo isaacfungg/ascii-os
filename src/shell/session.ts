@@ -4,6 +4,7 @@ export type SessionEvent =
   | "lock"
   | "shutdown"
   | "restart"
+  | "black-hole-restart"
   | "sleep"
   | "power"
   | "booted";
@@ -12,6 +13,8 @@ export function transitionSession(
   screen: SessionScreen,
   event: SessionEvent
 ): SessionScreen {
+  if (event === "black-hole-restart" && screen === "desktop") return "starting";
+
   if (screen === "login" || screen === "desktop") {
     switch (event) {
       case "enter":

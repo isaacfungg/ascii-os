@@ -720,9 +720,72 @@
 }
 
 .os-login-panel {
-  padding: var(--os-space-6) clamp(20px, 5vw, 56px);
-  border: var(--os-line) solid var(--os-border);
+  width: min(100% - 24px, 360px);
+  gap: var(--os-space-2);
+  padding: var(--os-space-3);
+  border: var(--os-line) solid var(--os-border-active);
+  border-radius: var(--os-radius);
   background: var(--os-bg);
+}
+
+.os-login-portrait {
+  width: min(158px, 32vh, 100%);
+  height: auto;
+  border: var(--os-line) dashed var(--os-panel-ink);
+  border-radius: var(--os-radius);
+  background: #000;
+}
+
+.os-login-panel h1 {
+  font-size: clamp(20px, 5vw, 27px);
+  font-weight: var(--os-weight-heading);
+  letter-spacing: normal;
+}
+
+.os-login-form {
+  width: min(100%, 270px);
+  display: grid;
+  gap: var(--os-space-1);
+  text-align: left;
+}
+
+.os-login-form label { font-size: var(--os-type-compact); }
+.os-login-form label span { color: var(--os-muted); }
+
+.os-login-form input {
+  width: 100%;
+  min-height: var(--os-button-height);
+  padding-inline: var(--os-space-2);
+  border: var(--os-button-border) solid var(--os-panel-ink);
+  border-radius: var(--os-button-radius);
+  background: var(--os-raised);
+  color: inherit;
+  caret-color: currentColor;
+}
+
+.os-login-form input:focus {
+  border-color: var(--os-text);
+  outline: 1px dashed var(--os-text);
+  outline-offset: 2px;
+}
+
+.os-login-form .ascii-button { min-height: var(--os-button-height); }
+
+@media (max-height: 440px) {
+  .os-login-portrait { width: min(118px, 24vh, 100%); }
+  .os-login-panel { margin-bottom: 32px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-desktop {
+    animation: os-sign-in 240ms ease-out both;
+    animation-play-state: var(--motion-running);
+  }
+}
+
+@keyframes os-sign-in {
+  from { opacity: .35; }
+  to { opacity: 1; }
 }
 
 .os-entry-icon {
@@ -906,3 +969,14 @@ html:not(.dark) .os-window-content {
 }
 
 .os-boot-console .ascii-loading { padding: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) :is(.os-initializing, .os-login) > .os-entry-content {
+    animation: os-entry-reveal 340ms ease-out both;
+  }
+}
+
+@keyframes os-entry-reveal {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

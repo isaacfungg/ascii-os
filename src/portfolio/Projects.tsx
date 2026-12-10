@@ -146,7 +146,8 @@ export default function Projects() {
                       title={entry.title}
                       onClick={(event) => openProject(index, event.currentTarget)}
                     >
-                      <span aria-hidden="true">{numberLabel(index)}</span> {entry.title}
+                      <span aria-hidden="true">{numberLabel(index)}</span>
+                      <span>{entry.title}</span>
                     </button>
                   </li>
                 ))}
@@ -161,7 +162,9 @@ export default function Projects() {
                   onClick={(event) => {
                     if (event.target instanceof Element && event.target.closest("button"))
                       return;
-                    const trigger = event.currentTarget.querySelector("button");
+                    const trigger = event.currentTarget.querySelector<HTMLButtonElement>(
+                      ".projects-card-button"
+                    );
                     if (trigger) openProject(index, trigger);
                   }}
                 >

@@ -51,10 +51,7 @@ export function getWindowBounds(
   if (record.mode === "maximized") return { x: 0, y: 0, width, height };
 
   const usableY = Math.min(top, Math.max(0, height - appBarHeight));
-  const usableHeight = Math.max(
-    height - usableY - bottom,
-    Math.min(height - usableY, appBarHeight + 1)
-  );
+  const usableHeight = height - usableY;
   const bounds = record.bounds;
   let fittedWidth = Math.min(bounds.width, width);
   let fittedHeight = Math.min(bounds.height, usableHeight);
@@ -67,9 +64,16 @@ export function getWindowBounds(
     fittedHeight = fittedWidth / record.aspectRatio + appBarHeight;
   }
 
+  // A window can cover the Dock area, but its title bar needs to stay reachable.
+  const maxAccessibleY = Math.max(
+    usableY,
+    height - bottom - Math.min(appBarHeight, fittedHeight)
+  );
+  const maxY = Math.min(height - fittedHeight, maxAccessibleY);
+
   return {
     x: Math.min(Math.max(0, bounds.x), width - fittedWidth),
-    y: Math.min(Math.max(usableY, bounds.y), usableY + usableHeight - fittedHeight),
+    y: Math.min(Math.max(usableY, bounds.y), maxY),
     width: fittedWidth,
     height: fittedHeight
   };

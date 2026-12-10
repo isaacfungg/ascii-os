@@ -9,6 +9,12 @@
   overflow-wrap: anywhere;
 }
 
+.os-shell { --portfolio-content-top: var(--os-space-2); }
+
+.portfolio-app:is(.projects-app, .skills-app, .experience-app) {
+  padding-block-start: var(--portfolio-content-top);
+}
+
 .portfolio-app h1 {
   font-size: clamp(calc(22px * var(--os-ui-scale)), 4.4cqw, calc(33px * var(--os-ui-scale)));
   line-height: 1.2;

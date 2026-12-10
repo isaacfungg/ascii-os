@@ -10,6 +10,8 @@ import {
   launchpadSearchApplications,
   searchApplications
 } from "../src/apps/registry.js";
+import { createVirtualFileSystem } from "../src/filesystem/virtual.js";
+import { createTerminalSession } from "../src/terminal/session.js";
 import { createApplicationLauncher } from "../src/apps/launcher.js";
 import { nextLauncherIndex, nextSearchIndex } from "../src/apps/search-navigation.js";
 import { createWindowSlice, type WindowSlice } from "../src/stores/slices/windows.js";
@@ -19,25 +21,17 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
   assert.ok(applications.every((app) => pixelIconPaths[app.icon].length > 0));
   assert.deepEqual(
     dockApplications.map((app) => app.id),
-    [
-      "launchpad",
-      "about",
-      "projects",
-      "experience",
-      "resume",
-      "safari",
-      "vscode",
-      "terminal",
-      "music",
-      "github"
-    ]
+    ["launchpad", "about", "safari", "vscode", "terminal", "music", "arcade"]
   );
   assert.deepEqual(
     launchpadApplications.map((app) => app.id),
-    ["about", "projects", "experience", "skills", "resume", "contact"]
+    ["about", "projects", "experience", "skills", "contact", "github"]
   );
-  assert.ok(launchpadApplications.every((app) => app.kind === "window"));
-  for (const id of ["bear", "typora"]) {
+  for (const id of ["github", "experience", "projects"]) {
+    assert.equal(searchApplications(id)[0]?.id, id);
+    assert.equal(searchApplications(id, launchpadSearchApplications)[0]?.id, id);
+  }
+  for (const id of ["bear", "typora", "resume"]) {
     assert.equal(getApplication(id), undefined);
     assert.deepEqual(searchApplications(id), []);
     assert.deepEqual(searchApplications(id, launchpadSearchApplications), []);
@@ -48,10 +42,11 @@ test("one registry preserves the dock order and the portfolio gallery", () => {
 
 test("search matches titles, IDs, and individual keywords regardless of case", () => {
   assert.equal(searchApplications("  COMMAND LINE  ")[0]?.id, "terminal");
-  assert.equal(searchApplications("resume")[0]?.id, "resume");
+  assert.deepEqual(searchApplications("cv"), []);
   assert.equal(searchApplications("diagnostics")[0]?.id, "skills");
   assert.equal(searchApplications("communication")[0]?.id, "contact");
   assert.equal(searchApplications("spectrum")[0]?.id, "music");
+  assert.equal(searchApplications("high scores")[0]?.id, "arcade");
   assert.equal(searchApplications("career", launchpadApplications)[0]?.id, "experience");
   assert.deepEqual(searchApplications("terminal", launchpadApplications), []);
   assert.deepEqual(searchApplications("no matching app"), []);
@@ -95,6 +90,14 @@ test("launch dispatches windows, shell actions, and external links by ID", () =>
   assert.deepEqual(launch("missing"), { kind: "unknown" });
   assert.deepEqual(launch("bear"), { kind: "unknown" });
   assert.deepEqual(launch("typora"), { kind: "unknown" });
+  assert.deepEqual(launch("resume"), { kind: "unknown" });
+
+  const terminal = createTerminalSession({}, createVirtualFileSystem({}), {
+    ids: applications.filter((app) => app.kind === "window").map(({ id }) => id),
+    open: (id) => launch(id).kind === "window"
+  });
+  assert.match(terminal.run("open resume").output, /Unknown window app/);
+  assert.equal(terminal.complete("open res"), "open res");
   assert.deepEqual(calls, [
     "window:terminal",
     "shell:launchpad:toggle",

@@ -22,6 +22,16 @@ test("the shell preserves sleep, wake, restart, power on, and desktop entry", ()
   assert.equal(transitionSession("desktop", "power"), "desktop");
 });
 
+test("a black hole restart initializes once and rejoins the desktop directly", () => {
+  assert.equal(transitionSession("login", "black-hole-restart"), "login");
+  const starting = transitionSession("desktop", "black-hole-restart");
+  assert.equal(starting, "starting");
+  assert.equal(transitionSession(starting, "black-hole-restart"), starting);
+  const resumed = transitionSession(starting, "booted");
+  assert.equal(resumed, "desktop");
+  assert.equal(transitionSession(resumed, "booted"), "desktop");
+});
+
 test("the static wallpaper creates a deterministic fixed-cell ASCII frame", () => {
   const frame = createOrbitalFrame(96, 40);
   assert.equal(frame.length, 40);

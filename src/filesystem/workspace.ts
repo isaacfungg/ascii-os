@@ -1,7 +1,9 @@
 import { formatPortfolioProjects, portfolio } from "~/portfolio/content";
+import { secretWorkspaceFiles } from "./secret-files";
 import { createVirtualFileSystem } from "./virtual";
 
 export const bundledWorkspaceFiles = {
+  ...secretWorkspaceFiles,
   "/about/bio.txt": portfolio.profile.introduction,
   "/about/projects.txt": formatPortfolioProjects(),
   "/readme.txt": "ASCII OS. Type help for available commands."

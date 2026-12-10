@@ -20,14 +20,12 @@
   min-width: 0;
 }
 
-.projects-index-path,
-.projects-index button {
+.projects-index-path {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: -.025em;
 }
-
-.projects-index-path { letter-spacing: -.025em; }
 
 .projects-index ol {
   margin-block: var(--os-space-2);
@@ -36,13 +34,17 @@
 }
 
 .projects-index button {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .55em;
   width: 100%;
   padding: 5px 2px;
   text-align: start;
+  overflow-wrap: anywhere;
 }
 
 .projects-index button:hover { background: var(--os-raised); }
-.projects-index button span { color: var(--os-muted); }
+.projects-index button span[aria-hidden="true"] { color: var(--os-muted); }
 
 .projects-app .portfolio-project-grid {
   gap: var(--os-space-3);
@@ -51,8 +53,10 @@
 
 .projects-card {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  row-gap: 0;
   min-width: 0;
   border: var(--os-panel-border) solid var(--os-panel-ink);
   background: var(--os-bg);
@@ -60,8 +64,8 @@
 }
 
 .projects-app .projects-card h2 {
-  min-block-size: calc(2lh + 2 * var(--os-space-2) + var(--os-panel-border));
-  padding: var(--os-space-2);
+  align-content: end;
+  padding: var(--os-space-1) var(--os-space-2);
   border-bottom: var(--os-divider);
   font-size: var(--os-type-body);
 }
@@ -90,13 +94,15 @@
 
 .projects-card-copy {
   display: grid;
-  align-content: start;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
   justify-items: start;
-  flex: 1;
   gap: var(--os-space-2);
   padding: var(--os-space-2);
   font-size: var(--os-type-compact);
 }
+
+.projects-card-button { align-self: end; }
 
 .projects-button {
   justify-self: start;
@@ -123,13 +129,9 @@
 .projects-gallery img:hover { --panel-grayscale: 0; }
 
 @container app-window (min-width: 700px) {
-  .projects-browser { grid-template-columns: minmax(174px, 24%) minmax(0, 1fr); }
+  .projects-browser { grid-template-columns: clamp(190px, 33%, 310px) minmax(0, 1fr); }
   .projects-index {
     border-inline-end: var(--os-divider);
     padding-inline-end: var(--os-space-1);
   }
-}
-
-@container app-window (max-width: 540px) {
-  .projects-app .projects-card h2 { min-block-size: auto; }
 }

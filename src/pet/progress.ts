@@ -18,7 +18,7 @@ export type PetPose =
   | "sleep"
   | "play"
   | "happy";
-export const petStats = ["happiness", "hunger", "cleanliness", "energy"] as const;
+export const petStats = ["happiness", "fullness", "cleanliness", "energy"] as const;
 export const petGames = ["catch", "reaction", "memory"] as const;
 const unlocks = ["bow", "inverted", "grid"] as const;
 export const minute = 60_000;
@@ -28,7 +28,7 @@ export function createPet(now: number) {
   return {
     name: "Neko",
     happiness: 80,
-    hunger: 25,
+    fullness: 75,
     cleanliness: 90,
     energy: 85,
     coins: 8,
@@ -68,7 +68,15 @@ export function readPet(raw: string | null, now: number): Pet {
     if (!parsed || typeof parsed !== "object") return defaults;
     const saved = parsed as Record<string, unknown>;
     const pet = { ...defaults };
-    for (const stat of petStats) pet[stat] = count(saved[stat], defaults[stat], 100);
+    // Legacy saves measured hunger in the opposite direction.
+    const legacyFullness = 100 - count(saved.hunger, 100 - defaults.fullness, 100);
+    for (const stat of petStats) {
+      pet[stat] = count(
+        saved[stat],
+        stat === "fullness" ? legacyFullness : defaults[stat],
+        100
+      );
+    }
     for (const key of ["food", "toy", "interactions", "coins"] as const)
       pet[key] = count(saved[key], defaults[key]);
     pet.born = count(saved.born, now, now);
@@ -100,7 +108,7 @@ function advance(saved: Pet, now: number): Pet {
   return {
     ...pet,
     updated: pet.updated + steps * interval,
-    hunger: Math.max(pet.hunger, Math.min(75, pet.hunger + 3 * elapsed)),
+    fullness: Math.min(pet.fullness, Math.max(25, pet.fullness - 3 * elapsed)),
     energy: Math.min(pet.energy, Math.max(30, pet.energy - 2 * elapsed)),
     cleanliness: Math.min(pet.cleanliness, Math.max(35, pet.cleanliness - 2 * elapsed)),
     happiness: Math.min(pet.happiness, Math.max(40, pet.happiness - elapsed))
@@ -126,7 +134,7 @@ export function updatePet(current: Pet, action: PetAction, now: number): Pet {
       return pet;
     case "feed":
       return pet.food > 0
-        ? care({ food: pet.food - 1, hunger: limit(pet.hunger - 30) })
+        ? care({ food: pet.food - 1, fullness: limit(pet.fullness + 30) })
         : pet;
     case "pet":
       return care({ happiness: limit(pet.happiness + 12) });

@@ -1,16 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createPet, readPet, updatePet } from "../src/pet/progress.js";
+
 test("care uses available food, tracks interactions, and caps offline changes", () => {
   const initial = createPet(0);
   const fed = updatePet(initial, { type: "feed" }, 0);
   assert.equal(fed.food, initial.food - 1);
-  assert.ok(fed.hunger < initial.hunger);
+  assert.equal(fed.fullness, 100);
   assert.equal(fed.interactions, 1);
   assert.equal(updatePet({ ...fed, food: 0 }, { type: "feed" }, 0).interactions, 1);
   const later = updatePet(fed, { type: "tick" }, 365 * 86400000);
   assert.ok(later.energy >= 30);
-  assert.ok(later.hunger <= 75);
+  assert.equal(later.fullness, 76);
 });
 
 test("earned coins buy consumables or permanent unlocks and survive a round trip", () => {
@@ -48,4 +49,28 @@ test("the shop rejects unaffordable or unowned items and game rewards scale", ()
   assert.ok(reward("catch", 8) > reward("catch", 2));
   assert.ok(reward("reaction", 250) > reward("reaction", 850));
   assert.ok(reward("memory", 4) > reward("memory", 12));
+});
+
+test("legacy hunger is inverted once without losing the rest of the save", () => {
+  const legacy = { name: "Pixel", hunger: 38, coins: 21, interactions: 17 };
+  const migrated = readPet(JSON.stringify(legacy), 0);
+  assert.equal(migrated.fullness, 62);
+  assert.equal(migrated.name, legacy.name);
+  assert.equal(migrated.coins, legacy.coins);
+  assert.equal(migrated.interactions, legacy.interactions);
+  assert.equal(Object.hasOwn(migrated, "hunger"), false);
+  assert.deepEqual(readPet(JSON.stringify(migrated), 0), migrated);
+  assert.equal(readPet('{"fullness":0,"hunger":0}', 0).fullness, 0);
+  assert.equal(readPet('{"hunger":131}', 0).fullness, 0);
+});
+
+test("fullness decreases gradually without dropping below the inactivity floor", () => {
+  const initial = createPet(0);
+  const tick = 15 * 60_000;
+  assert.equal(updatePet(initial, { type: "tick" }, tick).fullness, initial.fullness - 3);
+  const low = { ...initial, fullness: 26 };
+  assert.equal(updatePet(low, { type: "tick" }, tick).fullness, 25);
+  const starving = { ...initial, fullness: 0 };
+  assert.equal(updatePet(starving, { type: "tick" }, tick).fullness, 0);
+  assert.equal(updatePet(starving, { type: "feed" }, 0).fullness, 30);
 });

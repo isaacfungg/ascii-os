@@ -34,6 +34,7 @@ export default function App() {
     lock: () => dispatch("lock"),
     shutDown: () => dispatch("shutdown"),
     restart: () => dispatch("restart"),
+    restartFromBlackHole: () => dispatch("black-hole-restart"),
     sleep: () => dispatch("sleep")
   };
 

@@ -1,0 +1,161 @@
+.os-planet-trigger {
+  position: absolute;
+  inset: 14% 24% 11%;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.os-shell .os-planet-trigger:focus-visible {
+  outline: 1px dashed var(--os-text);
+  outline-offset: 4px;
+}
+
+.os-ufo,
+.os-ufo-captured {
+  position: absolute;
+  padding: 4px 7px;
+  white-space: pre;
+  font: 600 14px/1 var(--os-art-font);
+  color: var(--os-text);
+  background: transparent;
+}
+
+.os-ufo {
+  top: var(--ufo-lane);
+  left: 50%;
+  z-index: 6;
+  translate: -50% 0;
+  cursor: pointer;
+}
+
+.os-ufo:hover { outline: 1px dashed currentColor; }
+
+.os-ufo-captured {
+  z-index: 88;
+  translate: -50% -100%;
+  pointer-events: none;
+}
+
+.os-ufo-beam {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 87;
+  pointer-events: none;
+  color: var(--os-text);
+}
+
+.os-ufo-beam path {
+  fill: none;
+  stroke: currentColor;
+  stroke-opacity: .75;
+}
+
+.os-ufo-beam line {
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-dasharray: 3 7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo {
+    animation: os-ufo-flight var(--ufo-duration) linear var(--ufo-direction) both;
+    animation-play-state: var(--motion-running);
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-beam line {
+    animation: os-ufo-signal 900ms linear infinite;
+    animation-play-state: var(--motion-running);
+  }
+}
+
+@keyframes os-ufo-flight {
+  from { left: 8%; opacity: .25; }
+  12%, 88% { opacity: 1; }
+  to { left: 92%; opacity: .25; }
+}
+
+@keyframes os-ufo-signal {
+  to { stroke-dashoffset: -20; }
+}
+
+.os-ufo-encounter {
+  position: absolute;
+  inset: 0;
+  z-index: 87;
+  pointer-events: none;
+}
+
+.os-ufo-encounter .os-ufo-captured {
+  left: var(--ufo-x);
+  top: var(--ufo-y);
+}
+
+.os-ufo-encounter .os-ufo-beam {
+  opacity: 0;
+  z-index: auto;
+}
+
+.os-ufo-encounter:is([data-phase="lift"], [data-phase="return"]) .os-ufo-beam {
+  opacity: 1;
+}
+
+.os-ufo-encounter[data-phase="abducted"] .os-ufo-captured { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="hover"] .os-ufo-captured {
+    animation: os-ufo-approach 760ms cubic-bezier(.16, .8, .28, 1) both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="hover"] .os-ufo-beam {
+    animation: os-ufo-charge 490ms 760ms ease-out both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="abducted"] .os-ufo-captured {
+    animation: os-ufo-round-trip var(--ufo-stage-duration) both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="abducted"] .os-ufo-beam {
+    animation: os-ufo-charge 230ms ease-in reverse both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="return"] .os-ufo-beam {
+    animation: os-ufo-charge 330ms ease-out both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="landed"] .os-ufo-captured {
+    animation: os-ufo-depart var(--ufo-stage-duration) cubic-bezier(.72, .02, 1, .6) both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-ufo-encounter[data-phase="landed"] .os-ufo-beam {
+    animation: os-ufo-charge 300ms ease-out reverse both;
+  }
+}
+
+@keyframes os-ufo-approach {
+  from { transform: translate(var(--ufo-from-x), var(--ufo-from-y)); }
+  77% { transform: translate(0, -6px); }
+  to { transform: translate(0, 0); }
+}
+
+@keyframes os-ufo-charge {
+  from { opacity: 0; clip-path: circle(0 at var(--ufo-x) var(--ufo-y)); }
+  to { opacity: 1; clip-path: circle(var(--ufo-beam-radius) at var(--ufo-x) var(--ufo-y)); }
+}
+
+@keyframes os-ufo-round-trip {
+  0% { transform: translate(0, 0); opacity: 1; }
+  8% { transform: translate(0, -4px); opacity: 1; animation-timing-function: ease-in; }
+  32% { transform: translate(var(--ufo-depart-x), -20vh); opacity: 1; }
+  33% { transform: translate(var(--ufo-depart-x), -20vh); opacity: 0; }
+  64% { transform: translate(var(--ufo-return-x), -20vh); opacity: 0; }
+  65% { transform: translate(var(--ufo-return-x), -20vh); opacity: 1; animation-timing-function: ease-out; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+
+@keyframes os-ufo-depart {
+  from { transform: translate(0, 0); opacity: 1; }
+  28% { transform: translate(0, -10px); opacity: 1; }
+  to { transform: translate(var(--ufo-depart-x), -25vh); opacity: 0; }
+}

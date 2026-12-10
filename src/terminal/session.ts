@@ -9,8 +9,8 @@ const commandGroups = [
     label: "Browse",
     entries: [
       ["pwd", "", "Print the current path"],
-      ["ls", "[directory]", "List directory contents"],
-      ["tree", "[directory]", "Show the directory hierarchy"],
+      ["ls", "[-a] [directory]", "List directory contents"],
+      ["tree", "[-a] [directory]", "Show the directory hierarchy"],
       ["cd", "[directory]", "Change directory"],
       ["cat", "<file>", "Display a file"]
     ]
@@ -71,13 +71,18 @@ export function createTerminalSession(
     if (fs.type(directory) !== "directory") directory = "/";
     return directory;
   }
-  const tree = (folder: string, prefix = ""): string[] => {
-    const entries = fs.list(folder);
+  const list = (folder: string, showHidden: boolean) =>
+    fs.list(folder).filter(({ name }) => showHidden || !name.startsWith("."));
+  const tree = (folder: string, showHidden: boolean, prefix = ""): string[] => {
+    const entries = list(folder, showHidden);
     return entries.flatMap(({ path, name, type }, index) => {
       const last = index === entries.length - 1;
       const branch = `${prefix}${last ? "`-- " : "|-- "}`;
       return type === "directory"
-        ? [`${branch}${name}/`, ...tree(path, prefix + (last ? "    " : "|   "))]
+        ? [
+            `${branch}${name}/`,
+            ...tree(path, showHidden, prefix + (last ? "    " : "|   "))
+          ]
         : [branch + name];
     });
   };
@@ -116,12 +121,13 @@ export function createTerminalSession(
       const part = fragment.slice(slash + 1);
       const folder = prefix ? resolvePath(prefix, cwd()) : cwd();
       if (!folder || fs.type(folder) !== "directory") return input;
-      const options = fs
-        .list(folder)
-        .filter(
-          ({ name, type }) =>
-            name.startsWith(part) && (command !== "cd" || type === "directory")
-        );
+      const showHidden =
+        part.startsWith(".") ||
+        ((command === "ls" || command === "tree") && /(?:^|\s)-a\s/.test(before));
+      const options = list(folder, showHidden).filter(
+        ({ name, type }) =>
+          name.startsWith(part) && (command !== "cd" || type === "directory")
+      );
       const option = options.length === 1 ? options[0] : undefined;
       return option
         ? `${before}${prefix}${option.name}${option.type === "directory" ? "/" : ""}`
@@ -131,7 +137,6 @@ export function createTerminalSession(
       if (input.length > maxCommandLength) return { output: "Command is too long." };
       const [command = "", target = "", ...words] = input.trim().split(/\s+/);
       const path = target ? resolvePath(target, cwd()) : undefined;
-      const folder = target ? path : cwd();
       const invalid = { output: "Invalid virtual path." };
 
       switch (command) {
@@ -155,18 +160,24 @@ export function createTerminalSession(
         case "pwd":
           return { output: cwd() };
         case "ls":
-        case "tree":
+        case "tree": {
+          const args = [target, ...words].filter(Boolean);
+          const showHidden = args.includes("-a");
+          const paths = args.filter((argument) => argument !== "-a");
+          if (paths.length > 1 || args.length - paths.length > 1)
+            return { output: `Usage: ${command} [-a] [directory]` };
+          const folder = paths[0] ? resolvePath(paths[0], cwd()) : cwd();
           if (!folder) return invalid;
           if (fs.type(folder) !== "directory") return { output: "Directory not found." };
           return {
             output:
               command === "tree"
-                ? [folder, ...tree(folder)].join("\n")
-                : fs
-                    .list(folder)
+                ? [folder, ...tree(folder, showHidden)].join("\n")
+                : list(folder, showHidden)
                     .map(({ name, type }) => name + (type === "directory" ? "/" : ""))
                     .join("\n")
           };
+        }
         case "cd": {
           const destination = target ? path : "/";
           if (!destination) return invalid;

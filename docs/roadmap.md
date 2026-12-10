@@ -79,7 +79,8 @@ Implemented. The orbit renderer rotates the illuminated surface without moving t
 
 ## Phase 10 — ASCII Arcade
 
-Plan a dedicated gaming app with ASCII and monochrome pixel art, keyboard and mobile controls, and browser-local high scores and progression. Game selection and implementation remain open for later review.
+- **10A — Arcade foundation.** Implemented locally for review. The Dock opens an Arcade cabinet with illustrated previews, shared game input, round controls, optional sound and browser-local personal records.
+- **10B–10D — Arcade games.** Implemented locally for review. Orbit Patrol collects survey signals and navigates debris, Block Foundry fills cargo orders, and Circuit Runner routes through relay-operated gates. Each game shares keyboard and touch controls, round management and local personal records.
 
 ## Phase 11 — Final Polish and Deployment
 

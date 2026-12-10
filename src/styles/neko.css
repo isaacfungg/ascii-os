@@ -312,3 +312,96 @@
 }
 .neko-memory button:disabled { opacity: .7; }
 .neko-catch { font: 1rem/1.15 var(--os-art-font); white-space: pre; }
+
+.os-shell .neko-desktop-sprite {
+  position: fixed;
+  inset: 0 auto auto 0;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  z-index: 65;
+  color: var(--os-text);
+  background: transparent;
+  cursor: pointer;
+}
+
+.neko-desktop-sprite .neko-sprite {
+  display: block;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(1px 1px #080808) drop-shadow(-1px -1px #080808);
+}
+
+.neko-desktop-sprite:focus-visible { outline: 1px dashed currentColor; }
+.neko-away { place-self: center; color: var(--os-muted); font-size: 9px; }
+.os-shell .neko-beam-sprite {
+  z-index: 89;
+  pointer-events: none;
+  translate: var(--neko-beam-from-x) var(--neko-beam-from-y);
+}
+
+.neko-beam-sprite:is([data-phase="return"], [data-phase="landed"]) {
+  translate: var(--neko-beam-landing-x) var(--neko-beam-landing-y);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) .neko-beam-sprite[data-phase="lift"] {
+    animation: neko-beam-lift var(--neko-beam-duration) ease-in-out both;
+  }
+
+  :root:is([data-motion="full"], [data-motion="subtle"]) .neko-beam-sprite[data-phase="return"] {
+    animation: neko-beam-land var(--neko-beam-duration) ease-in-out both;
+  }
+
+}
+
+@keyframes neko-beam-lift {
+  from { translate: var(--neko-beam-from-x) var(--neko-beam-from-y); scale: 1; }
+  to { translate: var(--neko-beam-to-x) var(--neko-beam-to-y); scale: .07; }
+}
+
+@keyframes neko-beam-land {
+  0%, 22% { translate: var(--neko-beam-to-x) var(--neko-beam-to-y); scale: .07; }
+  to { translate: var(--neko-beam-landing-x) var(--neko-beam-landing-y); scale: 1; }
+}
+
+/* Rotate around the contact line at row 22 of the 24-row sprite. */
+.os-shell #neko-roaming {
+  z-index: 49;
+  transform-origin: 50% 58px;
+}
+
+/* Keep the upside-down sprite legible below the ceiling's menu bar. */
+.os-shell #neko-roaming[data-ceiling] { z-index: 61; }
+
+#neko-roaming .neko-cat-body { animation: none; }
+#neko-roaming[data-facing="left"] .neko-sprite { scale: -1 1; }
+#neko-roaming:is([data-gait="walk"], [data-gait="climb"]) .neko-paw-front {
+  translate: var(--neko-front-paw, 0 0);
+}
+#neko-roaming:is([data-gait="walk"], [data-gait="climb"]) .neko-paw-back {
+  translate: var(--neko-back-paw, 0 0);
+}
+
+.os-shell :is(.neko-pet-button, #neko-roaming) {
+  touch-action: none;
+}
+
+.os-shell #neko-roaming[data-gait="held"] {
+  cursor: grabbing;
+  z-index: 80;
+}
+
+#neko-roaming[data-gait="held"] .neko-cat {
+  transform-box: fill-box;
+  transform-origin: 50% 30%;
+  animation: neko-held 600ms ease-in-out infinite alternate;
+  animation-play-state: var(--motion-running);
+}
+
+@keyframes neko-held {
+  from { rotate: -8deg; }
+  to { rotate: 8deg; }
+}

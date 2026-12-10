@@ -18,6 +18,11 @@ const diagnostics = [
   "Hand off to the desktop"
 ];
 
+const stageDelays = {
+  full: [420, 515, 460, 550, 490, 620],
+  subtle: [315, 380, 340, 410, 365, 480]
+} as const;
+
 interface BootProps {
   screen: Extract<SessionScreen, "off" | "sleep" | "boot" | "starting">;
   dispatch: Dispatch<SessionEvent>;
@@ -47,7 +52,7 @@ export default function Boot({ screen, dispatch }: BootProps) {
           setCompleted(++step);
           schedule();
         },
-        mode === "off" ? 0 : mode === "subtle" ? 130 : 230
+        mode === "off" ? 0 : stageDelays[mode][step]
       );
     };
 
@@ -64,7 +69,7 @@ export default function Boot({ screen, dispatch }: BootProps) {
   const progress = Math.round((completed / diagnostics.length) * 100);
 
   return (
-    <main className="os-shell os-entry">
+    <main className={`os-shell os-entry${booting ? " os-initializing" : ""}`}>
       <section className="os-entry-content">
         <pre className="os-boot-art" aria-hidden="true">
           {orbitalBootMark}

@@ -93,7 +93,7 @@ test("viewport changes fit visible and minimized windows without erasing normal 
     x: 0,
     y: 32,
     width: 390,
-    height: 223
+    height: 288
   });
   state().maximizeWindow(id);
   assert.equal(getWindowBounds(state().windows[id], narrow).height, 320);
@@ -131,4 +131,22 @@ test("even a very short viewport keeps the title bar within its bounds", () => {
   assert.ok(fitted.y >= 0);
   assert.equal(fitted.height, appBarHeight);
   assert.ok(fitted.y + fitted.height <= short.height);
+});
+
+test("window bodies can extend behind the dock to the viewport bottom", () => {
+  const { state, open } = setup();
+  const id = open("terminal");
+  state().moveWindow(id, { x: 400, y: 900 });
+  const fitted = getWindowBounds(state().windows[id], workspace);
+  assert.equal(fitted.y + fitted.height, workspace.height);
+  assert.ok(fitted.y + appBarHeight <= workspace.height - workspace.bottom);
+});
+
+test("a shallow window stops before its title bar can slip behind the dock", () => {
+  const { state, open } = setup();
+  const id = open("terminal");
+  state().resizeWindow(id, { x: 400, y: 900, width: 350, height: 60 });
+  const fitted = getWindowBounds(state().windows[id], workspace);
+  assert.equal(fitted.y + appBarHeight, workspace.height - workspace.bottom);
+  assert.ok(fitted.y + fitted.height > workspace.height - workspace.bottom);
 });

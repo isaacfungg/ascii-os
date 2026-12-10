@@ -7,6 +7,7 @@ import {
   type ComponentType,
   type ReactNode
 } from "react";
+import { applicationFeatures } from "./feature-flags";
 import type { WindowApplicationId } from "./registry";
 
 const views = {
@@ -14,13 +15,14 @@ const views = {
   projects: lazy(() => import("~/portfolio/Projects")),
   experience: lazy(() => import("~/portfolio/Experience")),
   skills: lazy(() => import("~/portfolio/Skills")),
-  resume: lazy(() => import("~/portfolio/Resume")),
+  resume: applicationFeatures.resume ? lazy(() => import("~/portfolio/Resume")) : null,
   contact: lazy(() => import("~/portfolio/Contact")),
   safari: lazy(() => import("~/components/apps/Safari")),
   vscode: lazy(() => import("~/components/apps/VSCode")),
   terminal: lazy(() => import("~/components/apps/Terminal")),
-  music: lazy(() => import("~/components/apps/Music"))
-} satisfies Record<WindowApplicationId, ComponentType>;
+  music: lazy(() => import("~/components/apps/Music")),
+  arcade: lazy(() => import("~/arcade/Arcade"))
+} satisfies Record<WindowApplicationId, ComponentType | null>;
 
 class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -42,6 +44,7 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
 
 export default memo(function AppContent({ id }: { id: WindowApplicationId }) {
   const View = views[id];
+  if (!View) return null;
 
   return (
     <AppErrorBoundary>

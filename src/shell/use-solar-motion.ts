@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 import { resolveAnimationMode } from "./animation-mode";
 import { useAnimationPreferences } from "./animation-preferences";
 import { projectOrbit, ringRadius, ringTilt } from "./solar-orbit";
@@ -41,6 +41,17 @@ export function useSolarMotion(
   showPlanet: boolean
 ) {
   const angle = useRef(0);
+  const elapsedOrbit = useRef(0);
+  const respawnAt = useRef(new Map<string, number>());
+  const destroySatellite = useCallback((satellite: HTMLButtonElement) => {
+    const id = satellite.dataset.satelliteId;
+    if (!id || satellite.dataset.orbitVisible !== "true") return false;
+
+    respawnAt.current.set(id, elapsedOrbit.current + random(19, 34));
+    satellite.dataset.orbitVisible = "false";
+    satellite.style.opacity = "0";
+    return true;
+  }, []);
   const preference = useAnimationPreferences((state) => state.preference);
 
   useEffect(() => {
@@ -91,10 +102,14 @@ export function useSolarMotion(
 
     const hideObjects = () => {
       for (const { node } of [...satellites, ...travellers]) node.style.opacity = "0";
+      for (const { node, ring } of satellites) {
+        if (!ring) node.dataset.orbitVisible = "false";
+      }
     };
 
     const render = (mode: "full" | "subtle", elapsed: number) => {
       time += elapsed;
+      elapsedOrbit.current += elapsed;
 
       if (showPlanet && globe && time - lastFrame >= 0.095) {
         const period = mode === "full" ? 450 : 750;
@@ -108,8 +123,18 @@ export function useSolarMotion(
         );
       }
 
-      for (const { node, ring, offset, speed, major, minor, tilt } of satellites) {
-        const phase = offset + speed * time * (mode === "full" ? 1 : 0.55);
+      for (const satellite of satellites) {
+        const { node, ring, speed, major, minor, tilt } = satellite;
+        const id = node.dataset.satelliteId;
+        const respawn = id ? respawnAt.current.get(id) : undefined;
+        if (respawn !== undefined) {
+          if (elapsedOrbit.current < respawn) continue;
+          if (id) respawnAt.current.delete(id);
+          // Launch the replacement at a visible point on its orbit.
+          satellite.offset =
+            random(0.1, Math.PI - 0.1) - speed * time * (mode === "full" ? 1 : 0.55);
+        }
+        const phase = satellite.offset + speed * time * (mode === "full" ? 1 : 0.55);
         const { x, y, occluded } = projectOrbit(phase, major, minor, tilt);
         // The wallpaper uses 100 columns, 43 rows, and a 0.57 cell aspect correction.
         node.style.left = `${50 + (x * 43 * 0.32) / 0.57}%`;
@@ -119,6 +144,7 @@ export function useSolarMotion(
           : ring
             ? String(0.32 + 0.08 * Math.sin(phase * 2 - time * 0.25))
             : ".78";
+        if (!ring) node.dataset.orbitVisible = String(!occluded);
       }
 
       for (const traveller of travellers) {
@@ -174,7 +200,10 @@ export function useSolarMotion(
         hideObjects();
         return;
       }
-      if (document.hidden) return;
+      if (document.hidden) {
+        hideObjects();
+        return;
+      }
 
       const interval = mode === "full" ? 67 : 160;
       render(mode, 0);
@@ -191,4 +220,6 @@ export function useSolarMotion(
       hideObjects();
     };
   }, [enabled, orbit, planet, preference, showPlanet, sky]);
+
+  return destroySatellite;
 }

@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { useCrtGlitches } from "~/shell/use-crt-glitches";
+import { getApplication } from "~/apps/registry";
 import { launchApplication } from "~/apps/launch-application";
 import { AsciiBullet, BracketButton, AsciiIndicator } from "~/shell/AsciiUI";
 import { portfolio } from "./content";
@@ -60,7 +61,11 @@ export default function About() {
           Experience
         </BracketButton>
         <BracketButton onClick={() => launchApplication("skills")}>Skills</BracketButton>
-        <BracketButton onClick={() => launchApplication("resume")}>Résumé</BracketButton>
+        {getApplication("resume") && (
+          <BracketButton onClick={() => launchApplication("resume")}>
+            Résumé
+          </BracketButton>
+        )}
         <BracketButton onClick={() => launchApplication("contact")}>
           Contact
         </BracketButton>

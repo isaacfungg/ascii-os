@@ -38,7 +38,10 @@ export function NekoPanel({
   pet,
   section,
   onSection,
-  onAction
+  onAction,
+  exploring,
+  onToggleRoam,
+  roamDisabled
 }: {
   open: boolean;
   panel: RefObject<HTMLElement>;
@@ -47,6 +50,9 @@ export function NekoPanel({
   section: PetSection;
   onSection: (section: PetSection) => void;
   onAction: (action: PetAction) => void;
+  exploring: boolean;
+  onToggleRoam: () => void;
+  roamDisabled: boolean;
 }) {
   const [game, setGame] = useState<PetGame>("catch");
   const asleep = pet.sleepUntil > Date.now();
@@ -127,6 +133,9 @@ export function NekoPanel({
                 onClick={() => onAction({ type: "sleep" })}
               >
                 <NekoPixel glyph="sleep" /> {asleep ? "Sleeping…" : "Sleep"}
+              </BracketButton>
+              <BracketButton disabled={roamDisabled} onClick={onToggleRoam}>
+                <NekoPixel glyph="cat" /> {exploring ? "Recall" : "Roam"}
               </BracketButton>
             </div>
           )}

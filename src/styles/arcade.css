@@ -1,0 +1,136 @@
+.arcade {
+  display: grid;
+  align-content: start;
+  gap: var(--os-space-2);
+  block-size: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--os-space-2);
+  background: var(--os-surface, #101010);
+  color: var(--os-text);
+  font-size: var(--os-type-compact);
+  overflow-wrap: anywhere;
+}
+
+.arcade-header,
+.arcade-session-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--os-space-2);
+  padding-bottom: var(--os-space-1);
+  border-bottom: var(--os-divider);
+}
+
+.arcade-layout {
+  display: grid;
+  grid-template-areas: "menu preview" "help preview";
+  grid-template-columns: minmax(150px, 1fr) minmax(0, 1.8fr);
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: var(--os-space-2);
+}
+
+.arcade-cartridges,
+.arcade-preview,
+.arcade-help,
+.arcade-session {
+  display: grid;
+  align-content: start;
+  gap: var(--os-space-1);
+  min-width: 0;
+}
+
+.arcade-preview,
+.arcade-help,
+.arcade-stage {
+  padding: var(--os-space-2);
+  border: var(--os-panel-border) solid var(--os-panel-ink);
+  border-radius: var(--os-radius);
+  background: var(--os-bg);
+}
+
+.arcade-cartridges { grid-area: menu; }
+.arcade-preview { grid-area: preview; }
+.arcade-help {
+  grid-area: help;
+  font-size: var(--os-type-detail);
+  line-height: 1.4;
+}
+.arcade h2 { font-weight: var(--os-weight-heading); }
+.arcade-help p, .arcade-cartridge-index { color: var(--os-muted); }
+
+.arcade .ascii-button { padding: 4px 9px; }
+.arcade .ascii-brackets { white-space: normal; }
+.arcade-cartridges .ascii-button {
+  min-inline-size: 0;
+  place-items: center start;
+  text-align: left;
+}
+.arcade .ascii-button[aria-pressed="true"] {
+  color: var(--os-text);
+  background: var(--os-selected);
+  border-color: currentColor;
+}
+
+.arcade-preview .ascii-illustration {
+  display: grid;
+  place-items: center;
+  padding-block: var(--os-space-1);
+  border-block: var(--os-divider);
+  color: var(--os-text);
+  font: var(--os-weight-art) clamp(10px, 2.3cqi, 15px)/1.12 var(--os-art-font);
+  white-space: pre;
+}
+
+.arcade-records {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));
+  gap: var(--os-space-1);
+}
+.arcade-records > div { padding: 2px 6px; border: 1px solid var(--os-panel-ink); }
+.arcade-records dt { color: var(--os-muted); }
+.arcade-records dd { font-variant-numeric: tabular-nums; }
+
+.arcade-actions { display: flex; flex-wrap: wrap; gap: var(--os-space-1); }
+.arcade-stage { min-inline-size: 0; overflow-x: auto; text-align: center; }
+.arcade-stage [role="status"] {
+  display: block;
+  margin-block-start: var(--os-space-1);
+  border-top: var(--os-divider);
+}
+.arcade-stage:focus-visible { outline: 1px dashed currentColor; outline-offset: -4px; }
+.arcade-touch button { touch-action: none; }
+
+@container app-window (max-width: 540px) {
+  .arcade-layout {
+    grid-template-areas: "menu" "preview" "help";
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+
+  .arcade-cartridges { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+  .arcade-cartridges .ascii-button {
+    place-items: center;
+    padding-inline: 4px;
+    text-align: center;
+  }
+
+  .arcade-cartridge-index { display: none; }
+}
+
+.arcade-instructions {
+  color: var(--os-muted);
+  line-height: 1.45;
+}
+
+.arcade-session .arcade-stage pre {
+  display: inline-block;
+  text-align: left;
+  font: var(--os-weight-art) clamp(9px, 2.75cqi, 15px)/1.15 var(--os-art-font);
+  white-space: pre;
+}
+
+.arcade-touch button { min-height: 36px; }

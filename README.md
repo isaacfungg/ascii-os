@@ -21,7 +21,9 @@ See the [ASCII OS roadmap](docs/roadmap.md) for phase status, planned work, and 
 
 ## Portfolio content
 
-Update the profile, projects, career history, and résumé paths in [src/portfolio/content.ts](src/portfolio/content.ts). Missing personal information is displayed as a placeholder. Project screenshots and résumé files are served from [public/portfolio](public/portfolio).
+Update the profile, projects, and career history in [src/portfolio/content.ts](src/portfolio/content.ts). Missing personal information is displayed as a placeholder. Project screenshots are served from [public/portfolio](public/portfolio).
+
+The Résumé application is disabled in [src/apps/feature-flags.ts](src/apps/feature-flags.ts). To publish it again, set `applicationFeatures.resume` to `true`, add a PDF and preview approved for public distribution, and update their paths in the portfolio content.
 
 See the [Phase 4A security and privacy review](docs/security-privacy-review.md) for app boundaries and deployment controls.
 

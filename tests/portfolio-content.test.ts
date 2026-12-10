@@ -1,7 +1,7 @@
 import { projectArtwork } from "../src/portfolio/project-artwork.js";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { getApplication, searchApplications } from "../src/apps/registry.js";
 import { formatPortfolioProjects, portfolio } from "../src/portfolio/content.js";
 
@@ -10,11 +10,11 @@ test("portfolio apps launch as windows and are discoverable through Spotlight", 
     ["about", "biography"],
     ["projects", "software projects"],
     ["experience", "career"],
-    ["resume", "cv"]
+    ["skills", "diagnostics"]
   ]) {
     const app = getApplication(id);
     assert.equal(app?.kind, "window");
-    assert.equal(app?.pinned, true);
+    assert.equal(Boolean(app?.pinned), id === "about");
     assert.ok(searchApplications(query).some((result) => result.id === id));
   }
 
@@ -22,20 +22,15 @@ test("portfolio apps launch as windows and are discoverable through Spotlight", 
   assert.ok(about?.kind === "window" && about.startup);
 });
 
-test("the About profile is populated and the résumé placeholder assets are bundled", () => {
+test("the About profile is populated", () => {
   assert.equal(portfolio.profile.name, "Isaac Fung");
   assert.match(portfolio.profile.education, /University of British Columbia/);
   assert.ok(portfolio.profile.introduction.length > 0);
+});
 
-  assert.equal(portfolio.resume.placeholder, true);
-  assert.equal(
-    readFileSync(`public/${portfolio.resume.pdf}`).subarray(0, 5).toString(),
-    "%PDF-"
-  );
-  assert.deepEqual(
-    readFileSync(`public/${portfolio.resume.preview}`).subarray(1, 4),
-    Buffer.from("PNG")
-  );
+test("résumé assets are absent from the public directory", () => {
+  assert.equal(existsSync(`public/${portfolio.resume.pdf}`), false);
+  assert.equal(existsSync(`public/${portfolio.resume.preview}`), false);
 });
 
 test("featured projects lead the catalog and their screenshots are bundled", () => {

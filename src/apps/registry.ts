@@ -1,3 +1,4 @@
+import { applicationFeatures } from "./feature-flags.js";
 import type { PixelIconName } from "./pixel-icons.js";
 import { projectRepository } from "../portfolio/content.js";
 
@@ -66,7 +67,6 @@ const definitions = [
     title: "Projects",
     icon: "folder",
     keywords: ["software projects", "work", "technology", "ascii os"],
-    pinned: true,
     portfolio: true,
     defaults: { width: 1032, height: 684 }
   },
@@ -76,7 +76,6 @@ const definitions = [
     title: "Experience",
     icon: "briefcase",
     keywords: ["career", "timeline", "employment"],
-    pinned: true,
     portfolio: true,
     defaults: { width: 744, height: 480 }
   },
@@ -94,7 +93,7 @@ const definitions = [
       "diagnostics"
     ],
     portfolio: true,
-    defaults: { width: 1040, height: 585 }
+    defaults: { width: 1200, height: 585 }
   },
   {
     id: "resume",
@@ -102,7 +101,6 @@ const definitions = [
     title: "Résumé",
     icon: "document",
     keywords: ["resume", "cv", "pdf", "download"],
-    pinned: true,
     portfolio: true,
     defaults: { width: 840, height: 720 }
   },
@@ -152,13 +150,21 @@ const definitions = [
     defaults: { width: 700, height: 530 }
   },
   {
+    id: "arcade",
+    kind: "window",
+    title: "Arcade",
+    icon: "controller",
+    keywords: ["games", "retro", "personal records", "high scores"],
+    pinned: true,
+    defaults: { width: 730, height: 560, minWidth: 290 }
+  },
+  {
     id: "github",
     kind: "external",
     title: "Github",
     icon: "repository",
     keywords: ["source", "repository"],
-    pinned: true,
-    group: "application",
+    group: "portfolio",
     href: projectRepository
   }
 ] as const satisfies readonly ApplicationDefinition[];
@@ -173,7 +179,9 @@ export type Application =
   | ShellApplication
   | ExternalApplication;
 
-export const applications: readonly Application[] = definitions;
+export const applications: readonly Application[] = definitions.filter(
+  (app) => app.id !== "resume" || applicationFeatures.resume
+);
 const byId = new Map(applications.map((app) => [app.id, app]));
 
 export const getApplication = (id: string): Application | undefined => byId.get(id);
