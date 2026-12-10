@@ -202,10 +202,12 @@ const keyDirections: Readonly<Record<string, PetPosition>> = {
 
 export default memo(function NekoDevice({
   hidden,
+  scale,
   abduction,
   suspendEscape = false
 }: {
   hidden: boolean;
+  scale: number;
   abduction?: NekoAbduction;
   suspendEscape?: boolean;
 }) {
@@ -418,6 +420,7 @@ export default memo(function NekoDevice({
         <Rnd
           className="neko-drag-frame"
           bounds="parent"
+          scale={scale}
           cancel="button"
           enableResizing={false}
           disableDragging={hidden || Boolean(recall)}
@@ -527,6 +530,7 @@ export default memo(function NekoDevice({
       </div>
       {!hidden && !suspendEscape && roaming && (!phase || phase === "landed") && (
         <NekoRoaming
+          scale={scale}
           name={pet.name}
           origin={roaming}
           held={held}
@@ -541,7 +545,7 @@ export default memo(function NekoDevice({
         </NekoRoaming>
       )}
       {abduction && showCameo && (
-        <NekoBeamSprite abduction={abduction}>
+        <NekoBeamSprite abduction={abduction} scale={scale}>
           {sprite(phase === "hover" || phase === "lift" ? pose : "confused")}
         </NekoBeamSprite>
       )}

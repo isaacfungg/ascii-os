@@ -36,6 +36,7 @@ interface TopBarProps extends SessionActions {
   searchOpen: boolean;
   hide: boolean;
   toggleSpotlight: () => void;
+  inspectPlanet?: () => void;
 }
 
 export default function TopBar(props: TopBarProps) {
@@ -146,6 +147,7 @@ export default function TopBar(props: TopBarProps) {
             panel={panel}
             playing={audio.playing}
             toggleAudio={audio.toggle}
+            inspectPlanet={props.inspectPlanet}
             lock={sessionAction(props.lock)}
             sleep={sessionAction(props.sleep)}
             restart={sessionAction(props.restart)}

@@ -1,6 +1,9 @@
 export const wallpapers = ["orbit", "stars"] as const;
 
+export const uiScales = [55, 75, 100, 125] as const;
+
 export interface VisualPreferences {
+  uiScale: (typeof uiScales)[number];
   scanlines: boolean;
   glitches: boolean;
   desktopEffects: boolean;
@@ -8,6 +11,7 @@ export interface VisualPreferences {
 }
 
 const defaults: VisualPreferences = {
+  uiScale: 55,
   scanlines: true,
   glitches: true,
   desktopEffects: true,
@@ -20,7 +24,9 @@ export function readVisualPreferences(value: string | null): VisualPreferences {
     const saved: unknown = JSON.parse(value);
     if (typeof saved !== "object" || saved === null) return defaults;
 
+    const uiScale = "uiScale" in saved ? saved.uiScale : undefined;
     return {
+      uiScale: uiScales.find((scale) => scale === uiScale) ?? defaults.uiScale,
       scanlines:
         "scanlines" in saved && typeof saved.scanlines === "boolean"
           ? saved.scanlines

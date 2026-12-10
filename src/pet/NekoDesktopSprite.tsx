@@ -6,6 +6,7 @@ import {
   type ReactNode
 } from "react";
 import { createNekoCharacterTheft } from "./NekoCharacterTheft";
+import { resolveInteractionMotion } from "~/shell/animation-mode";
 import { useAnimationPreferences } from "~/shell/animation-preferences";
 
 import {
@@ -24,18 +25,11 @@ import {
 } from "./desktop-path";
 
 const spriteSize = 64;
-const halfSprite = spriteSize / 2;
+const spriteHalf = spriteSize / 2;
 
 // The SVG paws sit at the center line plus 26px in the 64px sprite.
-const footOffset = 26;
-const pawY = halfSprite + footOffset;
+const spriteFootOffset = 26;
 const spriteScale = (spriteSize * 0.98) / 24;
-
-function putAt(element: HTMLElement, point: Point, angle: number) {
-  element.style.translate = `${point.x - halfSprite}px ${point.y - pawY}px`;
-  element.style.rotate = `${angle}deg`;
-  element.toggleAttribute("data-ceiling", point.y <= 2);
-}
 
 function clampToScreen({ x, y }: Point): Point {
   return {
@@ -141,7 +135,10 @@ function inside(point: Point, box: DesktopClip) {
   );
 }
 
-function collectSurfaces(): { surfaces: DesktopSurface[]; interiors: Interior[] } {
+function collectSurfaces(scale: number): {
+  surfaces: DesktopSurface[];
+  interiors: Interior[];
+} {
   const min = clampToScreen({ x: 0, y: 0 });
   const max = clampToScreen({ x: innerWidth, y: innerHeight });
   const screen = { left: 0, right: innerWidth, top: 0, bottom: innerHeight };
@@ -187,16 +184,28 @@ function collectSurfaces(): { surfaces: DesktopSurface[]; interiors: Interior[] 
     if (!content) return;
     const contentClip = intersect(screen, content.getBoundingClientRect());
     interiors.push({ id: element.id, bounds });
-    const floor = {
-      id: `${element.id}-interior-floor`,
-      from: { x: contentClip.left, y: contentClip.bottom - 1 },
-      to: { x: contentClip.right, y: contentClip.bottom - 1 },
-      kind: "platform",
-      angle: 0,
-      windowId: element.id,
-      interior: true
-    } as const;
-    surfaces.push(...clipDesktopSurface(floor, contentClip, covered));
+    // The scrollport is a continuous perimeter. A floor alone leaves Neko
+    // stranded when the nearest panel is outside its jump range.
+    if (
+      contentClip.right <= contentClip.left ||
+      contentClip.bottom - contentClip.top <= scale
+    )
+      return;
+    const insideEdges = rectangleSurfaces(
+      `${element.id}-interior`,
+      { x: contentClip.left, y: contentClip.top },
+      { x: contentClip.right, y: contentClip.bottom - scale },
+      true
+    );
+    for (const edge of insideEdges) {
+      surfaces.push(
+        ...clipDesktopSurface(
+          { ...edge, windowId: element.id, interior: true },
+          contentClip,
+          covered
+        )
+      );
+    }
     if (panelCount >= 20) return;
     const ancestorClips = new Map<HTMLElement, DesktopClip>([[content, contentClip]]);
     const clipFor = (node: HTMLElement): DesktopClip => {
@@ -224,7 +233,10 @@ function collectSurfaces(): { surfaces: DesktopSurface[]; interiors: Interior[] 
       const clip = clipFor(parent);
       const box = panel.getBoundingClientRect();
       const visible = intersect(clip, box);
-      if (visible.right - visible.left < 30 || visible.bottom - visible.top < 18)
+      if (
+        visible.right - visible.left < 30 * scale ||
+        visible.bottom - visible.top < 18 * scale
+      )
         continue;
       if (
         covered.some(
@@ -278,6 +290,7 @@ const midpoint = ({ from, to }: DesktopSurface) => ({
 
 export function NekoRoaming({
   name,
+  scale,
   origin,
   onReturn,
   onActivate,
@@ -287,6 +300,7 @@ export function NekoRoaming({
   children
 }: {
   name: string;
+  scale: number;
   origin: Point;
   onReturn: () => void;
   onActivate?: MouseEventHandler<HTMLButtonElement>;
@@ -312,13 +326,26 @@ export function NekoRoaming({
     const element = node.current;
     if (!element) return;
     const desktop = element.closest<HTMLElement>(".os-desktop");
-    const theft = desktop ? createNekoCharacterTheft(desktop) : undefined;
+    if (!desktop) return;
+    const desktopRect = desktop.getBoundingClientRect();
+    const halfSprite = spriteHalf * scale;
+    const footOffset = spriteFootOffset * scale;
+    const pawY = halfSprite + footOffset;
+    const translateAt = (x: number, y: number) =>
+      `${(x - desktopRect.left - halfSprite) / scale}px ${(y - desktopRect.top - pawY) / scale}px`;
+    const putAt = (point: Point, angle: number) => {
+      element.style.translate = translateAt(point.x, point.y);
+      element.style.rotate = `${angle}deg`;
+      element.toggleAttribute("data-ceiling", point.y <= 2);
+    };
+    const theft = createNekoCharacterTheft(desktop, scale);
     const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = () => resolveInteractionMotion(preference, media.matches);
     let position = clampToScreen({ x: origin.x, y: origin.y + footOffset });
     let angle = 0;
     let traveled = 0;
     let cursor: Point | undefined;
-    let { surfaces, interiors } = collectSurfaces();
+    let { surfaces, interiors } = collectSurfaces(scale);
     let signature = JSON.stringify(surfaces);
     let insideWindow: string | undefined;
     let gagActive = false;
@@ -342,7 +369,7 @@ export function NekoRoaming({
     let recallTarget: Point | undefined;
     let recallAnimation: Animation | undefined;
 
-    putAt(element, position, angle);
+    putAt(position, angle);
     element.focus({ preventScroll: true });
 
     const chooseRoute = () => {
@@ -371,7 +398,10 @@ export function NekoRoaming({
         const panels = usable.filter(
           ({ kind, id }) => kind === "platform" && id.includes("-panel-")
         );
-        const choices = panels.length ? panels : usable;
+        const choices = [
+          ...panels,
+          ...usable.filter(({ id }) => id.startsWith(`${insideWindow}-interior-`))
+        ];
         for (let count = 0; count < choices.length; count++) {
           const destination = choices[trip++ % choices.length];
           const goal = midpoint(destination);
@@ -402,7 +432,7 @@ export function NekoRoaming({
     const tick = (now: number) => {
       if (now - lastScan >= 220) {
         lastScan = now;
-        const scene = collectSurfaces();
+        const scene = collectSurfaces(scale);
         const next = JSON.stringify(scene.surfaces);
         if (next !== signature) {
           signature = next;
@@ -431,7 +461,7 @@ export function NekoRoaming({
           segment = undefined;
           pauseUntil = 0;
           position = clampToScreen(position);
-          putAt(element, position, angle);
+          putAt(position, angle);
         }
       }
 
@@ -451,13 +481,13 @@ export function NekoRoaming({
         if (target) {
           gagActive = true;
           element.dataset.gait = "jump";
-          putAt(element, { x: target.x, y: target.y + footOffset }, 0);
+          putAt({ x: target.x, y: target.y + footOffset }, 0);
           request = requestAnimationFrame(tick);
           return;
         }
         if (gagActive) {
           gagActive = false;
-          putAt(element, position, angle);
+          putAt(position, angle);
         }
       }
 
@@ -467,7 +497,7 @@ export function NekoRoaming({
         const step = route.shift();
         if (step) {
           const distance = length(position, step.to);
-          const pace = preference === "subtle" ? 88 : 137;
+          const pace = (motion() === "subtle" ? 88 : 137) * scale;
           const duration =
             step.gait === "fall"
               ? Math.max(150, Math.sqrt(distance / 0.0018))
@@ -530,7 +560,7 @@ export function NekoRoaming({
           }
         }
         position = next;
-        putAt(element, position, angle);
+        putAt(position, angle);
         if (t === 1) {
           segment = undefined;
           if (step.rest) {
@@ -554,7 +584,7 @@ export function NekoRoaming({
         segment = undefined;
       }
       delete element.dataset.gait;
-      if (!document.hidden && preference !== "off" && !media.matches) {
+      if (!document.hidden && motion() !== "off") {
         request = requestAnimationFrame(tick);
       }
     };
@@ -576,7 +606,7 @@ export function NekoRoaming({
             Math.max(halfSprite, Math.min(innerHeight - halfSprite, heldPoint.y)) +
             footOffset
         };
-        putAt(element, position, angle);
+        putAt(position, angle);
         delete element.dataset.sitting;
         element.dataset.gait = "held";
         return;
@@ -584,12 +614,12 @@ export function NekoRoaming({
       if (carrying) {
         carrying = false;
         position = clampToScreen(position);
-        ({ surfaces, interiors } = collectSurfaces());
+        ({ surfaces, interiors } = collectSurfaces(scale));
         signature = JSON.stringify(surfaces);
         const spriteCenter = { x: position.x, y: position.y - footOffset };
         insideWindow = interiors.find(({ bounds }) => inside(spriteCenter, bounds))?.id;
         const interiorFloor = insideWindow
-          ? surfaces.find(({ id }) => id === `${insideWindow}-interior-floor`)
+          ? surfaces.find(({ id }) => id === `${insideWindow}-interior-bottom`)
           : undefined;
         const landing = insideWindow
           ? dropInsideWindow(
@@ -603,11 +633,11 @@ export function NekoRoaming({
           : dropToSurface(surfaces, position);
         if (!landing) insideWindow = undefined;
         route = landing ? [landing] : [];
-        if (landing && (preference === "off" || media.matches)) {
+        if (landing && motion() === "off") {
           position = landing.to;
           angle = landing.angle ?? 0;
           route = [];
-          putAt(element, position, angle);
+          putAt(position, angle);
         }
         sync();
       }
@@ -618,11 +648,7 @@ export function NekoRoaming({
       gagActive = false;
       delete element.dataset.sitting;
       element.dataset.gait = "recall";
-      if (
-        preference === "off" ||
-        media.matches ||
-        typeof element.animate !== "function"
-      ) {
+      if (motion() === "off" || typeof element.animate !== "function") {
         returnHome.current();
         return;
       }
@@ -633,18 +659,18 @@ export function NekoRoaming({
       const dx = home.x - startX;
       const dy = home.y - startY;
       const translate = (x: number, y: number) =>
-        `${position.x - halfSprite + x}px ${position.y - pawY + y}px`;
+        translateAt(position.x + x, position.y + y);
       recallAnimation = element.animate(
         [
           { translate: translate(0, 0), rotate: `${angle}deg`, scale: 1 },
           {
-            translate: translate(dx * 0.48, dy * 0.48 - 36),
+            translate: translate(dx * 0.48, dy * 0.48 - 36 * scale),
             rotate: "0deg",
             scale: 0.82,
             offset: 0.55
           },
           {
-            translate: `${home.x - halfSprite}px ${home.y - pawY + footOffset * 0.35}px`,
+            translate: translateAt(home.x, home.y + footOffset * 0.35),
             rotate: "0deg",
             scale: 0.35,
             opacity: 0
@@ -683,7 +709,7 @@ export function NekoRoaming({
       document.removeEventListener("visibilitychange", sync);
       media.removeEventListener("change", sync);
     };
-  }, [origin, preference]);
+  }, [origin, preference, scale]);
 
   return (
     <button

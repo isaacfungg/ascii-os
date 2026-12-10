@@ -8,6 +8,7 @@ import {
   type MouseEvent
 } from "react";
 import { useVisualPreferences } from "./animation-preferences";
+import { getDesktopScale, viewportToDesktop } from "./desktop-scale";
 import { useSolarMotion } from "./use-solar-motion";
 import { createStarfield, orbitalWallpaper } from "./wallpaper";
 import "./satellites.css";
@@ -56,15 +57,13 @@ export default memo(function AsciiWallpaper({
     const origin = satellite.getBoundingClientRect();
     if (!destroySatellite(satellite)) return;
     const desktop = layer.getBoundingClientRect();
+    const point = viewportToDesktop(
+      { x: origin.left + origin.width / 2, y: origin.top + origin.height / 2 },
+      desktop,
+      getDesktopScale(layer)
+    );
     const id = ++burstId.current;
-    setSatelliteBursts((previous) => [
-      ...previous,
-      {
-        x: origin.left + origin.width / 2 - desktop.left,
-        y: origin.top + origin.height / 2 - desktop.top,
-        id
-      }
-    ]);
+    setSatelliteBursts((previous) => [...previous, { ...point, id }]);
     const timer = window.setTimeout(() => {
       burstTimers.current.delete(timer);
       setSatelliteBursts((previous) => previous.filter((entry) => entry.id !== id));

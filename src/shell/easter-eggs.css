@@ -1,6 +1,7 @@
 .os-planet-trigger {
   position: absolute;
   inset: 14% 24% 11%;
+  touch-action: manipulation;
   pointer-events: auto;
   cursor: pointer;
 }

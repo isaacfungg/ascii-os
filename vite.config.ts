@@ -1,4 +1,4 @@
-import { defineConfig } from "vite";
+import { defineConfig, type HtmlTagDescriptor } from "vite";
 import react from "@vitejs/plugin-react";
 import unocss from "unocss/vite";
 import autoImport from "unplugin-auto-import/vite";
@@ -19,6 +19,10 @@ const resourcePolicy = [
 
 const productionPolicy = `${resourcePolicy}; script-src 'self'; connect-src 'self'`;
 const permissionsPolicy = "camera=(), microphone=(), geolocation=()";
+
+const productionOrigin = new URL("https://www.isaac-fung.com/");
+const sitemapUrl = new URL("sitemap.xml", productionOrigin);
+const indexable = process.env.VERCEL_ENV !== "preview";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -44,6 +48,44 @@ export default defineConfig({
             injectTo: "head-prepend"
           }
         ];
+      }
+    },
+    {
+      name: "production-seo",
+      apply: "build",
+      transformIndexHtml() {
+        const tags: HtmlTagDescriptor[] = [
+          { tag: "link", attrs: { rel: "canonical", href: productionOrigin.href } },
+          { tag: "meta", attrs: { property: "og:url", content: productionOrigin.href } },
+          {
+            tag: "meta",
+            attrs: {
+              property: "og:image",
+              content: new URL("portfolio/ascii-os-desktop.jpg", productionOrigin).href
+            }
+          }
+        ];
+        if (!indexable) {
+          tags.push({ tag: "meta", attrs: { name: "robots", content: "noindex" } });
+        }
+        return tags;
+      },
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "sitemap.xml",
+          source:
+            '<?xml version="1.0" encoding="UTF-8"?>\n' +
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+            `  <url><loc>${productionOrigin.href}</loc></url>\n</urlset>\n`
+        });
+        this.emitFile({
+          type: "asset",
+          fileName: "robots.txt",
+          source:
+            "User-agent: *\nAllow: /\n" +
+            (indexable ? `Sitemap: ${sitemapUrl.href}\n` : "")
+        });
       }
     },
     unocss(),

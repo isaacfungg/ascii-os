@@ -1,5 +1,9 @@
 import { create } from "zustand";
-import { resolveAnimationMode, type AnimationMode } from "./animation-mode";
+import {
+  readAnimationPreference,
+  resolveAnimationMode,
+  type AnimationPreference
+} from "./animation-mode";
 
 import { readVisualPreferences, type VisualPreferences } from "./visual-preferences";
 
@@ -20,8 +24,8 @@ export const useVisualPreferences = create<
 >((set, get) => ({
   ...readVisualPreferences(readPreference(visualKey)),
   update: (change) => {
-    const { scanlines, glitches, desktopEffects, wallpaper } = get();
-    const next = { scanlines, glitches, desktopEffects, wallpaper, ...change };
+    const { uiScale, scanlines, glitches, desktopEffects, wallpaper } = get();
+    const next = { uiScale, scanlines, glitches, desktopEffects, wallpaper, ...change };
     set(next);
     try {
       localStorage.setItem(visualKey, JSON.stringify(next));
@@ -32,10 +36,10 @@ export const useVisualPreferences = create<
 }));
 
 export const useAnimationPreferences = create<{
-  preference: AnimationMode;
-  setPreference: (mode: AnimationMode) => void;
+  preference: AnimationPreference;
+  setPreference: (mode: AnimationPreference) => void;
 }>((set) => ({
-  preference: resolveAnimationMode(readPreference(storageKey), false),
+  preference: readAnimationPreference(readPreference(storageKey)),
   setPreference: (preference) => {
     set({ preference });
     try {

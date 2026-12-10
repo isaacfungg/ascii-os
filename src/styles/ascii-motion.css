@@ -231,7 +231,7 @@
   animation-play-state: var(--motion-running) !important;
 }
 
-:root[data-motion="off"] .os-shell *,
+:root[data-motion="off"] .os-shell *:not(:where(.os-desktop[data-black-hole="active"] :is(.black-hole-vortex, .black-hole-point, .black-hole-outage, .os-wallpaper-planet))),
 :root[data-motion="off"] .os-shell *::before,
 :root[data-motion="off"] .os-shell *::after {
   animation: none !important;
@@ -243,7 +243,8 @@
 :root[data-motion="off"] .terminal-command-entry[data-empty="true"]:focus-within .ascii-indicator { visibility: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .os-shell *, .os-shell *::before, .os-shell *::after {
+  .os-shell *:not(:where(.os-desktop[data-black-hole="active"] :is(.black-hole-vortex, .black-hole-point, .black-hole-outage, .os-wallpaper-planet))),
+  .os-shell *::before, .os-shell *::after {
     animation: none !important;
     transition: none !important;
   }

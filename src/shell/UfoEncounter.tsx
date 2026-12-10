@@ -44,9 +44,11 @@ const phases = [
 
 export default function UfoEncounter({
   enabled,
+  scale,
   onAbduction
 }: {
   enabled: boolean;
+  scale: number;
   onAbduction: (event: NekoAbduction | undefined) => void;
 }) {
   const [flight, setFlight] = useState<Flight>();
@@ -92,7 +94,7 @@ export default function UfoEncounter({
       clearEncounter();
       scheduleNext.current = undefined;
     };
-  }, [enabled, onAbduction]);
+  }, [enabled, onAbduction, scale]);
 
   return (
     <>
@@ -128,7 +130,7 @@ export default function UfoEncounter({
                 area.left + box.width / 2,
                 Math.min(area.right - box.width / 2, landing.x)
               ),
-              y: Math.max(area.top + box.height + 5, landing.y - 126)
+              y: Math.max(area.top + box.height + 5, landing.y - 126 * scale)
             };
             const source = landing;
             const destination = landing;
@@ -162,17 +164,17 @@ export default function UfoEncounter({
           <span aria-hidden="true">{saucer}</span>
         </button>
       )}
-      {enabled && encounter && <EncounterVisual encounter={encounter} />}
+      {enabled && encounter && <EncounterVisual encounter={encounter} scale={scale} />}
     </>
   );
 }
 
-function EncounterVisual({ encounter }: { encounter: Encounter }) {
+function EncounterVisual({ encounter, scale }: { encounter: Encounter; scale: number }) {
   const { hover, landing, desktop, start, reverse, phase, duration } = encounter;
-  const x = hover.x - desktop.x;
-  const y = hover.y - desktop.y;
-  const targetX = landing.x - desktop.x;
-  const targetY = landing.y - desktop.y;
+  const x = (hover.x - desktop.x) / scale;
+  const y = (hover.y - desktop.y) / scale;
+  const targetX = (landing.x - desktop.x) / scale;
+  const targetY = (landing.y - desktop.y) / scale;
 
   return (
     <div
@@ -182,8 +184,8 @@ function EncounterVisual({ encounter }: { encounter: Encounter }) {
         {
           "--ufo-x": `${x}px`,
           "--ufo-y": `${y}px`,
-          "--ufo-from-x": `${start.x - hover.x}px`,
-          "--ufo-from-y": `${start.y - hover.y}px`,
+          "--ufo-from-x": `${(start.x - hover.x) / scale}px`,
+          "--ufo-from-y": `${(start.y - hover.y) / scale}px`,
           "--ufo-depart-x": reverse ? "-110vw" : "110vw",
           "--ufo-return-x": reverse ? "110vw" : "-110vw",
           "--ufo-stage-duration": `${duration}ms`,

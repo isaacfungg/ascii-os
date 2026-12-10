@@ -2,6 +2,7 @@ import { memo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { dockApplications } from "~/apps/registry";
 import { NekoPixel } from "~/pet/NekoPixel";
+import { getDesktopScale, viewportToDesktop } from "~/shell/desktop-scale";
 import { useNekoVisibility } from "~/pet/visibility";
 
 export default memo(function Dock({ hide }: { hide: boolean }) {
@@ -27,7 +28,14 @@ export default memo(function Dock({ hide }: { hide: boolean }) {
       target instanceof Element ? target.closest<HTMLElement>("[data-dock-label]") : null;
     if (!item?.dataset.dockLabel) return;
     const bounds = item.getBoundingClientRect();
-    setTooltip({ title: item.dataset.dockLabel, center: bounds.left + bounds.width / 2 });
+    const desktop = item.closest(".os-desktop");
+    if (!desktop) return;
+    const center = viewportToDesktop(
+      { x: bounds.left + bounds.width / 2, y: bounds.top },
+      desktop.getBoundingClientRect(),
+      getDesktopScale(item)
+    ).x;
+    setTooltip({ title: item.dataset.dockLabel, center });
   };
 
   return (

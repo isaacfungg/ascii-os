@@ -10,6 +10,7 @@ import type { WindowBounds, WindowRecord } from "~/stores/slices/windows";
 interface WindowProps {
   record: WindowRecord;
   bounds: WindowBounds;
+  scale: number;
   title: string;
   active: boolean;
   minWidth?: number;
@@ -21,6 +22,7 @@ interface WindowProps {
 export default function AppWindow({
   record,
   bounds,
+  scale,
   title,
   active,
   minWidth,
@@ -44,6 +46,7 @@ export default function AppWindow({
   return (
     <Rnd
       bounds="parent"
+      scale={scale}
       size={{ width, height }}
       position={{ x, y }}
       onDragStop={(_event, position) => {

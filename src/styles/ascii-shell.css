@@ -323,6 +323,7 @@
 }
 
 .os-system-menu button {
+  touch-action: manipulation;
   min-height: 40px;
   padding-inline: var(--os-space-2);
   text-align: left;

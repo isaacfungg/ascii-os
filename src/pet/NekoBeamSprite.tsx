@@ -3,20 +3,22 @@ import type { NekoAbduction } from "~/shell/UfoEncounter";
 
 export function NekoBeamSprite({
   abduction,
+  scale,
   children
 }: {
   abduction: NekoAbduction;
+  scale: number;
   children: ReactNode;
 }) {
   const half = 32;
   const { source, destination, x, y, phase, duration } = abduction;
   const style = {
-    "--neko-beam-from-x": `${source.x - half}px`,
-    "--neko-beam-from-y": `${source.y - half}px`,
-    "--neko-beam-to-x": `${x - half}px`,
-    "--neko-beam-to-y": `${y - half}px`,
-    "--neko-beam-landing-x": `${destination.x - half}px`,
-    "--neko-beam-landing-y": `${destination.y - half}px`,
+    "--neko-beam-from-x": `${source.x / scale - half}px`,
+    "--neko-beam-from-y": `${source.y / scale - half}px`,
+    "--neko-beam-to-x": `${x / scale - half}px`,
+    "--neko-beam-to-y": `${y / scale - half}px`,
+    "--neko-beam-landing-x": `${destination.x / scale - half}px`,
+    "--neko-beam-landing-y": `${destination.y / scale - half}px`,
     "--neko-beam-duration": `${duration}ms`
   } as CSSProperties;
 

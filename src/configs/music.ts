@@ -1,9 +1,9 @@
 import type { MusicData } from "~/types";
 
 const music: MusicData = {
-  title: "Sunflower",
-  artist: "Post Malone / Swae Lee",
-  audio: "music/sunflower.mp3"
+  title: "Carrier Signal",
+  artist: "ASCII OS",
+  audio: "music/carrier-signal.wav"
 };
 
 export default music;
