@@ -11,8 +11,6 @@ declare global {
   const BiosSettings: typeof import('./components/menus/BiosSettings')['default']
   const Dock: typeof import('./components/dock/Dock')['default']
   const DockItem: typeof import('./components/dock/DockItem')['default']
-  const FaceTime: typeof import('./components/apps/FaceTime')['default']
-  const LauncherIcon: typeof import('./components/LauncherIcon')['LauncherIcon']
   const Launchpad: typeof import('./components/Launchpad')['default']
   const Music: typeof import('./components/apps/Music')['default']
   const Safari: typeof import('./components/apps/Safari')['default']
