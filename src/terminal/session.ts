@@ -4,24 +4,54 @@ import {
   type VirtualFileSystem
 } from "../filesystem/virtual.js";
 
-const commands = [
-  "pwd",
-  "ls",
-  "cd",
-  "cat",
-  "clear",
-  "help",
-  "whoami",
-  "open",
-  "tree",
-  "touch",
-  "mkdir",
-  "echo",
-  "rm",
-  "mv",
-  "write",
-  "resetfs"
-];
+const commandGroups = [
+  {
+    label: "Browse",
+    entries: [
+      ["pwd", "", "Print the current path"],
+      ["ls", "[-a] [directory]", "List directory contents"],
+      ["tree", "[-a] [directory]", "Show the directory hierarchy"],
+      ["cd", "[directory]", "Change directory"],
+      ["cat", "<file>", "Display a file"]
+    ]
+  },
+  {
+    label: "Scratch files",
+    entries: [
+      ["touch", "<file>", "Create an empty file"],
+      ["mkdir", "<directory>", "Create a directory"],
+      ["write", "<file> <text>", "Replace file contents"],
+      ["echo", "<text>", "Print text"],
+      ["rm", "<path>", "Remove a scratch file or empty directory"],
+      ["mv", "<source> <target>", "Move or rename a scratch entry"],
+      ["resetfs", "--confirm", "Clear scratch files"]
+    ]
+  },
+  {
+    label: "Session",
+    entries: [
+      ["open", "<app-id>", "Launch a desktop app"],
+      ["whoami", "", "Show the current user"],
+      ["clear", "", "Clear the transcript"],
+      ["help", "", "Show this reference"]
+    ]
+  }
+] as const;
+const commands = commandGroups.flatMap(({ entries }) => entries.map(([name]) => name));
+const help = [
+  ...commandGroups.map(({ label, entries }) =>
+    [
+      `[ ${label} ]`,
+      ...entries.map(
+        ([name, args, description]) =>
+          `  ${[name, args].filter(Boolean).join(" ").padEnd(24)}${description}`
+      )
+    ].join("\n")
+  ),
+  "Use echo <text> > <file> to write or >> to append.",
+  "Scratch files stay in this browser. Bundled files are read-only.",
+  "Curious? The shell might respond to a beep."
+].join("\n\n");
 export const maxCommandLength = 2048;
 
 const stripQuotes = (text: string) => {
@@ -41,13 +71,21 @@ export function createTerminalSession(
     if (fs.type(directory) !== "directory") directory = "/";
     return directory;
   }
-  const flatten = (folder: string, depth = 0): string[] =>
-    fs
-      .list(folder)
-      .flatMap(({ path, name, type }) => [
-        `${"  ".repeat(depth)}${name}${type === "directory" ? "/" : ""}`,
-        ...(type === "directory" ? flatten(path, depth + 1) : [])
-      ]);
+  const list = (folder: string, showHidden: boolean) =>
+    fs.list(folder).filter(({ name }) => showHidden || !name.startsWith("."));
+  const tree = (folder: string, showHidden: boolean, prefix = ""): string[] => {
+    const entries = list(folder, showHidden);
+    return entries.flatMap(({ path, name, type }, index) => {
+      const last = index === entries.length - 1;
+      const branch = `${prefix}${last ? "`-- " : "|-- "}`;
+      return type === "directory"
+        ? [
+            `${branch}${name}/`,
+            ...tree(path, showHidden, prefix + (last ? "    " : "|   "))
+          ]
+        : [branch + name];
+    });
+  };
 
   return {
     cwd,
@@ -83,12 +121,13 @@ export function createTerminalSession(
       const part = fragment.slice(slash + 1);
       const folder = prefix ? resolvePath(prefix, cwd()) : cwd();
       if (!folder || fs.type(folder) !== "directory") return input;
-      const options = fs
-        .list(folder)
-        .filter(
-          ({ name, type }) =>
-            name.startsWith(part) && (command !== "cd" || type === "directory")
-        );
+      const showHidden =
+        part.startsWith(".") ||
+        ((command === "ls" || command === "tree") && /(?:^|\s)-a\s/.test(before));
+      const options = list(folder, showHidden).filter(
+        ({ name, type }) =>
+          name.startsWith(part) && (command !== "cd" || type === "directory")
+      );
       const option = options.length === 1 ? options[0] : undefined;
       return option
         ? `${before}${prefix}${option.name}${option.type === "directory" ? "/" : ""}`
@@ -98,35 +137,47 @@ export function createTerminalSession(
       if (input.length > maxCommandLength) return { output: "Command is too long." };
       const [command = "", target = "", ...words] = input.trim().split(/\s+/);
       const path = target ? resolvePath(target, cwd()) : undefined;
-      const folder = target ? path : cwd();
       const invalid = { output: "Invalid virtual path." };
 
       switch (command) {
         case "":
           return { output: "" };
         case "help":
-          return {
-            output: `${commands.join(", ")}\nopen <app-id> launches a windowed app. echo <text> > <file> writes and >> appends.\nScratch files stay in this browser. resetfs --confirm clears them. Bundled files are read-only.`
-          };
+          return { output: help };
         case "clear":
           return { output: "", clear: true };
+        case "brew":
+          return { output: "☕ Simulated coffee. Real productivity sold separately." };
+        case "beep":
+          return { output: "BEEP. The motherboard says hello." };
+        case "stars":
+          return {
+            output:
+              "    .   +   *   :\nThe desktop sky responds to a click in Full motion mode."
+          };
         case "whoami":
           return { output: "guest" };
         case "pwd":
           return { output: cwd() };
         case "ls":
-        case "tree":
+        case "tree": {
+          const args = [target, ...words].filter(Boolean);
+          const showHidden = args.includes("-a");
+          const paths = args.filter((argument) => argument !== "-a");
+          if (paths.length > 1 || args.length - paths.length > 1)
+            return { output: `Usage: ${command} [-a] [directory]` };
+          const folder = paths[0] ? resolvePath(paths[0], cwd()) : cwd();
           if (!folder) return invalid;
           if (fs.type(folder) !== "directory") return { output: "Directory not found." };
           return {
             output:
               command === "tree"
-                ? [folder, ...flatten(folder)].join("\n")
-                : fs
-                    .list(folder)
+                ? [folder, ...tree(folder, showHidden)].join("\n")
+                : list(folder, showHidden)
                     .map(({ name, type }) => name + (type === "directory" ? "/" : ""))
                     .join("\n")
           };
+        }
         case "cd": {
           const destination = target ? path : "/";
           if (!destination) return invalid;

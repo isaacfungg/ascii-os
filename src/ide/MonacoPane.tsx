@@ -1,28 +1,42 @@
+import { useAnimationPreferences } from "~/shell/animation-preferences";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { editor, KeyCode, KeyMod } from "monaco-editor/editor.js";
 import EditorWorker from "./editor-worker?worker";
-import JsonWorker from "./json-worker?worker";
-import "monaco-editor/languages/definitions/typescript/register.js";
-import "monaco-editor/languages/definitions/javascript/register.js";
-import "monaco-editor/languages/definitions/python/register.js";
-import "monaco-editor/languages/definitions/java/register.js";
-import "monaco-editor/languages/definitions/markdown/register.js";
-import "monaco-editor/languages/features/json/register.js";
+import JsonWorker from "monaco-editor/languages/features/json/json.worker.js?worker";
 import { editorLanguage, type EditorDocument } from "./documents";
 
+const languageLoaders: Readonly<Record<string, () => Promise<unknown>>> = {
+  typescript: () => import("monaco-editor/languages/definitions/typescript/register.js"),
+  javascript: () => import("monaco-editor/languages/definitions/javascript/register.js"),
+  python: () => import("monaco-editor/languages/definitions/python/register.js"),
+  java: () => import("monaco-editor/languages/definitions/java/register.js"),
+  markdown: () => import("monaco-editor/languages/definitions/markdown/register.js"),
+  json: () => import("monaco-editor/languages/features/json/register.js")
+};
+
+// Use same-origin worker scripts so Monaco works with the production CSP.
 globalThis.MonacoEnvironment = {
   getWorker: (_id, label) => (label === "json" ? new JsonWorker() : new EditorWorker())
 };
 
 editor.defineTheme("ascii-os", {
   base: "vs-dark",
-  inherit: true,
+  inherit: false,
   rules: [
     { token: "", foreground: "E8E8E8" },
     { token: "comment", foreground: "A0A0A0", fontStyle: "italic" },
     { token: "keyword", foreground: "FFFFFF", fontStyle: "bold" },
     { token: "string", foreground: "C8C8C8" },
-    { token: "number", foreground: "B3B3B3" },
+    { token: "string.escape", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "number", foreground: "DADADA", fontStyle: "bold" },
+    { token: "constant", foreground: "DADADA", fontStyle: "bold" },
+    { token: "operator", foreground: "C2C2C2" },
+    { token: "delimiter", foreground: "B4B4B4" },
+    { token: "identifier", foreground: "E8E8E8" },
+    { token: "key", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "tag", foreground: "FFFFFF", fontStyle: "bold" },
+    { token: "attribute.name", foreground: "D5D5D5", fontStyle: "bold" },
+    { token: "markup.heading", foreground: "FFFFFF", fontStyle: "bold" },
     { token: "type", foreground: "DADADA", fontStyle: "bold" },
     { token: "invalid", foreground: "FFFFFF", fontStyle: "underline" }
   ],
@@ -35,7 +49,10 @@ editor.defineTheme("ascii-os", {
     "editor.selectionBackground": "#4A4A4A",
     "editor.inactiveSelectionBackground": "#393939",
     "editor.lineHighlightBackground": "#191919",
-    "editorIndentGuide.background1": "#333333"
+    "editorIndentGuide.background1": "#333333",
+    "editorIndentGuide.activeBackground1": "#606060",
+    "editorError.foreground": "#F0F0F0",
+    "editorWarning.foreground": "#A0A0A0"
   }
 });
 
@@ -68,14 +85,21 @@ export default function MonacoPane(props: Props) {
   useEffect(() => {
     if (!element.current) return;
     const cache = models.current;
-    const codeEditor = editor.create(element.current, {
+    const host = element.current;
+    const typography = () => {
+      const style = getComputedStyle(host);
+      return {
+        fontSize: Number(style.getPropertyValue("--os-editor-font")) || 13,
+        lineHeight: Number(style.getPropertyValue("--os-editor-line")) || 21
+      };
+    };
+    const codeEditor = editor.create(host, {
       model: null,
       theme: "ascii-os",
       automaticLayout: true,
       ariaLabel: "Code editor",
       fontFamily: '"IBM Plex Mono", monospace',
-      fontSize: 13,
-      lineHeight: 21,
+      ...typography(),
       minimap: { enabled: false },
       overviewRulerLanes: 0,
       scrollBeyondLastLine: false,
@@ -85,6 +109,20 @@ export default function MonacoPane(props: Props) {
       dragAndDrop: false,
       tabCompletion: "off"
     });
+    const compact = matchMedia("(max-width: 639px)");
+    const updateTypography = () => codeEditor.updateOptions(typography());
+    compact.addEventListener("change", updateTypography);
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const updateMotion = () =>
+      codeEditor.updateOptions({
+        cursorBlinking:
+          motion.matches || useAnimationPreferences.getState().preference === "off"
+            ? "solid"
+            : "blink"
+      });
+    updateMotion();
+    motion.addEventListener("change", updateMotion);
+    const unsubscribeMotion = useAnimationPreferences.subscribe(updateMotion);
     instance.current = codeEditor;
     const changes = codeEditor.onDidChangeModelContent(() => {
       const path = activePath.current;
@@ -101,6 +139,9 @@ export default function MonacoPane(props: Props) {
     setReady(true);
 
     return () => {
+      unsubscribeMotion();
+      motion.removeEventListener("change", updateMotion);
+      compact.removeEventListener("change", updateTypography);
       changes.dispose();
       codeEditor.dispose();
       for (const { model } of cache.values()) model.dispose();
@@ -126,9 +167,16 @@ export default function MonacoPane(props: Props) {
         }
         activePath.current = active?.path;
         if (active && !cache.has(active.path)) {
-          cache.set(active.path, {
-            model: editor.createModel(active.text, editorLanguage(active.path))
-          });
+          const model = editor.createModel(active.text);
+          cache.set(active.path, { model });
+          const language = editorLanguage(active.path);
+          void languageLoaders[language]?.()
+            .then(() => {
+              if (!model.isDisposed()) editor.setModelLanguage(model, language);
+            })
+            .catch(() => {
+              // The model remains usable as plain text if highlighting cannot load.
+            });
         }
         const next = active ? cache.get(active.path) : undefined;
         codeEditor.setModel(next?.model ?? null);

@@ -1,33 +1,75 @@
+import { useRef } from "react";
+import { useCrtGlitches } from "~/shell/use-crt-glitches";
+import { getApplication } from "~/apps/registry";
 import { launchApplication } from "~/apps/launch-application";
+import { AsciiBullet, BracketButton, AsciiIndicator } from "~/shell/AsciiUI";
 import { portfolio } from "./content";
 
 export default function About() {
+  const container = useRef<HTMLElement>(null);
+  useCrtGlitches(container);
   const { profile } = portfolio;
+  const properties = [
+    ["Name", profile.name],
+    ["Role", profile.role],
+    ["Education", profile.education],
+    ["Location", profile.location],
+    ["Interests", profile.interests.join(", ")],
+    ["Current status", profile.status]
+  ];
 
   return (
-    <article className="portfolio-app portfolio-about">
+    <article className="portfolio-app portfolio-about" ref={container}>
       <figure className="portfolio-portrait">
-        <pre role="img" aria-label="ASCII portrait placeholder">
-          {profile.portrait}
-        </pre>
-        <figcaption>Portrait placeholder</figcaption>
+        <span className="ascii-scan portfolio-image-scan">
+          <img
+            data-crt-artwork
+            src={profile.portrait.src}
+            width={profile.portrait.width}
+            height={profile.portrait.height}
+            alt="Portrait of Isaac Fung rendered in ASCII characters"
+          />
+        </span>
       </figure>
       <div className="portfolio-introduction">
-        <h1>{profile.name ?? "Name pending"}</h1>
-        <p>{profile.introduction ?? "Personal introduction pending."}</p>
-        <p>Explore software projects, career experience, and a résumé in ASCII OS.</p>
-        <nav className="portfolio-actions" aria-label="Portfolio applications">
-          <button className="os-action" onClick={() => launchApplication("projects")}>
-            Projects
-          </button>
-          <button className="os-action" onClick={() => launchApplication("experience")}>
-            Experience
-          </button>
-          <button className="os-action" onClick={() => launchApplication("resume")}>
-            Résumé
-          </button>
-        </nav>
+        <div className="portfolio-profile-header">
+          <h1 aria-label="isaac@ascii-os">
+            isaac@ascii-os
+            <AsciiIndicator glyph="_" />
+          </h1>
+        </div>
+        <dl className="portfolio-profile-properties">
+          {properties.map(([label, value]) => (
+            <div key={label}>
+              <dt>
+                <AsciiBullet label={label} /> {label}
+              </dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
+        <p>{profile.introduction}</p>
       </div>
+      <nav className="portfolio-actions" aria-label="Portfolio applications">
+        <BracketButton
+          className="portfolio-profile-primary"
+          onClick={() => launchApplication("projects")}
+        >
+          Projects
+        </BracketButton>
+        <BracketButton onClick={() => launchApplication("experience")}>
+          Experience
+        </BracketButton>
+        <BracketButton onClick={() => launchApplication("skills")}>Skills</BracketButton>
+        {getApplication("resume") && (
+          <BracketButton onClick={() => launchApplication("resume")}>
+            Résumé
+          </BracketButton>
+        )}
+        <BracketButton onClick={() => launchApplication("contact")}>
+          Contact
+        </BracketButton>
+      </nav>
     </article>
   );
 }

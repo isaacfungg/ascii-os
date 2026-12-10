@@ -23,7 +23,7 @@ function setup() {
 test("opening an app reuses its window and focuses it", () => {
   const { state, open } = setup();
   const first = open("terminal");
-  const second = open("bear");
+  const second = open("vscode");
   assert.notEqual(first, "terminal");
   assert.notEqual(first, second);
   assert.equal(open("terminal"), first);
@@ -36,8 +36,8 @@ test("opening an app reuses its window and focuses it", () => {
 test("minimize and restore preserve bounds and immutably transfer focus", () => {
   const { state, open } = setup();
   const first = open("terminal");
-  const second = open("bear");
-  const third = open("typora");
+  const second = open("vscode");
+  const third = open("projects");
   state().minimizeWindow(second);
   assert.equal(state().activeWindowId, third);
   const previous = state();
@@ -54,7 +54,7 @@ test("minimize and restore preserve bounds and immutably transfer focus", () => 
   assert.equal(state().activeWindowId, first);
   state().closeWindow(first);
   assert.equal(state().activeWindowId, null);
-  assert.equal(open("bear"), second);
+  assert.equal(open("vscode"), second);
   assert.equal(state().windows[second].mode, "normal");
 });
 
@@ -93,7 +93,7 @@ test("viewport changes fit visible and minimized windows without erasing normal 
     x: 0,
     y: 32,
     width: 390,
-    height: 223
+    height: 288
   });
   state().maximizeWindow(id);
   assert.equal(getWindowBounds(state().windows[id], narrow).height, 320);
@@ -104,7 +104,7 @@ test("viewport changes fit visible and minimized windows without erasing normal 
 
 test("fixed-aspect windows fit small viewports and cannot maximize", () => {
   const { state, open } = setup();
-  const id = open("facetime", 1.7);
+  const id = open("about", 1.7);
   state().maximizeWindow(id);
   assert.equal(state().windows[id].mode, "normal");
   const fitted = getWindowBounds(state().windows[id], { ...workspace, width: 320 });
@@ -114,13 +114,13 @@ test("fixed-aspect windows fit small viewports and cannot maximize", () => {
 
 test("session reset discards all windows while keeping the current workspace", () => {
   const { state, open } = setup();
-  const id = open("bear");
+  const id = open("vscode");
   state().resetWindows();
   assert.deepEqual(state().windows, {});
   assert.deepEqual(state().windowOrder, []);
   assert.equal(state().activeWindowId, null);
   assert.deepEqual(state().windowWorkspace, workspace);
-  assert.notEqual(open("bear"), id);
+  assert.notEqual(open("vscode"), id);
 });
 
 test("even a very short viewport keeps the title bar within its bounds", () => {
@@ -131,4 +131,22 @@ test("even a very short viewport keeps the title bar within its bounds", () => {
   assert.ok(fitted.y >= 0);
   assert.equal(fitted.height, appBarHeight);
   assert.ok(fitted.y + fitted.height <= short.height);
+});
+
+test("window bodies can extend behind the dock to the viewport bottom", () => {
+  const { state, open } = setup();
+  const id = open("terminal");
+  state().moveWindow(id, { x: 400, y: 900 });
+  const fitted = getWindowBounds(state().windows[id], workspace);
+  assert.equal(fitted.y + fitted.height, workspace.height);
+  assert.ok(fitted.y + appBarHeight <= workspace.height - workspace.bottom);
+});
+
+test("a shallow window stops before its title bar can slip behind the dock", () => {
+  const { state, open } = setup();
+  const id = open("terminal");
+  state().resizeWindow(id, { x: 400, y: 900, width: 350, height: 60 });
+  const fitted = getWindowBounds(state().windows[id], workspace);
+  assert.equal(fitted.y + appBarHeight, workspace.height - workspace.bottom);
+  assert.ok(fitted.y + fitted.height > workspace.height - workspace.bottom);
 });

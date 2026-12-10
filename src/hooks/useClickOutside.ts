@@ -6,7 +6,7 @@ export function useClickOutside(
   ref: React.RefObject<HTMLElement | null>,
   onClickOutside: (event: Event) => void,
   excludeRefs: React.RefObject<HTMLElement | null>[] = [],
-  events: string[] = defaultEvents
+  enabled = true
 ) {
   const savedCallback = useRef(onClickOutside);
 
@@ -15,6 +15,7 @@ export function useClickOutside(
   }, [onClickOutside]);
 
   useEffect(() => {
+    if (!enabled) return;
     const handler = (event: Event) => {
       for (const excludeRef of excludeRefs) {
         const { current: excludeEl } = excludeRef;
@@ -27,14 +28,14 @@ export function useClickOutside(
       savedCallback.current(event);
     };
 
-    for (const eventName of events) {
+    for (const eventName of defaultEvents) {
       document.addEventListener(eventName, handler);
     }
 
     return () => {
-      for (const eventName of events) {
+      for (const eventName of defaultEvents) {
         document.removeEventListener(eventName, handler);
       }
     };
-  }, [events, ref, excludeRefs]);
+  }, [enabled, ref, excludeRefs]);
 }

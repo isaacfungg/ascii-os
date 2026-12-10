@@ -13,6 +13,7 @@ export interface SystemSlice {
   toggleWIFI: () => void;
   toggleBluetooth: () => void;
   toggleAirdrop: () => void;
+  setFullscreen: (v: boolean) => void;
   toggleFullScreen: (v: boolean) => void;
   setVolume: (v: number) => void;
   setBrightness: (v: number) => void;
@@ -35,11 +36,11 @@ export const createSystemSlice: StateCreator<SystemSlice> = (set) => ({
   toggleWIFI: () => set((state) => ({ wifi: !state.wifi })),
   toggleBluetooth: () => set((state) => ({ bluetooth: !state.bluetooth })),
   toggleAirdrop: () => set((state) => ({ airdrop: !state.airdrop })),
-  toggleFullScreen: (v) =>
-    set(() => {
-      v ? enterFullScreen() : exitFullScreen();
-      return { fullscreen: v };
-    }),
+  setFullscreen: (fullscreen) => set({ fullscreen }),
+  toggleFullScreen: (enabled) => {
+    if (enabled) enterFullScreen();
+    else exitFullScreen();
+  },
   setVolume: (v) => set(() => ({ volume: v })),
   setBrightness: (v) => set(() => ({ brightness: v }))
 });

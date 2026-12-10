@@ -1,3 +1,5 @@
+import { ApplicationIcon } from "./ApplicationIcon";
+import { BracketButton, TerminalHeading } from "~/shell/AsciiUI";
 import type { KeyboardEvent, RefObject } from "react";
 import { launchApplication } from "~/apps/launch-application";
 import { isPortfolioApplication, searchApplications } from "~/apps/registry";
@@ -24,7 +26,8 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
   ];
   const selected = [...apps, ...portfolio][selectedIndex];
 
-  useClickOutside(panelRef, onClose, [btnRef]);
+  const excluded = useMemo(() => [btnRef], [btnRef]);
+  useClickOutside(panelRef, onClose, excluded);
   useEffect(() => {
     selectedRef.current?.scrollIntoView({ block: "nearest" });
   }, [selected?.id]);
@@ -35,8 +38,15 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
   };
 
   const activate = (id: string) => {
-    launchApplication(id);
-    onClose();
+    const result = launchApplication(id);
+    if (result.kind === "window") {
+      onClose();
+      requestAnimationFrame(() => document.getElementById(result.windowId)?.focus());
+    } else if (result.kind === "external") {
+      dismiss();
+    } else {
+      onClose();
+    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -49,18 +59,36 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
     } else if (key === "Enter" && selected) {
       event.preventDefault();
       activate(selected.id);
-    } else if (key === "Escape") {
-      dismiss();
     }
   };
 
   return (
-    <div className="os-search" ref={panelRef} role="dialog" aria-label="App search">
+    <div
+      className="os-search"
+      ref={panelRef}
+      role="dialog"
+      aria-label="App search"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && !event.nativeEvent.isComposing) dismiss();
+      }}
+    >
+      <header className="os-launcher-header">
+        <TerminalHeading>Spotlight</TerminalHeading>
+        <BracketButton
+          className="os-search-close"
+          onClick={dismiss}
+          aria-label="Close search"
+        >
+          X
+        </BracketButton>
+      </header>
       <div className="os-search-field">
-        <span className="os-icon i-lucide:search" aria-hidden="true" />
+        <span className="os-launcher-prompt" aria-hidden="true">
+          $ find
+        </span>
         <input
           type="search"
-          placeholder="Search apps and projects"
+          placeholder="App name or keyword"
           value={searchText}
           onChange={(event) => {
             setSearchText(event.target.value);
@@ -74,14 +102,6 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
           aria-activedescendant={selected ? `spotlight-option-${selected.id}` : undefined}
           autoFocus
         />
-        <button
-          className="os-search-close"
-          type="button"
-          onClick={dismiss}
-          aria-label="Close search"
-        >
-          <span className="os-icon i-lucide:x" aria-hidden="true" />
-        </button>
       </div>
       {showResults && (
         <>
@@ -115,13 +135,12 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
                             aria-selected={active}
                             onClick={() => activate(app.id)}
                           >
-                            <span className={`os-icon ${app.icon}`} aria-hidden="true" />
+                            <ApplicationIcon name={app.icon} />
                             <span>{app.title}</span>
                             {active && (
-                              <span
-                                className="os-search-enter i-lucide:corner-down-left"
-                                aria-hidden="true"
-                              />
+                              <span className="os-search-enter" aria-hidden="true">
+                                [Enter]
+                              </span>
                             )}
                           </li>
                         );

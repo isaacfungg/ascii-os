@@ -1,21 +1,28 @@
+const readSize = () => ({ winWidth: window.innerWidth, winHeight: window.innerHeight });
+
 export function useWindowSize() {
-  const [state, setState] = useState({
-    winWidth: window.innerWidth,
-    winHeight: window.innerHeight
-  });
+  const [state, setState] = useState(readSize);
 
   useEffect(() => {
-    const handler = () => {
-      setState({
-        winWidth: window.innerWidth,
-        winHeight: window.innerHeight
+    let frame = 0;
+    const resize = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const next = readSize();
+        setState((previous) =>
+          previous.winWidth === next.winWidth && previous.winHeight === next.winHeight
+            ? previous
+            : next
+        );
       });
     };
 
-    window.addEventListener("resize", handler);
-
+    window.addEventListener("resize", resize, { passive: true });
+    resize();
     return () => {
-      window.removeEventListener("resize", handler);
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(frame);
     };
   }, []);
 

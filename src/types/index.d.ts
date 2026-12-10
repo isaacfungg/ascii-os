@@ -6,4 +6,4 @@ export interface SessionActions {
   sleep: () => void;
 }
 
-export { BearMdData, BearData, MusicData } from "./configs";
+export { MusicData } from "./configs";

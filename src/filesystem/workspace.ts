@@ -1,11 +1,11 @@
-import { portfolio } from "~/portfolio/content";
+import { formatPortfolioProjects, portfolio } from "~/portfolio/content";
+import { secretWorkspaceFiles } from "./secret-files";
 import { createVirtualFileSystem } from "./virtual";
 
 export const bundledWorkspaceFiles = {
-  "/about/bio.txt": portfolio.profile.introduction ?? "Personal introduction pending.",
-  "/about/projects.txt": portfolio.projects
-    .map(({ title, summary }) => `${title}: ${summary}`)
-    .join("\n"),
+  ...secretWorkspaceFiles,
+  "/about/bio.txt": portfolio.profile.introduction,
+  "/about/projects.txt": formatPortfolioProjects(),
   "/readme.txt": "ASCII OS. Type help for available commands."
 };
 
@@ -16,8 +16,10 @@ export const workspace = createVirtualFileSystem(bundledWorkspaceFiles, {
   save: (value) => localStorage.setItem(key, value)
 });
 
-window.addEventListener("storage", (event) => {
+const syncStorage = (event: StorageEvent) => {
   if (event.storageArea === localStorage && (event.key === key || event.key === null)) {
     workspace.refresh();
   }
-});
+};
+window.addEventListener("storage", syncStorage);
+import.meta.hot?.dispose(() => window.removeEventListener("storage", syncStorage));

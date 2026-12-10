@@ -1,18 +1,28 @@
-import { Component, lazy, Suspense, type ComponentType, type ReactNode } from "react";
+import { AsciiLoading } from "~/shell/AsciiUI";
+import {
+  Component,
+  lazy,
+  memo,
+  Suspense,
+  type ComponentType,
+  type ReactNode
+} from "react";
+import { applicationFeatures } from "./feature-flags";
 import type { WindowApplicationId } from "./registry";
 
 const views = {
   about: lazy(() => import("~/portfolio/About")),
   projects: lazy(() => import("~/portfolio/Projects")),
   experience: lazy(() => import("~/portfolio/Experience")),
-  resume: lazy(() => import("~/portfolio/Resume")),
-  bear: lazy(() => import("~/components/apps/Bear")),
-  typora: lazy(() => import("~/components/apps/Typora")),
+  skills: lazy(() => import("~/portfolio/Skills")),
+  resume: applicationFeatures.resume ? lazy(() => import("~/portfolio/Resume")) : null,
+  contact: lazy(() => import("~/portfolio/Contact")),
   safari: lazy(() => import("~/components/apps/Safari")),
   vscode: lazy(() => import("~/components/apps/VSCode")),
-  facetime: lazy(() => import("~/components/apps/FaceTime")),
-  terminal: lazy(() => import("~/components/apps/Terminal"))
-} satisfies Record<WindowApplicationId, ComponentType>;
+  terminal: lazy(() => import("~/components/apps/Terminal")),
+  music: lazy(() => import("~/components/apps/Music")),
+  arcade: lazy(() => import("~/arcade/Arcade"))
+} satisfies Record<WindowApplicationId, ComponentType | null>;
 
 class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -32,16 +42,15 @@ class AppErrorBoundary extends Component<{ children: ReactNode }, { failed: bool
   }
 }
 
-export default function AppContent({ id }: { id: WindowApplicationId }) {
+export default memo(function AppContent({ id }: { id: WindowApplicationId }) {
   const View = views[id];
+  if (!View) return null;
 
   return (
     <AppErrorBoundary>
-      <Suspense
-        fallback={<div className="p-4 text-sm bg-c-100 text-c-700">Loading…</div>}
-      >
+      <Suspense fallback={<AsciiLoading>Loading application…</AsciiLoading>}>
         <View />
       </Suspense>
     </AppErrorBoundary>
   );
-}
+});

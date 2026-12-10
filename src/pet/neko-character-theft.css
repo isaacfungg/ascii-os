@@ -1,0 +1,14 @@
+::highlight(neko-borrowed-character) {
+  color: transparent;
+  text-shadow: none;
+}
+
+.neko-borrowed-character {
+  position: absolute;
+  inset: 0 auto auto 0;
+  z-index: 74;
+  pointer-events: none;
+  user-select: none;
+  white-space: pre;
+  text-shadow: 0 0 4px #000;
+}

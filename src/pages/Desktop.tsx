@@ -1,15 +1,47 @@
+import NekoDevice from "~/pet/NekoDevice";
+import { useNekoVisibility } from "~/pet/visibility";
+import { MusicPlaybackProvider } from "~/shell/MusicPlayback";
+import { useVisualPreferences } from "~/shell/animation-preferences";
 import type { CSSProperties } from "react";
 import { useShallow } from "zustand/react/shallow";
 import AppContent from "~/apps/AppContent";
 import { launchApplication } from "~/apps/launch-application";
 import { applications, getApplication } from "~/apps/registry";
 import AsciiWallpaper from "~/shell/AsciiWallpaper";
+import BlackHole from "~/shell/BlackHole";
+import UfoEncounter, { type NekoAbduction } from "~/shell/UfoEncounter";
 import { getWindowBounds } from "~/stores/slices/windows";
 import { appBarHeight, desktopBarHeight } from "~/utils";
 import type { SessionActions } from "~/types";
 
-export default function Desktop(props: SessionActions) {
+interface DesktopProps extends SessionActions {
+  restartFromBlackHole: () => void;
+}
+
+export default function Desktop(props: DesktopProps) {
+  return (
+    <MusicPlaybackProvider>
+      <DesktopShell {...props} />
+    </MusicPlaybackProvider>
+  );
+}
+
+function DesktopShell(props: DesktopProps) {
+  const showPet = useNekoVisibility((state) => state.visible);
+  const wallpaper = useVisualPreferences((state) => state.wallpaper);
+  const desktopEffects = useVisualPreferences((state) => state.desktopEffects);
   const [spotlight, setSpotlight] = useState(false);
+  const [blackHole, setBlackHole] = useState<{ x: number; y: number }>();
+  const [abduction, setAbduction] = useState<NekoAbduction>();
+  const planetClicks = useRef(0);
+  const inspectPlanet = (center: { x: number; y: number }) => {
+    if (blackHole || abduction) return;
+    planetClicks.current++;
+    if (planetClicks.current === 5) {
+      planetClicks.current = 0;
+      setBlackHole(center);
+    }
+  };
   const searchRef = useRef<HTMLButtonElement>(null);
   const { winWidth, winHeight } = useWindowSize();
   const { brightness, dockSize, windows, windowOrder, activeWindowId, windowWorkspace } =
@@ -48,6 +80,7 @@ export default function Desktop(props: SessionActions) {
     }
     return () => {
       const { resetWindows, setLaunchpadOpen } = useStore.getState();
+      useNekoVisibility.setState({ visible: false });
       resetWindows();
       setLaunchpadOpen(false);
     };
@@ -60,7 +93,14 @@ export default function Desktop(props: SessionActions) {
   const hideDockAndTopbar = activeWindow?.mode === "maximized";
   useEffect(() => {
     const handleShortcut = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (
+        !document.querySelector(".black-hole-event") &&
+        !event.defaultPrevented &&
+        !event.isComposing &&
+        !useStore.getState().launchpadOpen &&
+        (event.metaKey || event.ctrlKey) &&
+        event.key.toLowerCase() === "k"
+      ) {
         event.preventDefault();
         if (!event.repeat) setSpotlight((open) => !open);
       }
@@ -82,7 +122,14 @@ export default function Desktop(props: SessionActions) {
         } as CSSProperties
       }
     >
-      <AsciiWallpaper />
+      <AsciiWallpaper
+        width={winWidth}
+        height={winHeight}
+        interactive
+        showPlanet={wallpaper === "orbit"}
+        onPlanetClick={inspectPlanet}
+        suspendEffects={Boolean(blackHole)}
+      />
       <TopBar
         {...props}
         title={currentTitle ?? "Desktop"}
@@ -92,8 +139,18 @@ export default function Desktop(props: SessionActions) {
         toggleSpotlight={() => setSpotlight((open) => !open)}
       />
 
+      <NekoDevice
+        hidden={hideDockAndTopbar || !showPet}
+        abduction={abduction}
+        suspendEscape={Boolean(blackHole)}
+      />
+      <UfoEncounter
+        enabled={desktopEffects && !hideDockAndTopbar && !blackHole}
+        onAbduction={setAbduction}
+      />
+
       {/* Desktop Apps */}
-      <div className="absolute inset-0 z-10">
+      <div className="absolute inset-0 z-10 os-window-plane">
         {Object.values(windows).map((record) => {
           const app = getApplication(record.appId);
           if (app?.kind !== "window") return null;
@@ -118,6 +175,9 @@ export default function Desktop(props: SessionActions) {
       {spotlight && <Spotlight onClose={() => setSpotlight(false)} btnRef={searchRef} />}
       <Launchpad />
       <Dock hide={hideDockAndTopbar} />
+      {blackHole && (
+        <BlackHole origin={blackHole} onComplete={props.restartFromBlackHole} />
+      )}
     </main>
   );
 }

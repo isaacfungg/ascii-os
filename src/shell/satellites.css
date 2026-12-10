@@ -1,0 +1,56 @@
+.os-orbit-objects {
+  z-index: 1;
+}
+
+.os-orbit-objects .os-orbit-satellite {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.7rem;
+  min-block-size: 1.7rem;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.os-orbit-objects .os-orbit-satellite[data-orbit-visible="true"] {
+  visibility: visible;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.os-orbit-satellite:is(:hover, :focus-visible) {
+  color: var(--os-text);
+}
+
+.os-satellite-burst {
+  position: absolute;
+  z-index: 1;
+  color: var(--os-text);
+  font: 500 13px/1 var(--os-art-font);
+  pointer-events: none;
+  opacity: 0;
+  animation: os-satellite-burst 660ms ease-out both;
+}
+
+.os-satellite-burst > span {
+  position: absolute;
+  translate: -50% -50%;
+}
+
+.os-satellite-burst > span:not(:first-child) { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is([data-motion="full"], [data-motion="subtle"]) .os-satellite-burst > span {
+    opacity: 1;
+    animation: os-satellite-spark 640ms cubic-bezier(.1, .55, .32, 1) both;
+  }
+}
+
+@keyframes os-satellite-spark {
+  from { transform: translate(0, 0); opacity: 1; }
+  to { transform: translate(var(--spark-x), var(--spark-y)); opacity: 0; }
+}
+
+@keyframes os-satellite-burst {
+  0%, 25% { opacity: 1; }
+  100% { opacity: 0; }
+}

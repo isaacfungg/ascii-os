@@ -1,79 +1,98 @@
-export interface HTMLAudioState {
-  volume: number;
-  playing: boolean;
-}
+import { useEffect, useRef, useState } from "react";
 
-export interface HTMLAudioProps {
-  src: string;
-  autoReplay?: boolean;
-}
+export function useAudio(src: string, volume: number) {
+  const current = useRef<HTMLAudioElement | null>(null);
+  const graph = useRef<AudioContext | null>(null);
+  const [element, setElement] = useState<HTMLAudioElement | null>(null);
+  const [analyser, setAnalyser] = useState<AnalyserNode | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
 
-export function useAudio(props: HTMLAudioProps) {
-  const element = new Audio(props.src);
-  const ref = useRef<HTMLAudioElement>(element);
+  useEffect(() => {
+    if (current.current) current.current.volume = volume;
+  }, [volume]);
 
-  const [state, setState] = useState<HTMLAudioState>({
-    volume: 1,
-    playing: false
-  });
-
-  const controls = {
-    play: (): Promise<void> | void => {
-      const el = ref.current;
-      if (el) {
-        setState({ ...state, playing: true });
-        return el.play();
+  useEffect(
+    () => () => {
+      const audio = current.current;
+      current.current = null;
+      if (audio) {
+        audio.onplay = null;
+        audio.onpause = null;
+        audio.onerror = null;
+        audio.pause();
+        audio.removeAttribute("src");
+        audio.load();
+      }
+      if (graph.current) {
+        void graph.current.close().catch(() => undefined);
+        graph.current = null;
       }
     },
+    []
+  );
 
-    pause: (): Promise<void> | void => {
-      const el = ref.current;
-      if (el) {
-        setState({ ...state, playing: false });
-        return el.pause();
-      }
-    },
+  const pause = () => current.current?.pause();
 
-    toggle: (): Promise<void> | void => {
-      const el = ref.current;
-      if (el) {
-        const promise = state.playing ? el.pause() : el.play();
-        setState({ ...state, playing: !state.playing });
-        return promise;
-      }
-    },
-
-    volume: (value: number): void => {
-      const el = ref.current;
-      if (el) {
-        value = Math.min(1, Math.max(0, value));
-        el.volume = value;
-        setState({ ...state, volume: value });
-      }
+  const toggle = () => {
+    if (!current.current) {
+      const audio = new Audio(src);
+      audio.loop = true;
+      audio.volume = volume;
+      audio.onplay = () => setPlaying(true);
+      audio.onpause = () => setPlaying(false);
+      audio.onerror = () => {
+        setPlaying(false);
+        setFailed(true);
+      };
+      current.current = audio;
+      setElement(audio);
     }
+
+    const audio = current.current;
+    if (!audio.paused) {
+      pause();
+      return;
+    }
+
+    setFailed(false);
+    if (audio.error) audio.load();
+    if (!graph.current && typeof AudioContext !== "undefined") {
+      try {
+        const context = new AudioContext();
+        graph.current = context;
+        // Only route audio through Web Audio after the browser starts the context.
+        void context
+          .resume()
+          .then(() => {
+            if (current.current !== audio) return;
+            const meter = context.createAnalyser();
+            meter.fftSize = 2048;
+            meter.minDecibels = -80;
+            meter.maxDecibels = -25;
+            const source = context.createMediaElementSource(audio);
+            source.connect(meter);
+            meter.connect(context.destination);
+            setAnalyser(meter);
+          })
+          .catch(() => undefined);
+      } catch {
+        // Playback is still available on browsers without Web Audio.
+      }
+    } else if (graph.current?.state === "suspended") {
+      void graph.current.resume().catch(() => undefined);
+    }
+
+    void audio.play().catch((error: unknown) => {
+      if (
+        current.current === audio &&
+        !(error instanceof DOMException && error.name === "AbortError")
+      ) {
+        setPlaying(false);
+        setFailed(true);
+      }
+    });
   };
 
-  useEffect(() => {
-    const handler = () => {
-      if (props.autoReplay) controls.play();
-    };
-
-    element.addEventListener("ended", handler);
-    return () => {
-      element.removeEventListener("ended", handler);
-    };
-  }, [props.autoReplay]);
-
-  useEffect(() => {
-    const el = ref.current!;
-
-    if (!el) return;
-
-    setState({
-      volume: el.volume,
-      playing: !el.paused
-    });
-  }, [props.src]);
-
-  return [element, state, controls, ref] as const;
+  return { playing, pause, toggle, element, analyser, failed };
 }

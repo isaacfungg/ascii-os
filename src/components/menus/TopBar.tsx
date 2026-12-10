@@ -1,9 +1,34 @@
-import { format } from "date-fns";
+import { AsciiIndicator, AsciiStatus } from "~/shell/AsciiUI";
 import { isFullScreen } from "~/utils";
-import { music } from "~/configs";
+import { useMusicPlayback } from "~/shell/MusicPlayback";
 import type { RefObject } from "react";
 import type { SessionActions } from "~/types";
 import type { ShellPanel } from "./SystemPanel";
+
+const clockTime = new Intl.DateTimeFormat("en-GB", {
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23"
+});
+const clockDate = new Intl.DateTimeFormat("en-US", {
+  weekday: "short",
+  month: "short",
+  day: "numeric"
+});
+
+function Clock() {
+  const [date, setDate] = useState(() => new Date());
+  useInterval(() => setDate(new Date()), 30_000);
+  return (
+    <time
+      className="os-clock"
+      dateTime={date.toISOString()}
+      title={clockDate.format(date)}
+    >
+      <AsciiStatus>{clockTime.format(date)}</AsciiStatus>
+    </time>
+  );
+}
 
 interface TopBarProps extends SessionActions {
   title: string;
@@ -19,30 +44,24 @@ export default function TopBar(props: TopBarProps) {
   const settingsRef = useRef<HTMLButtonElement>(null);
   const networkRef = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<ShellPanel | null>(null);
-  const [date, setDate] = useState(() => new Date());
   const wifi = useStore((state) => state.wifi);
-  const volume = useStore((state) => state.volume);
-  const [, audioState, controls] = useAudio({ src: music.audio, autoReplay: true });
+  const audio = useMusicPlayback();
+  const panelTriggers = useMemo(() => [systemRef, settingsRef, networkRef], []);
 
-  useClickOutside(panelRef, () => setPanel(null), [systemRef, settingsRef, networkRef]);
-  useInterval(() => setDate(new Date()), 1000 * 30);
+  useClickOutside(panelRef, () => setPanel(null), panelTriggers, panel !== null);
 
   useEffect(() => {
-    const sync = () => useStore.getState().toggleFullScreen(isFullScreen());
+    const sync = () => useStore.getState().setFullscreen(isFullScreen());
     sync();
     document.addEventListener("fullscreenchange", sync);
     return () => document.removeEventListener("fullscreenchange", sync);
   }, []);
 
-  useEffect(() => {
-    controls.volume(volume / 100);
-  }, [volume]);
-
   const togglePanel = (target: ShellPanel) =>
     setPanel((current) => (current === target ? null : target));
 
   const sessionAction = (action: () => void) => () => {
-    controls.pause();
+    audio.pause();
     action();
   };
 
@@ -70,7 +89,10 @@ export default function TopBar(props: TopBarProps) {
           ref={systemRef}
           onClick={() => togglePanel("system")}
         >
-          <span className="os-icon i-lucide:terminal" aria-hidden="true" />
+          <span className="ascii-prompt" aria-hidden="true">
+            &gt;
+            <AsciiIndicator glyph="_" variant="pulse" delay={750} />
+          </span>
           <span>ASCII OS</span>
         </button>
         <span className="os-active-app" title={props.title}>
@@ -116,20 +138,14 @@ export default function TopBar(props: TopBarProps) {
         >
           <span className="os-icon i-lucide:settings-2" aria-hidden="true" />
         </button>
-        <time
-          className="os-clock"
-          dateTime={date.toISOString()}
-          title={format(date, "eee MMM d")}
-        >
-          {format(date, "HH:mm")}
-        </time>
+        <Clock />
       </div>
       {panel && (
         <div className={`os-popover os-popover-${panel}`} ref={panelRef}>
           <SystemPanel
             panel={panel}
-            playing={audioState.playing}
-            toggleAudio={controls.toggle}
+            playing={audio.playing}
+            toggleAudio={audio.toggle}
             lock={sessionAction(props.lock)}
             sleep={sessionAction(props.sleep)}
             restart={sessionAction(props.restart)}

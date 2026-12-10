@@ -1,0 +1,94 @@
+.contact-app { background: var(--os-bg); }
+
+.contact-layout,
+.contact-console,
+.contact-console > header {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--os-space-3);
+}
+
+.contact-console > header { gap: var(--os-space-2); }
+
+.contact-art {
+  --ascii-art-target: clamp(7px, 1.17cqw, calc(12px * var(--os-art-scale)));
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+  padding: var(--os-space-2);
+  color: var(--os-text);
+}
+
+.contact-art pre {
+  font-size: min(var(--ascii-art-target), calc(100cqi / var(--ascii-art-width, 16)));
+  line-height: 1.1;
+  padding-block: 1px;
+}
+
+.contact-art > pre {
+  position: absolute;
+  inset: 9% 6% auto auto;
+  color: var(--os-muted);
+  animation: contact-signal 4.8s steps(3, end) 600ms infinite;
+}
+
+@keyframes contact-signal {
+  0%, 100% { opacity: .75; translate: 0 0; }
+  40% { opacity: .35; translate: 5px -4px; }
+  70% { opacity: 1; translate: 9px -8px; }
+}
+
+.contact-channels { display: grid; gap: var(--os-space-2); }
+.contact-channels > div { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: var(--os-space-2); }
+.contact-channels dt { font-weight: 600; }
+.contact-channels a { text-decoration: underline; text-underline-offset: 3px; }
+.contact-channels a:hover { background: var(--os-hover); }
+
+.contact-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--os-space-2);
+}
+
+.contact-copy {
+  flex: none;
+  min-height: var(--os-button-height);
+  padding-inline: var(--os-button-padding-compact);
+  border: calc(1px + var(--os-app-stroke)) solid var(--ascii-frame-active);
+}
+
+.contact-actions [role="status"] { color: var(--os-muted); font-size: var(--os-type-compact); }
+
+.contact-log-label {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--os-space-2);
+  font-size: var(--os-type-detail);
+}
+
+.contact-logs { color: var(--os-muted); font-size: var(--os-type-compact); }
+
+@container app-window (min-width: 660px) {
+  .contact-layout { grid-template-columns: minmax(0, 0.83fr) minmax(0, 1.17fr); }
+}
+
+@container app-window (max-width: 659px) {
+  .contact-art { grid-row: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-art > pre { animation: none; }
+}
+
+.contact-app { padding: var(--os-space-4); }
+.contact-console { gap: var(--os-space-2); }
+.contact-channels { gap: var(--os-space-1); }
+
+.contact-console .ascii-panel {
+  gap: var(--os-space-1);
+  padding: var(--os-space-2);
+}

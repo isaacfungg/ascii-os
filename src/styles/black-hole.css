@@ -1,0 +1,123 @@
+/* Keep the singularity between the wallpaper and the window plane. */
+.black-hole-artwork-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.black-hole-event {
+  position: absolute;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: clip;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.black-hole-status {
+  position: absolute;
+  inset: auto 0 20%;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin-inline: auto;
+  padding: 4px 8px;
+  border: 1px solid var(--os-border-active);
+  background: var(--os-bg);
+  font-size: var(--os-type-detail);
+}
+
+.black-hole-vortex, .black-hole-point, .black-hole-outage { display: none; }
+
+.os-desktop[data-black-hole="active"] .black-hole-status {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.os-desktop[data-black-hole="active"] .black-hole-vortex {
+  display: block;
+  position: absolute;
+  left: var(--hole-x);
+  top: var(--hole-y);
+  width: clamp(310px, 91vmin, 750px);
+  height: auto;
+  translate: -50% -50%;
+  animation: black-hole-form 6s ease-in-out both;
+}
+
+.os-desktop[data-black-hole="active"] .os-wallpaper-planet {
+  animation: black-hole-planet 3.3s ease-in both;
+}
+
+.os-desktop[data-black-hole="active"] .black-hole-point {
+  display: block;
+  position: absolute;
+  left: var(--hole-x);
+  top: var(--hole-y);
+  width: 4px;
+  height: 4px;
+  translate: -50% -50%;
+  background: #fff;
+  box-shadow: 0 0 8px #fff;
+  animation: black-hole-singularity 850ms 5.35s both;
+}
+
+.os-desktop[data-black-hole="active"] .black-hole-outage {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: #000;
+  animation: black-hole-blackout 350ms calc(var(--hole-blackout-start) - 350ms) ease-in both;
+}
+
+@keyframes black-hole-planet {
+  0% { opacity: 1; scale: 1; rotate: 0deg; }
+  40% { opacity: .85; scale: .86 .73; rotate: -8deg; }
+  100% { opacity: 0; scale: .35 .25; rotate: -37deg; }
+}
+
+@keyframes black-hole-form {
+  0% { opacity: 0; scale: .6 .75; }
+  28% { opacity: .93; scale: .98; }
+  71% { opacity: 1; scale: 1.04; }
+  89% { opacity: 1; scale: .86; }
+  100% { opacity: 0; scale: .008; }
+}
+
+@keyframes black-hole-singularity {
+  0% { opacity: 0; scale: .5; }
+  53% { opacity: 1; scale: 1.25; }
+  100% { opacity: 0; scale: .12; }
+}
+
+@keyframes black-hole-blackout { from { opacity: 0; } to { opacity: 1; } }
+
+/* The dock frame is separate from its individually animated shortcuts. */
+.os-desktop[data-black-hole="active"] .os-dock {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.black-hole-dock-frame {
+  display: none;
+  position: absolute;
+  z-index: 49;
+  border: var(--os-chrome-stroke) dashed var(--os-border-active);
+  background: var(--os-bg);
+  border-radius: var(--os-radius);
+  pointer-events: none;
+}
+
+.os-desktop[data-black-hole="active"] .black-hole-dock-frame { display: block; }
+
+.os-desktop[data-black-hole="active"] .os-dock-tooltip { display: none; }
+
+.os-desktop[data-black-hole-blackout="true"] > :not(.black-hole-event) {
+  opacity: 0 !important;
+  pointer-events: none;
+}

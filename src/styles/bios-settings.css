@@ -1,0 +1,121 @@
+.os-popover.os-popover-settings {
+  width: min(590px, calc(100vw - 16px));
+  border-width: calc(var(--os-panel-border) + .5px);
+  border-color: var(--ascii-frame-active);
+  background: var(--os-bg);
+}
+
+.bios-settings {
+  --bios-type-scale: 1.1;
+  --bios-panel-border: calc(var(--os-panel-border) + .5px);
+  --bios-control-border: calc(var(--os-line) + .75px);
+  --bios-divider: var(--bios-panel-border) dashed var(--os-panel-ink);
+  display: grid;
+  gap: var(--os-space-3);
+  padding: var(--os-space-3);
+  font-size: calc(var(--os-type-body) * var(--bios-type-scale));
+}
+
+.bios-settings header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--os-space-2);
+}
+
+.bios-settings .ascii-heading {
+  font-size: calc(var(--ascii-heading-size) * var(--bios-type-scale));
+}
+
+.bios-settings .ascii-divider { border-block-start: var(--bios-divider); }
+
+.bios-settings footer { color: var(--os-muted); }
+
+.bios-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--os-space-2);
+}
+
+.bios-settings .ascii-button {
+  min-height: var(--os-button-height);
+  padding-inline: var(--os-space-2);
+  border: var(--bios-control-border) solid var(--os-panel-ink);
+  border-radius: var(--os-button-radius);
+}
+
+.bios-tabs .ascii-button {
+  flex: 1 0 auto;
+  min-height: var(--os-button-compact-height);
+}
+
+.bios-settings .bios-row select {
+  max-inline-size: 100%;
+  padding-inline: var(--os-space-2);
+  border-width: calc(var(--os-button-border) + .75px);
+  font: inherit;
+}
+
+.bios-tabs .ascii-button[aria-selected="true"],
+.bios-row .ascii-button[aria-pressed="true"] {
+  color: var(--os-bg);
+  background: var(--os-text);
+}
+
+.bios-pane {
+  display: grid;
+  min-height: 164px;
+  align-content: start;
+  padding: var(--os-space-3);
+  border: var(--bios-panel-border) solid var(--os-panel-ink);
+}
+
+.bios-pane[hidden] { display: none; }
+.bios-pane > p { color: var(--os-muted); font-size: calc(var(--os-type-compact) * var(--bios-type-scale)); }
+
+.bios-row,
+.bios-system-info > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--os-space-3);
+  min-height: var(--os-hit);
+  padding-block: var(--os-space-1);
+}
+
+.bios-row + .bios-row,
+.bios-system-info > div + div { border-block-start: var(--bios-divider); }
+
+.bios-row small { display: block; color: var(--os-muted); }
+.bios-range input { min-width: 0; width: min(42%, 155px); accent-color: var(--os-muted); }
+.bios-system-info dt { color: var(--os-muted); }
+.bios-settings footer { font-size: calc(var(--os-type-detail) * var(--bios-type-scale)); }
+.bios-settings footer .ascii-status + .ascii-status { margin-inline-start: var(--os-space-2); }
+
+.bios-note {
+  margin-block: var(--os-space-2);
+  padding-block: var(--os-space-2);
+  border-block-start: var(--bios-divider);
+}
+
+.bios-system-profile {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: var(--os-space-3);
+  margin-block-end: var(--os-space-2);
+}
+
+.bios-computer {
+  display: grid;
+  place-items: center;
+  padding: var(--os-space-2);
+  border-width: var(--bios-panel-border);
+}
+
+.bios-computer pre { font-size: clamp(8.8px, 2.2vw, 12.1px); }
+.bios-system-info dd { text-align: end; }
+
+@media (max-width: 430px) {
+  .bios-system-profile { grid-template-columns: minmax(0, 1fr); }
+  .bios-row { flex-wrap: wrap; }
+}

@@ -1,3 +1,5 @@
+import { portfolio } from "~/portfolio/content";
+import { AsciiIndicator, BracketButton } from "~/shell/AsciiUI";
 import AsciiWallpaper from "~/shell/AsciiWallpaper";
 import type { SessionActions } from "~/types";
 
@@ -7,20 +9,38 @@ export default function Login({
   restart,
   shutDown
 }: SessionActions) {
+  const { winWidth, winHeight } = useWindowSize();
+  const { name, portrait } = portfolio.profile;
   return (
     <main className="os-shell os-entry os-login">
-      <AsciiWallpaper />
-      <section className="os-entry-content os-login-panel">
-        <span className="os-entry-icon i-lucide:terminal" aria-hidden="true" />
-        <h1>ASCII OS</h1>
-        <button
-          className="os-action os-action-primary"
-          type="button"
-          onClick={enterDesktop}
+      <AsciiWallpaper width={winWidth} height={winHeight} />
+      <section className="os-entry-content os-login-panel" aria-labelledby="login-user">
+        <img
+          className="os-login-portrait"
+          src={portrait.src}
+          width={portrait.width}
+          height={portrait.height}
+          alt=""
+        />
+        <h1 id="login-user">
+          {name}
+          <AsciiIndicator glyph="_" />
+        </h1>
+        <form
+          className="os-login-form"
+          autoComplete="off"
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.currentTarget.reset();
+            enterDesktop();
+          }}
         >
-          Enter desktop
-          <span className="os-icon i-lucide:arrow-right" aria-hidden="true" />
-        </button>
+          <label htmlFor="desktop-password">
+            Password <span>(optional)</span>
+          </label>
+          <input id="desktop-password" type="password" autoComplete="off" autoFocus />
+          <BracketButton type="submit">Sign In</BracketButton>
+        </form>
       </section>
       <nav className="os-power-controls" aria-label="Power controls">
         <button className="os-action" onClick={sleep}>
