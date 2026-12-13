@@ -10,14 +10,7 @@ export type PetItem = keyof typeof petItems;
 type Unlock = Exclude<PetItem, "food" | "toy">;
 export type PetGame = "catch" | "reaction" | "memory";
 export type PetPose =
-  | "idle"
-  | "walk"
-  | "blink"
-  | "stretch"
-  | "eat"
-  | "sleep"
-  | "play"
-  | "happy";
+  "idle" | "walk" | "blink" | "stretch" | "eat" | "sleep" | "play" | "happy";
 export const petStats = ["happiness", "fullness", "cleanliness", "energy"] as const;
 export const petGames = ["catch", "reaction", "memory"] as const;
 const unlocks = ["bow", "inverted", "grid"] as const;

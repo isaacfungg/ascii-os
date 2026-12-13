@@ -425,7 +425,7 @@ export function NekoRoaming({
       const destination = passes[trip % passes.length];
       const fallback = { x: trip % 2 ? floor.to.x : floor.from.x, y: floor.from.y };
       trip++;
-      const point = destination ? midpoint(destination) : cursor ?? fallback;
+      const point = destination ? midpoint(destination) : (cursor ?? fallback);
       return planDesktopRoute(surfaces, position, point, destination?.id);
     };
 

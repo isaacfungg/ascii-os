@@ -18,6 +18,8 @@ const resourcePolicy = [
 ].join("; ");
 
 const productionPolicy = `${resourcePolicy}; script-src 'self'; connect-src 'self'`;
+// frame-ancestors is only honored in an HTTP response header.
+const framingPolicy = "frame-ancestors 'none'";
 const permissionsPolicy = "camera=(), microphone=(), geolocation=()";
 
 const productionOrigin = new URL("https://www.isaac-fung.com/");
@@ -29,12 +31,15 @@ export default defineConfig({
   base: "./",
   server: {
     headers: {
-      "Content-Security-Policy": `${resourcePolicy}; script-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:`,
+      "Content-Security-Policy": `${resourcePolicy}; script-src 'self' 'unsafe-inline'; connect-src 'self' ws: wss:; ${framingPolicy}`,
       "Permissions-Policy": permissionsPolicy
     }
   },
   preview: {
-    headers: { "Permissions-Policy": permissionsPolicy }
+    headers: {
+      "Content-Security-Policy": framingPolicy,
+      "Permissions-Policy": permissionsPolicy
+    }
   },
   plugins: [
     {
