@@ -171,3 +171,71 @@ test.describe("mobile touch", () => {
     await expect(page.getByLabel("Password")).toHaveCount(0);
   });
 });
+
+test("keyboard users can move between windows and bypass ordinary Terminal output", async ({
+  page
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "getBattery", { value: undefined });
+  });
+  await login(page);
+  await expect(page.locator(".os-battery")).toHaveCount(0);
+  await dock(page, "terminal").press("Enter");
+  const terminal = app(page, "terminal");
+  await expect(terminal).toHaveAttribute("class", /os-window-active/);
+  await expect
+    .poll(() => terminal.evaluate((node) => node.contains(document.activeElement)))
+    .toBe(true);
+  const output = (await command(page, "pwd")).locator(".terminal-output");
+  await expect(output).toBeVisible();
+  expect(await output.getAttribute("tabindex")).toBeNull();
+  await button(terminal, "Minimize window").press("Enter");
+  await expect(app(page, "about")).toBeFocused();
+  await dock(page, "terminal").press("Enter");
+  await expect(button(terminal, "Minimize window")).toBeFocused();
+  await button(terminal, "Close window").press("Enter");
+  await expect(app(page, "about")).toBeFocused();
+});
+
+test("Spotlight stays on screen in a short viewport at 125% scale", async ({ page }) => {
+  await page.setViewportSize({ width: 800, height: 340 });
+  await page.addInitScript(() =>
+    localStorage.setItem("ascii-os:visual:v1:/", '{"uiScale":125}')
+  );
+  await login(page);
+  await button(page, "Search apps").click();
+  const search = page.getByRole("combobox", { name: "Spotlight Search" });
+  await search.fill("a");
+  await search.press("ArrowUp");
+  await expect(page.getByRole("option", { selected: true })).toBeInViewport();
+  const panel = (await page.getByRole("dialog", { name: "App search" }).boundingBox())!;
+  expect(panel.y + panel.height).toBeLessThanOrEqual(340);
+});
+
+test.describe("static portfolio", () => {
+  test.use({ javaScriptEnabled: false });
+  test("public content is reachable from the desktop entry without JavaScript", async ({
+    page,
+    request
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /View the portfolio summary/i }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Isaac Fung");
+    await expect(page.getByRole("heading", { name: "Projects" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Experience" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Skills" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Contact" })).toBeVisible();
+    const sitemap = await request.get("/sitemap.xml");
+    expect(await sitemap.text()).toContain(
+      "https://www.isaac-fung.com/portfolio-summary.html"
+    );
+    const resume = await request.get("/portfolio/resume-placeholder.pdf", {
+      headers: { Accept: "application/pdf" }
+    });
+    expect(resume.status()).toBe(404);
+    await page.getByRole("link", { name: "Enter ASCII OS desktop" }).click();
+    await expect(
+      page.getByRole("link", { name: /View the portfolio summary/i })
+    ).toBeVisible();
+  });
+});

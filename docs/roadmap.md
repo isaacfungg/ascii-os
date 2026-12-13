@@ -82,11 +82,15 @@ Implemented. The orbit renderer rotates the illuminated surface without moving t
 - **10A — Arcade foundation.** Implemented locally for review. The Dock opens an Arcade cabinet with illustrated previews, shared game input, round controls, optional sound and browser-local personal records.
 - **10B–10D — Arcade games.** Implemented locally for review. Orbit Patrol collects survey signals and navigates debris, Block Foundry fills cargo orders, and Circuit Runner routes through relay-operated gates. Each game shares keyboard and touch controls, round management and local personal records.
 
-## Phase 11 — Final Polish and Deployment
+## Phase 11 — Production Engineering and Stabilization
 
-- Benchmark performance and test across browsers and mobile devices.
-- Review accessibility, security, and privacy.
-- Add SEO and social previews and prepare custom domain deployment.
+- 11A implemented local data integrity and desktop recovery.
+- 11B updated the build toolchain, added framing protection, and clarified simulated sign-in.
+- 11C added production browser smoke tests to CI.
+- 11D reduced wallpaper work and improved Neko roaming and UFO positioning.
+- 11E improved keyboard focus, Terminal tab stops, Spotlight sizing, and battery reporting.
+- 11F simplified Dock and editor state and added a static portfolio summary.
+- Production deployment verification remains pending for these changes.
 
 ## Implementation constraints
 

@@ -1,8 +1,8 @@
 # Vercel release checklist
 
 - Production origin is `https://www.isaac-fung.com/`. The Vite build uses it for the canonical URL, Open Graph URLs, sitemap, and the sitemap reference in `robots.txt`. Vercel preview builds use the production canonical URL and add `noindex` when `VERCEL_ENV=preview`.
-- Vercel serves the static `dist/` directory. The desktop has one public route, `/`. App windows are opened from the shell, so no catch-all rewrite is needed. Missing files and direct app paths should return 404.
-- Once a deployment is authorized, check `/`, `/sitemap.xml`, `/robots.txt`, `/manifest.json`, the favicon, the Open Graph image, and `/music/carrier-signal.wav` for a 200 and the appropriate content type. Confirm that `/resume`, `/portfolio/resume-placeholder.pdf`, and `/music/sunflower.mp3` return 404. Verify the preview's `noindex` and the production page's crawlability.
+- Vercel serves the static `dist/` directory. The desktop is at `/` and the generated portfolio summary is at `/portfolio-summary.html`. Both URLs appear in the sitemap. App windows are opened from the shell, so no catch-all rewrite is needed. Missing files and direct app paths should return 404.
+- Once a deployment is authorized, check `/`, `/portfolio-summary.html`, `/sitemap.xml`, `/robots.txt`, `/manifest.json`, the favicon, the Open Graph image, and `/music/carrier-signal.wav` for a 200 and the appropriate content type. Confirm that `/resume`, `/portfolio/resume-placeholder.pdf`, and `/music/sunflower.mp3` return 404. Verify the preview's `noindex` and the production page's crawlability.
 - The replacement Music track, **Carrier Signal**, is an original synthesized composition and recording made for ASCII OS. It contains no third-party samples and is distributed under the repository's MIT license. The removed commercial track and résumé placeholder remain in Git history. Deleting files from the current build does not remove them from history or older deployments.
 - Pushing to a connected GitHub branch can trigger a Vercel preview automatically. Merge only after GitHub Actions and the Vercel preview check pass.
 

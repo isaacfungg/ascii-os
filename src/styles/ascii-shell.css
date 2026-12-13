@@ -528,7 +528,12 @@
 
 .os-search {
   position: absolute;
-  top: clamp(calc(var(--os-topbar-height) + 12px), 19%, 160px);
+  --search-top: clamp(calc(var(--os-topbar-height) + 12px), 19%, 160px);
+  top: var(--search-top);
+  max-height: min(calc(100% - var(--search-top) - 8px), var(--search-visible-height, 100%));
+  display: flex;
+  flex-direction: column;
+  overflow: auto;
   left: 50%;
   z-index: 70;
   width: min(560px, calc(100% - 24px));
@@ -538,6 +543,7 @@
 }
 
 .os-search-field {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   gap: var(--os-space-3);
@@ -585,7 +591,8 @@
 }
 
 .os-search-results {
-  max-height: min(52dvh, 420px);
+  min-height: 0;
+  max-height: 420px;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -875,7 +882,7 @@
   }
 
   .os-search {
-    top: calc(var(--os-topbar-height) + var(--os-space-2));
+    --search-top: calc(var(--os-topbar-height) + var(--os-space-2));
   }
 
   .os-launchpad-grid {
@@ -904,6 +911,8 @@
 html:not(.dark) .os-window-content {
   color-scheme: light;
 }
+
+.os-search .os-launcher-header { flex-shrink: 0; }
 
 .os-search .os-launcher-header,
 .os-launchpad-panel .os-launcher-header {

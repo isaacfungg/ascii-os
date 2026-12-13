@@ -50,9 +50,6 @@ declare global {
 // for type re-export
 declare global {
   // @ts-ignore
-  export type { BatteryState, UseBatteryState } from './hooks/useBattery'
-  import('./hooks/useBattery')
-  // @ts-ignore
   export type { ShellPanel } from './components/menus/SystemPanel'
   import('./components/menus/SystemPanel')
 }

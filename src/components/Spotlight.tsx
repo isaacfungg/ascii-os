@@ -1,3 +1,4 @@
+import { focusWindowAfterRender } from "~/shell/window-focus";
 import { ApplicationIcon } from "./ApplicationIcon";
 import { BracketButton, TerminalHeading } from "~/shell/AsciiUI";
 import type { KeyboardEvent, RefObject } from "react";
@@ -32,6 +33,26 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
     selectedRef.current?.scrollIntoView({ block: "nearest" });
   }, [selected?.id]);
 
+  useLayoutEffect(() => {
+    const viewport = window.visualViewport;
+    const panel = panelRef.current;
+    if (!viewport || !panel) return;
+    const sync = () => {
+      const scale = Number(panel.closest<HTMLElement>(".os-desktop")?.style.zoom) || 1;
+      const height =
+        (viewport.offsetTop + viewport.height - panel.getBoundingClientRect().top) /
+        scale;
+      panel.style.setProperty("--search-visible-height", `${Math.max(0, height - 8)}px`);
+    };
+    sync();
+    viewport.addEventListener("resize", sync);
+    viewport.addEventListener("scroll", sync);
+    return () => {
+      viewport.removeEventListener("resize", sync);
+      viewport.removeEventListener("scroll", sync);
+    };
+  }, []);
+
   const dismiss = () => {
     onClose();
     btnRef.current?.focus();
@@ -41,7 +62,7 @@ export default function Spotlight({ onClose, btnRef }: SpotlightProps) {
     const result = launchApplication(id);
     if (result.kind === "window") {
       onClose();
-      requestAnimationFrame(() => document.getElementById(result.windowId)?.focus());
+      focusWindowAfterRender(result.windowId);
     } else if (result.kind === "external") {
       dismiss();
     } else {

@@ -63,7 +63,9 @@ export default function Terminal() {
               <pre
                 className="terminal-output"
                 data-aligned={/^(?:tree|help)(?:\s|$)/.test(input.trimStart())}
-                tabIndex={0}
+                tabIndex={
+                  /^(?:tree|help)(?:\s|$)/.test(input.trimStart()) ? 0 : undefined
+                }
               >
                 {output}
               </pre>

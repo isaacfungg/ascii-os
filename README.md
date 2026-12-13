@@ -13,7 +13,7 @@ ASCII OS is a premium, minimalist desktop portfolio that pairs modern UI with re
 - Reserve ASCII graphics for wallpapers, boot animations, decorative elements, and interactive experiences. Use conventional layouts and controls for the desktop and apps.
 - Avoid dominant terminal-green palettes, neon effects, glassmorphism, and macOS branding.
 
-The shell’s palette, spacing, and typography live in [ascii-shell.css](src/styles/ascii-shell.css). The static orbital wallpaper and boot artwork use the same [ASCII frame generator](src/shell/wallpaper.ts). IBM Plex Mono is distributed with its [SIL Open Font License](public/licenses/IBM-Plex-Mono-OFL.txt).
+The shell’s palette, spacing, and typography live in [ascii-shell.css](src/styles/ascii-shell.css). The orbital wallpaper and boot artwork share [ASCII frame generation code](src/shell/wallpaper.ts). IBM Plex Mono is distributed with its [SIL Open Font License](public/licenses/IBM-Plex-Mono-OFL.txt).
 
 ## Roadmap
 
@@ -21,7 +21,7 @@ See the [ASCII OS roadmap](docs/roadmap.md) for phase status, planned work, and 
 
 ## Portfolio content
 
-Update the profile, projects, and career history in [src/portfolio/content.ts](src/portfolio/content.ts). Missing personal information is displayed as a placeholder. Project screenshots are served from [public/portfolio](public/portfolio).
+Update the profile, projects, experience, skills, and contact links in [src/portfolio/content.ts](src/portfolio/content.ts). The build uses the same content to create a static portfolio summary linked from sign-in. Project screenshots are served from [public/portfolio](public/portfolio).
 
 The Résumé application is disabled in [src/apps/feature-flags.ts](src/apps/feature-flags.ts). To publish it again, set `applicationFeatures.resume` to `true`, add a PDF and preview approved for public distribution, and update their paths in the portfolio content.
 
@@ -59,20 +59,16 @@ Build for production with minification to the `dist` folder:
 pnpm build
 ```
 
+Run the unit and production browser smoke tests after installing Chromium:
 
-&nbsp;
-
-## Changelog
-
-- **Update 2023.06.26**: Improve [FaceTime](https://support.apple.com/en-us/HT208176).
-
-
-- **Update 2021.12.05**: Simulated the device's actual battery state using [Battery API](https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API), displaying 100% charge on [unsupported browsers](https://developer.mozilla.org/en-US/docs/Web/API/Battery_Status_API#browser_compatibility).
-
-- **Update 2021.12.05**: Refactored for cleaner code by utilizing functional components and hooks. Refer to [this branch](https://github.com/Renovamen/playground-macos/tree/class-component) for the previous version implemented with class components.
-
-
-&nbsp;
+```bash
+pnpm test
+pnpm lint
+pnpm typecheck
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:browser
+```
 
 ## Credits
 
