@@ -39,3 +39,9 @@ jobs:
 
       - name: Build site
         run: pnpm build
+
+      - name: Install Chromium
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Smoke test built site
+        run: pnpm test:browser
