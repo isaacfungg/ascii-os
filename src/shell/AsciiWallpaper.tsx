@@ -22,6 +22,7 @@ export default memo(function AsciiWallpaper({
   interactive = false,
   showPlanet = true,
   suspendEffects = false,
+  occluded = false,
   onPlanetClick
 }: {
   width: number;
@@ -29,6 +30,7 @@ export default memo(function AsciiWallpaper({
   interactive?: boolean;
   showPlanet?: boolean;
   suspendEffects?: boolean;
+  occluded?: boolean;
   onPlanetClick?: (center: { x: number; y: number }) => void;
 }) {
   const [burst, setBurst] = useState<{ x: number; y: number; key: number }>();
@@ -47,7 +49,14 @@ export default memo(function AsciiWallpaper({
   const flybys = useRef<HTMLDivElement>(null);
   const orbit = useRef<HTMLDivElement>(null);
   const pointerFrame = useRef(0);
-  const destroySatellite = useSolarMotion(planet, orbit, flybys, motion, showPlanet);
+  const destroySatellite = useSolarMotion(
+    planet,
+    orbit,
+    flybys,
+    motion,
+    showPlanet,
+    occluded
+  );
 
   const explodeSatellite = (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -88,8 +97,9 @@ export default memo(function AsciiWallpaper({
       aria-hidden={onPlanetClick || motion ? undefined : true}
       data-interactive={interactive}
       data-effects={motion}
+      data-occluded={occluded}
       onPointerMove={
-        motion
+        motion && !occluded
           ? (event) => {
               const mode = document.documentElement.dataset.motion;
               if (event.pointerType === "touch" || mode === "off" || document.hidden)
@@ -111,7 +121,7 @@ export default memo(function AsciiWallpaper({
           : undefined
       }
       onPointerLeave={
-        motion
+        motion && !occluded
           ? (event) => {
               cancelAnimationFrame(pointerFrame.current);
               const { style } = event.currentTarget;
@@ -121,7 +131,7 @@ export default memo(function AsciiWallpaper({
           : undefined
       }
       onClick={
-        motion
+        motion && !occluded
           ? (event) => {
               if (
                 document.documentElement.dataset.motion !== "full" ||

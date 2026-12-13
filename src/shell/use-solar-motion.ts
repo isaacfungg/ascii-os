@@ -38,8 +38,16 @@ export function useSolarMotion(
   orbit: RefObject<HTMLDivElement>,
   sky: RefObject<HTMLDivElement>,
   enabled: boolean,
-  showPlanet: boolean
+  showPlanet: boolean,
+  paused: boolean
 ) {
+  const configureMotion = useRef<(paused: boolean) => void>();
+  const pauseState = useRef(paused);
+  useEffect(() => {
+    pauseState.current = paused;
+    configureMotion.current?.(paused);
+  }, [paused]);
+
   const angle = useRef(0);
   const elapsedOrbit = useRef(0);
   const respawnAt = useRef(new Map<string, number>());
@@ -193,14 +201,14 @@ export function useSolarMotion(
       }
     };
 
-    const configure = () => {
+    const configure = (isPaused: boolean) => {
       window.clearInterval(timer);
       const mode = resolveAnimationMode(preference, reduced.matches);
       if (mode === "off") {
         hideObjects();
         return;
       }
-      if (document.hidden) {
+      if (document.hidden || isPaused) {
         hideObjects();
         return;
       }
@@ -210,13 +218,16 @@ export function useSolarMotion(
       timer = window.setInterval(() => render(mode, interval / 1000), interval);
     };
 
-    configure();
-    reduced.addEventListener("change", configure);
-    document.addEventListener("visibilitychange", configure);
+    const sync = () => configure(pauseState.current);
+    configureMotion.current = configure;
+    sync();
+    reduced.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
     return () => {
       window.clearInterval(timer);
-      reduced.removeEventListener("change", configure);
-      document.removeEventListener("visibilitychange", configure);
+      configureMotion.current = undefined;
+      reduced.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
       hideObjects();
     };
   }, [enabled, orbit, planet, preference, showPlanet, sky]);

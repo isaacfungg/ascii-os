@@ -34,14 +34,17 @@ function DesktopShell(props: DesktopProps) {
   const [blackHole, setBlackHole] = useState<{ x: number; y: number }>();
   const [abduction, setAbduction] = useState<NekoAbduction>();
   const planetClicks = useRef(0);
-  const inspectPlanet = (center: { x: number; y: number }) => {
-    if (blackHole || abduction) return;
-    planetClicks.current++;
-    if (planetClicks.current === 5) {
-      planetClicks.current = 0;
-      setBlackHole(center);
-    }
-  };
+  const inspectPlanet = useCallback(
+    (center: { x: number; y: number }) => {
+      if (blackHole || abduction) return;
+      planetClicks.current++;
+      if (planetClicks.current === 5) {
+        planetClicks.current = 0;
+        setBlackHole(center);
+      }
+    },
+    [blackHole, abduction]
+  );
   const desktopRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLButtonElement>(null);
   const inspectCoveredPlanet = () =>
@@ -142,6 +145,7 @@ function DesktopShell(props: DesktopProps) {
         showPlanet={wallpaper === "orbit"}
         onPlanetClick={inspectPlanet}
         suspendEffects={Boolean(blackHole)}
+        occluded={hideDockAndTopbar}
       />
       <TopBar
         {...props}

@@ -25,7 +25,8 @@ interface Encounter {
   start: Point;
   hover: Point;
   landing: Point;
-  desktop: Point;
+  desktop: Point & { width: number };
+  saucerWidth: number;
   reverse: boolean;
   phase: NekoAbduction["phase"];
   duration: number;
@@ -138,7 +139,8 @@ export default function UfoEncounter({
               start,
               hover,
               landing,
-              desktop: { x: area.left, y: area.top },
+              desktop: { x: area.left, y: area.top, width: area.width },
+              saucerWidth: box.width,
               reverse: flight.reverse
             };
             window.clearTimeout(end.current);
@@ -175,6 +177,9 @@ function EncounterVisual({ encounter, scale }: { encounter: Encounter; scale: nu
   const y = (hover.y - desktop.y) / scale;
   const targetX = (landing.x - desktop.x) / scale;
   const targetY = (landing.y - desktop.y) / scale;
+  const padding = encounter.saucerWidth / scale;
+  const leftExit = -x - padding;
+  const rightExit = desktop.width / scale - x + padding;
 
   return (
     <div
@@ -186,8 +191,8 @@ function EncounterVisual({ encounter, scale }: { encounter: Encounter; scale: nu
           "--ufo-y": `${y}px`,
           "--ufo-from-x": `${(start.x - hover.x) / scale}px`,
           "--ufo-from-y": `${(start.y - hover.y) / scale}px`,
-          "--ufo-depart-x": reverse ? "-110vw" : "110vw",
-          "--ufo-return-x": reverse ? "110vw" : "-110vw",
+          "--ufo-depart-x": `${reverse ? leftExit : rightExit}px`,
+          "--ufo-return-x": `${reverse ? rightExit : leftExit}px`,
           "--ufo-stage-duration": `${duration}ms`,
           "--ufo-beam-radius": `${Math.hypot(targetX - x, targetY - y) + 30}px`
         } as CSSProperties

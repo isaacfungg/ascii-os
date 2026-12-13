@@ -101,9 +101,34 @@ test("Neko can be petted, roam, and return", async ({ page }) => {
       return Math.hypot(next.x - start.x, next.y - start.y);
     })
     .toBeGreaterThan(8);
+  await button(page, "Settings").click();
+  const scale = page.getByLabel("UI Scale (desktop)");
+  await scale.focus();
+  await scale.selectOption("75");
+  await expect(page.locator(".os-desktop")).toHaveCSS("zoom", "0.75");
+  await expect(scale).toBeFocused();
+  await expect(sprite).toBeVisible();
+  await button(page, "Settings").click();
   await button(page, /\bRecall\b/).click();
   await expect(sprite).toHaveCount(0);
   await expect(button(page, "Pet Neko")).toBeVisible();
+});
+
+test("maximized windows pause the wallpaper until restored", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() =>
+    localStorage.setItem("ascii-os:animation:v1:/", "subtle")
+  );
+  await login(page);
+  const wallpaper = page.locator(".os-wallpaper");
+  const planet = wallpaper.locator(".os-wallpaper-planet");
+  const about = app(page, "about");
+  await button(about, "Maximize window").click();
+  await expect(wallpaper).toHaveAttribute("data-occluded", "true");
+  const frozen = await planet.textContent();
+  await button(about, "Restore window").click();
+  await expect(wallpaper).toHaveAttribute("data-occluded", "false");
+  await expect.poll(() => planet.textContent()).not.toBe(frozen);
 });
 
 test("Arcade starts, pauses, restarts and exits", async ({ page }) => {
