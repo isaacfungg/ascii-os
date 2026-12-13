@@ -51,10 +51,7 @@ export default function About() {
         <p>{profile.introduction}</p>
       </div>
       <nav className="portfolio-actions" aria-label="Portfolio applications">
-        <BracketButton
-          className="portfolio-profile-primary"
-          onClick={() => launchApplication("projects")}
-        >
+        <BracketButton onClick={() => launchApplication("projects")}>
           Projects
         </BracketButton>
         <BracketButton onClick={() => launchApplication("experience")}>

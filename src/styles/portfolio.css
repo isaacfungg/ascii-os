@@ -118,16 +118,18 @@
   min-height: var(--os-button-height);
   padding-inline: var(--os-button-padding-compact);
   border: var(--os-line) solid var(--ascii-frame-active);
+  color: var(--os-text);
+  background: var(--os-bg);
 }
 
-.portfolio-about .portfolio-profile-primary {
+.portfolio-about .ascii-button:not(:disabled):hover {
+  color: var(--os-text);
+  background: var(--os-hover);
+}
+
+.portfolio-about .ascii-button:not(:disabled):active {
   color: var(--os-bg);
   background: var(--os-text);
-}
-
-.portfolio-about .portfolio-profile-primary:hover {
-  color: var(--os-bg);
-  background: var(--ascii-frame-active);
 }
 
 .portfolio-actions {
