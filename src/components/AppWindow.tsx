@@ -1,3 +1,4 @@
+import { WindowCloseGuard, type CloseGuard } from "~/shell/window-close";
 import { ApplicationIcon } from "~/components/ApplicationIcon";
 import { getApplication } from "~/apps/registry";
 import { BracketButton } from "~/shell/AsciiUI";
@@ -41,6 +42,8 @@ export default function AppWindow({
     if (max) restoreWindow(id);
     else maximizeWindow(id);
   };
+  const guard = useRef<CloseGuard | null>(null);
+  const close = () => useStore.getState().closeWindow(id);
   const focus = () => useStore.getState().focusWindow(id);
 
   return (
@@ -111,13 +114,15 @@ export default function AppWindow({
           </BracketButton>
           <BracketButton
             aria-label="Close window"
-            onClick={() => useStore.getState().closeWindow(id)}
+            onClick={() => (guard.current ? guard.current(close) : close())}
           >
             <span aria-hidden="true">×</span>
           </BracketButton>
         </div>
       </div>
-      <div className="os-window-content">{children}</div>
+      <div className="os-window-content">
+        <WindowCloseGuard.Provider value={guard}>{children}</WindowCloseGuard.Provider>
+      </div>
     </Rnd>
   );
 }

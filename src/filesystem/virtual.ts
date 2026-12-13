@@ -34,40 +34,74 @@ const basename = (path: string) => path.slice(path.lastIndexOf("/") + 1);
 const inScratch = (path: string) =>
   path.startsWith(scratchRoot + "/") && resolvePath(path) === path;
 
+type Tree = Map<string, Node>;
+
+const conflict =
+  "Scratch conflict. Files changed in another tab. Review before retrying.";
+const unavailable = "Browser storage could not be updated.";
+export const isScratchConflict = (message: string) => message === conflict;
+
+// Keep the v1 array format. The serialized snapshot itself serves as the
+// persisted revision token, including for files created before this release.
 function loadScratch(storage?: ScratchStorage) {
-  const scratch = new Map<string, Node>();
-  try {
-    const raw = storage?.load();
-    if (!raw || raw.length > 2_000_000) return scratch;
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed) || parsed.length > maxEntries) return scratch;
-    const entries = parsed.filter(
-      (entry): entry is { path: string } & Node =>
-        entry &&
-        typeof entry.path === "string" &&
-        inScratch(entry.path) &&
-        (entry.type === "directory" ||
-          (entry.type === "file" &&
-            typeof entry.text === "string" &&
-            entry.text.length <= maxTextLength))
+  const raw = storage?.load() ?? null;
+  const scratch: Tree = new Map();
+  if (raw === null) return { raw, scratch };
+  if (raw.length > 2_000_000) throw new Error("Invalid scratch snapshot.");
+  const parsed: unknown = JSON.parse(raw);
+  if (!Array.isArray(parsed) || parsed.length > maxEntries)
+    throw new Error("Invalid scratch snapshot.");
+  const entries = parsed.filter(
+    (entry): entry is { path: string } & Node =>
+      entry &&
+      typeof entry.path === "string" &&
+      inScratch(entry.path) &&
+      (entry.type === "directory" ||
+        (entry.type === "file" &&
+          typeof entry.text === "string" &&
+          entry.text.length <= maxTextLength))
+  );
+  entries.sort((a, b) => a.path.length - b.path.length);
+  for (const entry of entries) {
+    const folder = parent(entry.path);
+    if (
+      scratch.has(entry.path) ||
+      (folder !== scratchRoot && scratch.get(folder)?.type !== "directory")
+    )
+      continue;
+    scratch.set(
+      entry.path,
+      entry.type === "file" ? { type: "file", text: entry.text } : { type: "directory" }
     );
-    entries.sort((a, b) => a.path.length - b.path.length);
-    for (const entry of entries) {
-      const folder = parent(entry.path);
-      if (
-        scratch.has(entry.path) ||
-        (folder !== scratchRoot && scratch.get(folder)?.type !== "directory")
-      )
-        continue;
-      scratch.set(
-        entry.path,
-        entry.type === "file" ? { type: "file", text: entry.text } : { type: "directory" }
-      );
-    }
-  } catch {
-    // A corrupt or unavailable storage area starts with an empty scratch workspace.
   }
-  return scratch;
+  return { raw, scratch };
+}
+
+function sameNode(left?: Node, right?: Node) {
+  return (
+    left?.type === right?.type &&
+    (left?.type !== "file" || (right?.type === "file" && left.text === right.text))
+  );
+}
+
+// Apply only the local changes onto the latest snapshot. A directory move or
+// deletion must never orphan a child added by another tab.
+function mergeChanges(base: Tree, local: Tree, latest: Tree) {
+  const merged = new Map(latest);
+  for (const path of new Set([...base.keys(), ...local.keys()])) {
+    const before = base.get(path);
+    const after = local.get(path);
+    if (before === after) continue;
+    if (!sameNode(before, latest.get(path))) return;
+    if (after) merged.set(path, after);
+    else merged.delete(path);
+  }
+  if (merged.size > maxEntries) return;
+  for (const path of merged.keys()) {
+    const folder = parent(path);
+    if (folder !== scratchRoot && merged.get(folder)?.type !== "directory") return;
+  }
+  return merged;
 }
 
 export function createVirtualFileSystem(
@@ -93,7 +127,14 @@ export function createVirtualFileSystem(
     }
   }
 
-  let scratch = loadScratch(storage);
+  let base: ReturnType<typeof loadScratch> = { raw: null, scratch: new Map() };
+  try {
+    base = loadScratch(storage);
+  } catch {
+    // Start in memory. A failed read must never authorize overwriting storage.
+  }
+  let scratch = base.scratch;
+  let pendingReset = false;
   const listeners = new Set<() => void>();
   let revision = 0;
   const publish = () => {
@@ -107,18 +148,65 @@ export function createVirtualFileSystem(
     return "";
   };
 
-  function commit(next: Map<string, Node>) {
-    scratch = next;
-    let warning = "";
-    try {
-      storage?.save(
-        JSON.stringify(Array.from(next, ([path, node]) => ({ path, ...node })))
-      );
-    } catch {
-      warning = "Changed in memory. Browser storage could not be updated.";
-    }
+  function replace(snapshot: ReturnType<typeof loadScratch>) {
+    base = snapshot;
+    scratch = snapshot.scratch;
+    pendingReset = false;
     publish();
-    return warning;
+  }
+
+  function refresh(discard = false) {
+    if (!storage) return "";
+    try {
+      const latest = loadScratch(storage);
+      if (discard) replace(latest);
+      else if (latest.raw !== base.raw) {
+        if (scratch === base.scratch) replace(latest);
+        else {
+          const merged =
+            !pendingReset && mergeChanges(base.scratch, scratch, latest.scratch);
+          if (!merged) return conflict;
+          base = latest;
+          scratch = merged;
+          publish();
+        }
+      }
+      return "";
+    } catch {
+      return "Browser storage could not be read.";
+    }
+  }
+
+  function commit(next: Tree, requirePersistence = false, reset = pendingReset) {
+    if (!storage) {
+      replace({ raw: null, scratch: next });
+      return "";
+    }
+    try {
+      const latest = loadScratch(storage);
+      const merged =
+        latest.raw === base.raw
+          ? next
+          : !reset && mergeChanges(base.scratch, next, latest.scratch);
+      if (!merged) {
+        if (scratch === base.scratch) replace(latest);
+        return conflict;
+      }
+      const raw = JSON.stringify(
+        Array.from(merged, ([path, node]) => ({ path, ...node }))
+      );
+      storage.save(raw);
+      replace({ raw, scratch: merged });
+      return "";
+    } catch {
+      // IDE drafts already have an owner. Do not put them in the next
+      // unrelated Terminal save if the user chooses to discard the draft.
+      if (requirePersistence) return "Not saved. " + unavailable;
+      pendingReset = reset;
+      scratch = next;
+      publish();
+      return "Changed in memory only. " + unavailable;
+    }
   }
 
   function create(path: string, node: Node) {
@@ -156,13 +244,13 @@ export function createVirtualFileSystem(
         listeners.delete(listener);
       };
     },
-    refresh() {
-      scratch = loadScratch(storage);
-      publish();
-    },
+    refresh: () => refresh(),
+    hasPendingChanges: () => scratch !== base.scratch,
+    retryPersistence: () => (scratch === base.scratch ? "" : commit(scratch)),
+    discardPendingChanges: () => refresh(true),
     touch: (path: string) => create(path, { type: "file", text: "" }),
     mkdir: (path: string) => create(path, { type: "directory" }),
-    write(path: string, text: string, append = false) {
+    write(path: string, text: string, append = false, requirePersistence = false) {
       const error = beforeWrite(path);
       if (error) return error;
       const existing = get(path);
@@ -170,7 +258,10 @@ export function createVirtualFileSystem(
       if (!existing && scratch.size >= maxEntries) return "Scratch entry limit reached.";
       const value = append ? (existing?.text ?? "") + text : text;
       if (value.length > maxTextLength) return "Scratch file size limit reached.";
-      return commit(new Map(scratch).set(path, { type: "file", text: value }));
+      return commit(
+        new Map(scratch).set(path, { type: "file", text: value }),
+        requirePersistence
+      );
     },
     remove(path: string) {
       if (!inScratch(path)) return readOnly;
@@ -202,7 +293,7 @@ export function createVirtualFileSystem(
       }
       return commit(next);
     },
-    reset: () => commit(new Map())
+    reset: () => commit(new Map(), false, true)
   };
 }
 
