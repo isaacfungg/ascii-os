@@ -412,3 +412,8 @@
   0% { opacity: .85; translate: -50% -50%; }
   100% { opacity: 0; transform: rotate(var(--particle-angle)) translateX(16px) rotate(calc(-1 * var(--particle-angle))); }
 }
+
+.os-wallpaper[data-occluded="true"],
+.os-wallpaper[data-occluded="true"] * {
+  --motion-running: paused;
+}

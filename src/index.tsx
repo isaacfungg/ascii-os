@@ -7,6 +7,7 @@ import { createRoot } from "react-dom/client";
 import Login from "~/pages/Login";
 import Boot from "~/pages/Boot";
 import { transitionSession } from "~/shell/session";
+import { ShellRecovery } from "~/shell/ShellRecovery";
 
 import "@unocss/reset/tailwind.css";
 import "uno.css";
@@ -61,6 +62,8 @@ const root = createRoot(rootElement);
 root.render(
   <React.StrictMode>
     <CrtSignalFilter />
-    <App />
+    <ShellRecovery>
+      <App />
+    </ShellRecovery>
   </React.StrictMode>
 );

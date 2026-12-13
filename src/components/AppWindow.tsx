@@ -1,8 +1,10 @@
+import { focusWindowAfterRender, rememberWindowFocus } from "~/shell/window-focus";
+import { WindowCloseGuard, type CloseGuard } from "~/shell/window-close";
 import { ApplicationIcon } from "~/components/ApplicationIcon";
 import { getApplication } from "~/apps/registry";
 import { BracketButton } from "~/shell/AsciiUI";
 import WindowHatch from "~/shell/WindowHatch";
-import type { ReactNode } from "react";
+import type { FocusEvent, ReactNode } from "react";
 import { Rnd } from "react-rnd";
 import { appBarHeight } from "~/utils";
 import type { WindowBounds, WindowRecord } from "~/stores/slices/windows";
@@ -41,6 +43,14 @@ export default function AppWindow({
     if (max) restoreWindow(id);
     else maximizeWindow(id);
   };
+  const guard = useRef<CloseGuard | null>(null);
+  const dismiss = (action: "closeWindow" | "minimizeWindow") => {
+    const ownsFocus = document.getElementById(id)?.contains(document.activeElement);
+    useStore.getState()[action](id);
+    if (ownsFocus)
+      focusWindowAfterRender(useStore.getState().activeWindowId, `dock-${appId}`);
+  };
+  const close = () => dismiss("closeWindow");
   const focus = () => useStore.getState().focusWindow(id);
 
   return (
@@ -69,7 +79,10 @@ export default function AppWindow({
       lockAspectRatioExtraHeight={aspectRatio ? appBarHeight : undefined}
       style={{ zIndex: z }}
       onPointerDown={focus}
-      onFocus={focus}
+      onFocus={(event: FocusEvent<HTMLElement>) => {
+        rememberWindowFocus(event.currentTarget, event.target);
+        focus();
+      }}
       aria-hidden={minimized || undefined}
       className={`os-window ${active ? "os-window-active" : ""} ${max ? "os-window-maximized" : ""} ${minimized ? "os-window-minimized" : ""}`}
       id={id}
@@ -98,7 +111,7 @@ export default function AppWindow({
           <BracketButton
             aria-label="Minimize window"
             disabled={max}
-            onClick={() => useStore.getState().minimizeWindow(id)}
+            onClick={() => dismiss("minimizeWindow")}
           >
             <span aria-hidden="true">−</span>
           </BracketButton>
@@ -111,13 +124,15 @@ export default function AppWindow({
           </BracketButton>
           <BracketButton
             aria-label="Close window"
-            onClick={() => useStore.getState().closeWindow(id)}
+            onClick={() => (guard.current ? guard.current(close) : close())}
           >
             <span aria-hidden="true">×</span>
           </BracketButton>
         </div>
       </div>
-      <div className="os-window-content">{children}</div>
+      <div className="os-window-content">
+        <WindowCloseGuard.Provider value={guard}>{children}</WindowCloseGuard.Provider>
+      </div>
     </Rnd>
   );
 }

@@ -1,3 +1,4 @@
+import { focusWindowAfterRender } from "~/shell/window-focus";
 import type { KeyboardEvent } from "react";
 import { nextLauncherIndex } from "~/apps/search-navigation";
 import { BracketButton, TerminalHeading } from "~/shell/AsciiUI";
@@ -155,9 +156,7 @@ export default function Launchpad() {
                     onClick={() => {
                       const result = launchApplication(app.id);
                       if (result.kind === "window")
-                        requestAnimationFrame(() =>
-                          document.getElementById(result.windowId)?.focus()
-                        );
+                        focusWindowAfterRender(result.windowId);
                     }}
                   >
                     {content}

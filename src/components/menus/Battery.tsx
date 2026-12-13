@@ -1,7 +1,9 @@
 import { AsciiStatus } from "~/shell/AsciiUI";
 
 export default function Battery() {
-  const { level, charging } = useBattery();
+  const battery = useBattery();
+  if (!battery) return null;
+  const { level, charging } = battery;
   const percent = Math.round(level * 100);
 
   return (

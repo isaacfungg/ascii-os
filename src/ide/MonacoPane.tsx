@@ -66,6 +66,7 @@ interface Props {
 
 interface OpenModel {
   model: editor.ITextModel;
+  text: string;
   view?: editor.ICodeEditorViewState | null;
 }
 
@@ -127,8 +128,11 @@ export default function MonacoPane(props: Props) {
     const changes = codeEditor.onDidChangeModelContent(() => {
       const path = activePath.current;
       const model = codeEditor.getModel();
-      if (path && model && !syncing.current)
-        latest.current.onChange(path, model.getValue());
+      const entry = path ? models.current.get(path) : undefined;
+      if (path && model && entry && !syncing.current) {
+        entry.text = model.getValue();
+        latest.current.onChange(path, entry.text);
+      }
     });
 
     codeEditor.addCommand(KeyMod.CtrlCmd | KeyCode.KeyS, () => {
@@ -168,7 +172,7 @@ export default function MonacoPane(props: Props) {
         activePath.current = active?.path;
         if (active && !cache.has(active.path)) {
           const model = editor.createModel(active.text);
-          cache.set(active.path, { model });
+          cache.set(active.path, { model, text: active.text });
           const language = editorLanguage(active.path);
           void languageLoaders[language]?.()
             .then(() => {
@@ -183,8 +187,11 @@ export default function MonacoPane(props: Props) {
         if (next?.view) codeEditor.restoreViewState(next.view);
       }
       if (active) {
-        const model = cache.get(active.path)?.model;
-        if (model && model.getValue() !== active.text) model.setValue(active.text);
+        const entry = cache.get(active.path);
+        if (entry && entry.text !== active.text) {
+          entry.text = active.text;
+          entry.model.setValue(active.text);
+        }
       }
       const open = new Set(documents.map(({ path }) => path));
       for (const [path, { model }] of cache) {
@@ -193,14 +200,19 @@ export default function MonacoPane(props: Props) {
           cache.delete(path);
         }
       }
-      codeEditor.updateOptions({
-        readOnly,
-        ariaLabel: active ? `Code editor for ${active.path}` : "Code editor"
-      });
     } finally {
       syncing.current = false;
     }
-  }, [active, documents, readOnly, ready]);
+  }, [active, documents, ready]);
+
+  const path = active?.path;
+  useLayoutEffect(() => {
+    if (!ready) return;
+    instance.current?.updateOptions({
+      readOnly,
+      ariaLabel: path ? `Code editor for ${path}` : "Code editor"
+    });
+  }, [path, readOnly, ready]);
 
   return <div className="ide-monaco" ref={element} hidden={!active} />;
 }

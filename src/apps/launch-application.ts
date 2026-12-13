@@ -1,3 +1,4 @@
+import { defaultDockSize } from "~/utils/constants";
 import type { MouseEvent } from "react";
 import { useStore } from "~/stores";
 import { createApplicationLauncher, type ShellLaunchMode } from "./launcher";
@@ -11,8 +12,7 @@ const shellActions = {
 
 export const launchApplication = createApplicationLauncher({
   openWindow(app) {
-    const { openWindow, windowWorkspace, dockSize, setLaunchpadOpen } =
-      useStore.getState();
+    const { openWindow, windowWorkspace, setLaunchpadOpen } = useStore.getState();
     const { width, height, offsetX = 0, offsetY = 0 } = app.defaults;
     setLaunchpadOpen(false);
 
@@ -24,7 +24,8 @@ export const launchApplication = createApplicationLauncher({
         height,
         x: (windowWorkspace.width - width) / 2 + offsetX,
         y:
-          (windowWorkspace.height - height - dockSize + windowWorkspace.top) / 2 + offsetY
+          (windowWorkspace.height - height - defaultDockSize + windowWorkspace.top) / 2 +
+          offsetY
       }
     });
   },

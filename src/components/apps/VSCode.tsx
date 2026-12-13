@@ -1,7 +1,11 @@
+import { isScratchConflict } from "~/filesystem/virtual";
+import ScratchWarning from "~/filesystem/ScratchWarning";
 import { ApplicationIcon } from "~/components/ApplicationIcon";
 import { AsciiStatus, TerminalHeading } from "~/shell/AsciiUI";
 import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { workspace } from "~/filesystem/workspace";
+import { draftSession, saveAllDrafts } from "~/ide/drafts";
+import { WindowCloseGuard } from "~/shell/window-close";
+import { workspace, withWorkspaceLock } from "~/filesystem/workspace";
 import Explorer from "~/ide/Explorer";
 import {
   childPath,
@@ -21,10 +25,12 @@ import "~/styles/ide.css";
 const MonacoPane = lazy(() => import("~/ide/MonacoPane"));
 
 type Operation =
+  | { kind: "exit"; close: () => void }
   | { kind: "file" | "folder"; directory: string }
   | { kind: "rename" | "delete" | "close" | "reload"; path: string };
 
 const operationLabels = {
+  exit: "Unsaved changes",
   file: "New file",
   folder: "New folder",
   rename: "Rename file",
@@ -37,18 +43,24 @@ export default function VSCode() {
   const root = useRef<HTMLElement>(null);
   const dialogTrigger = useRef<HTMLElement | null>(null);
   const revision = useSyncExternalStore(workspace.subscribe, workspace.revision);
+  const guard = useContext(WindowCloseGuard);
+  const [recovered] = useState(draftSession.recover);
   const [documents, setDocuments] = useState<EditorDocument[]>(() => {
     const initial = openDocument(workspace, "/readme.txt");
-    return initial ? [initial] : [];
+    return initial ? [initial, ...recovered] : recovered;
   });
-  const [activePath, setActivePath] = useState<string | undefined>("/readme.txt");
-  const [editorEnabled, setEditorEnabled] = useState(false);
+  const [activePath, setActivePath] = useState<string | undefined>(
+    recovered[0]?.path ?? "/readme.txt"
+  );
+  const [editorEnabled, setEditorEnabled] = useState(recovered.length > 0);
   const [folder, setFolder] = useState("/scratch");
   const [expanded, setExpanded] = useState(() => new Set(["/scratch"]));
   const [explorerOpen, setExplorerOpen] = useState(true);
   const [operation, setOperation] = useState<Operation | null>(null);
   const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState(
+    recovered.length ? "Unsaved edits recovered." : ""
+  );
   const active = documents.find((document) => document.path === activePath);
   const writable =
     !!active && isScratchFile(active.path) && workspace.type(active.path) === "file";
@@ -92,9 +104,21 @@ export default function VSCode() {
   const save = (path: string, text: string) => {
     const document = documents.find((entry) => entry.path === path);
     if (!document) return;
-    const result = saveDocument(workspace, { ...document, text });
-    updateDocument(path, result.document);
-    setMessage(result.message);
+    void withWorkspaceLock(() => {
+      const result = saveDocument(workspace, { ...document, text });
+      // A queued save must never roll back newer keystrokes.
+      setDocuments((open) =>
+        open.map((entry) =>
+          entry.path !== path
+            ? entry
+            : {
+                ...result.document,
+                text: entry === document ? text : entry.text
+              }
+        )
+      );
+      setMessage(result.message);
+    });
   };
 
   const begin = (next: Operation) => {
@@ -105,6 +129,18 @@ export default function VSCode() {
     setMessage("");
   };
 
+  useLayoutEffect(() => {
+    draftSession.remember(documents);
+    if (!guard) return;
+    guard.current = (close) => {
+      if (!documents.some(isDirty)) close();
+      else begin({ kind: "exit", close });
+    };
+    return () => {
+      guard.current = null;
+    };
+  }, [documents, guard]);
+
   const finish = (status = "") => {
     setOperation(null);
     setMessage(status);
@@ -114,6 +150,17 @@ export default function VSCode() {
 
   const applyOperation = (entry: Operation) => {
     switch (entry.kind) {
+      case "exit": {
+        const result = saveAllDrafts(workspace, documents);
+        if (result.error) {
+          setDocuments(result.documents);
+          setMessage(result.error);
+        } else {
+          draftSession.discard();
+          entry.close();
+        }
+        return;
+      }
       case "close":
         closeFile(entry.path);
         finish();
@@ -127,6 +174,7 @@ export default function VSCode() {
       }
       case "delete": {
         const error = workspace.remove(entry.path);
+        if (isScratchConflict(error)) return setMessage(error);
         if (workspace.type(entry.path) === undefined) {
           closeFile(entry.path);
           finish(error || "File deleted.");
@@ -152,6 +200,7 @@ export default function VSCode() {
         }
         if (entry.kind === "rename") {
           const error = workspace.move(entry.path, path);
+          if (isScratchConflict(error)) return setMessage(error);
           if (workspace.type(path) !== "file") {
             setMessage(error);
             return;
@@ -164,6 +213,7 @@ export default function VSCode() {
         } else {
           const error =
             entry.kind === "folder" ? workspace.mkdir(path) : workspace.touch(path);
+          if (isScratchConflict(error)) return setMessage(error);
           if (!workspace.type(path)) {
             setMessage(error);
             return;
@@ -208,6 +258,7 @@ export default function VSCode() {
       }}
     >
       <header className="ide-toolbar">
+        <ScratchWarning />
         <button
           type="button"
           className="ide-tool"
@@ -447,11 +498,13 @@ export default function VSCode() {
             }}
             onSubmit={(event) => {
               event.preventDefault();
-              applyOperation(operation);
+              void withWorkspaceLock(() => applyOperation(operation));
             }}
           >
             <h2>{operationLabels[operation.kind]}</h2>
-            {naming ? (
+            {operation.kind === "exit" ? (
+              <p>Save all unsaved edits before closing the IDE?</p>
+            ) : naming ? (
               <label>
                 File or folder name
                 <input
@@ -482,8 +535,20 @@ export default function VSCode() {
               >
                 Cancel
               </button>
+              {operation.kind === "exit" && (
+                <button
+                  className="ide-tool"
+                  type="button"
+                  onClick={() => {
+                    draftSession.discard();
+                    operation.close();
+                  }}
+                >
+                  Discard
+                </button>
+              )}
               <button className="ide-tool" type="submit">
-                {operationLabels[operation.kind]}
+                {operation.kind === "exit" ? "Save All" : operationLabels[operation.kind]}
               </button>
             </div>
           </form>

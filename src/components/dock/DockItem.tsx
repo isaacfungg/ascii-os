@@ -1,3 +1,4 @@
+import { focusWindowAfterRender } from "~/shell/window-focus";
 import { ApplicationIcon } from "~/components/ApplicationIcon";
 import type { CSSProperties } from "react";
 import { launchApplication, launchApplicationLink } from "~/apps/launch-application";
@@ -43,6 +44,10 @@ export default function DockItem({
           type="button"
           onClick={(event) => {
             const result = launchApplication(id, "toggle");
+            if (event.detail === 0 && result.kind === "window") {
+              const { activeWindowId } = useStore.getState();
+              focusWindowAfterRender(activeWindowId, `dock-${id}`);
+            }
             if (
               result.kind !== "window" ||
               document.documentElement.dataset.motion !== "full" ||

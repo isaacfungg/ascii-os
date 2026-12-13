@@ -1,11 +1,9 @@
 import {
   defineConfig,
-  presetAttributify,
   presetIcons,
   presetUno,
   transformerDirectives,
-  transformerVariantGroup,
-  transformerAttributifyJsx
+  transformerVariantGroup
 } from "unocss";
 
 import { applications } from "./src/apps/registry";
@@ -45,7 +43,6 @@ export default defineConfig({
   ],
   presets: [
     presetUno(),
-    presetAttributify(),
     presetIcons({
       warn: true,
       extraProperties: {
@@ -53,9 +50,5 @@ export default defineConfig({
       }
     })
   ],
-  transformers: [
-    transformerDirectives(),
-    transformerVariantGroup(),
-    transformerAttributifyJsx()
-  ]
+  transformers: [transformerDirectives(), transformerVariantGroup()]
 });

@@ -374,3 +374,6 @@
   .ide-toolbar { gap: var(--os-space-1); padding-inline: var(--os-space-1); }
   .ide-toolbar .ide-tool { padding-inline: var(--os-space-1); }
 }
+
+.ide-dialog-actions { flex-wrap: wrap; }
+.ide-dialog p { overflow-wrap: anywhere; }

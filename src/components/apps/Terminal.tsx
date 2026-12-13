@@ -1,7 +1,12 @@
+import ScratchWarning from "~/filesystem/ScratchWarning";
 import { AsciiIndicator } from "~/shell/AsciiUI";
 import { launchApplication } from "~/apps/launch-application";
 import { applications } from "~/apps/registry";
-import { bundledWorkspaceFiles, workspace } from "~/filesystem/workspace";
+import {
+  bundledWorkspaceFiles,
+  workspace,
+  withWorkspaceLock
+} from "~/filesystem/workspace";
 import { createTerminalSession, maxCommandLength } from "~/terminal/session";
 import "~/styles/terminal.css";
 
@@ -47,6 +52,7 @@ export default function Terminal() {
       <p className="terminal-intro">
         Browser-local terminal. Type <kbd>help</kbd> for commands.
       </p>
+      <ScratchWarning />
       <div role="log" aria-label="Terminal output">
         {rows.map(({ id, directory, input, output }, index) => (
           <div key={id} className="terminal-row" data-latest={index === rows.length - 1}>
@@ -57,7 +63,9 @@ export default function Terminal() {
               <pre
                 className="terminal-output"
                 data-aligned={/^(?:tree|help)(?:\s|$)/.test(input.trimStart())}
-                tabIndex={0}
+                tabIndex={
+                  /^(?:tree|help)(?:\s|$)/.test(input.trimStart()) ? 0 : undefined
+                }
               >
                 {output}
               </pre>
@@ -72,14 +80,19 @@ export default function Terminal() {
         onSubmit={(event) => {
           event.preventDefault();
           if (!input.trim()) return;
-          const directory = session.cwd();
-          const result = session.run(input);
           const id = ++sequence.current;
-          setRows((previous) =>
-            result.clear
-              ? []
-              : [...previous.slice(-99), { id, directory, input, output: result.output }]
-          );
+          void withWorkspaceLock(() => {
+            const directory = session.cwd();
+            const result = session.run(input);
+            setRows((previous) =>
+              result.clear
+                ? []
+                : [
+                    ...previous.slice(-99),
+                    { id, directory, input, output: result.output }
+                  ]
+            );
+          });
           history.current = [...history.current.slice(-99), input];
           position.current = 0;
           historyDraft.current = "";

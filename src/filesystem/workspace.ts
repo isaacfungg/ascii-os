@@ -23,3 +23,20 @@ const syncStorage = (event: StorageEvent) => {
 };
 window.addEventListener("storage", syncStorage);
 import.meta.hot?.dispose(() => window.removeEventListener("storage", syncStorage));
+
+// All browser writers take the same lock around the synchronous read/merge/write.
+// Older browsers and restricted contexts still use optimistic conflict checks.
+export async function withWorkspaceLock<T>(run: () => T): Promise<T> {
+  let entered = false;
+  try {
+    if (navigator.locks) {
+      return await navigator.locks.request(key, () => {
+        entered = true;
+        return run();
+      });
+    }
+  } catch (error) {
+    if (entered) throw error;
+  }
+  return run();
+}

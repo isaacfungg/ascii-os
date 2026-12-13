@@ -1,3 +1,4 @@
+import { defaultDockSize } from "~/utils/constants";
 import NekoDevice from "~/pet/NekoDevice";
 import { useNekoVisibility } from "~/pet/visibility";
 import { MusicPlaybackProvider } from "~/shell/MusicPlayback";
@@ -34,14 +35,17 @@ function DesktopShell(props: DesktopProps) {
   const [blackHole, setBlackHole] = useState<{ x: number; y: number }>();
   const [abduction, setAbduction] = useState<NekoAbduction>();
   const planetClicks = useRef(0);
-  const inspectPlanet = (center: { x: number; y: number }) => {
-    if (blackHole || abduction) return;
-    planetClicks.current++;
-    if (planetClicks.current === 5) {
-      planetClicks.current = 0;
-      setBlackHole(center);
-    }
-  };
+  const inspectPlanet = useCallback(
+    (center: { x: number; y: number }) => {
+      if (blackHole || abduction) return;
+      planetClicks.current++;
+      if (planetClicks.current === 5) {
+        planetClicks.current = 0;
+        setBlackHole(center);
+      }
+    },
+    [blackHole, abduction]
+  );
   const desktopRef = useRef<HTMLElement>(null);
   const searchRef = useRef<HTMLButtonElement>(null);
   const inspectCoveredPlanet = () =>
@@ -53,35 +57,26 @@ function DesktopShell(props: DesktopProps) {
   const scale = mobile ? 1 : uiScale / 100;
   const width = winWidth / scale;
   const height = winHeight / scale;
-  const { brightness, dockSize, windows, windowOrder, activeWindowId, windowWorkspace } =
-    useStore(
-      useShallow(
-        ({
-          brightness,
-          dockSize,
-          windows,
-          windowOrder,
-          activeWindowId,
-          windowWorkspace
-        }) => ({
-          brightness,
-          dockSize,
-          windows,
-          windowOrder,
-          activeWindowId,
-          windowWorkspace
-        })
-      )
-    );
+  const { brightness, windows, windowOrder, activeWindowId, windowWorkspace } = useStore(
+    useShallow(
+      ({ brightness, windows, windowOrder, activeWindowId, windowWorkspace }) => ({
+        brightness,
+        windows,
+        windowOrder,
+        activeWindowId,
+        windowWorkspace
+      })
+    )
+  );
 
   useLayoutEffect(() => {
     useStore.getState().setWindowWorkspace({
       width,
       height,
       top: desktopBarHeight,
-      bottom: dockSize + 20
+      bottom: defaultDockSize + 20
     });
-  }, [width, height, dockSize]);
+  }, [width, height]);
 
   useEffect(() => {
     for (const app of applications) {
@@ -130,7 +125,7 @@ function DesktopShell(props: DesktopProps) {
           height,
           "--os-topbar-height": `${desktopBarHeight}px`,
           "--os-window-bar-height": `${appBarHeight}px`,
-          "--os-dock-space": `${dockSize + 20}px`,
+          "--os-dock-space": `${defaultDockSize + 20}px`,
           filter: `brightness(${0.4 + brightness * 0.0075})`
         } as CSSProperties
       }
@@ -142,6 +137,7 @@ function DesktopShell(props: DesktopProps) {
         showPlanet={wallpaper === "orbit"}
         onPlanetClick={inspectPlanet}
         suspendEffects={Boolean(blackHole)}
+        occluded={hideDockAndTopbar}
       />
       <TopBar
         {...props}

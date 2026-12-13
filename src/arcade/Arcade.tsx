@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createProgressStorage } from "~/utils/progress-storage";
 import { AsciiIllustration, BracketButton, TerminalHeading } from "~/shell/AsciiUI";
 import { cartridges, playableGames, type CartridgeId } from "./games";
 import { ArcadeSession } from "./ArcadeSession";
@@ -6,6 +7,8 @@ import { readArcadeRecords, recordArcadeScore } from "./records";
 import "~/styles/arcade.css";
 
 const key = `ascii-os:arcade:v1:${new URL(".", document.baseURI).pathname}`;
+
+const arcadeRecords = createProgressStorage(key + ":records", readArcadeRecords);
 
 const read = (suffix: string) => {
   try {
@@ -25,7 +28,10 @@ const write = (suffix: string, value: string) => {
 export default function Arcade() {
   const [selected, setSelected] = useState<CartridgeId>(cartridges[0].id);
   const [playing, setPlaying] = useState(false);
-  const [records, setRecords] = useState(() => readArcadeRecords(read(":records")));
+  const records = useSyncExternalStore(
+    arcadeRecords.subscribe,
+    arcadeRecords.getSnapshot
+  );
   const [sound, setSound] = useState(() => read(":sound") === "on");
   const audio = useRef<AudioContext>();
   const cabinet = useRef<HTMLButtonElement>(null);
@@ -43,7 +49,6 @@ export default function Arcade() {
     },
     []
   );
-  useEffect(() => write(":records", JSON.stringify(records)), [records]);
   useEffect(() => write(":sound", sound ? "on" : "off"), [sound]);
 
   const beep = async (frequency: number) => {
@@ -94,7 +99,9 @@ export default function Arcade() {
           }}
           onScore={(score) => {
             if (sound) void beep(660);
-            setRecords((previous) => recordArcadeScore(previous, selected, score));
+            void arcadeRecords.update((previous) =>
+              recordArcadeScore(previous, selected, score)
+            );
           }}
         />
       ) : (

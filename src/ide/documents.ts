@@ -64,11 +64,12 @@ export function saveDocument(fs: VirtualFileSystem, document: EditorDocument) {
       document,
       message: "File changed outside the IDE. Reload the tab to use the current file."
     };
-  if (text === saved) return { document, message: "Already saved." };
+  if (text === saved && !fs.hasPendingChanges())
+    return { document, message: "Already saved." };
 
-  const message = fs.write(path, text);
+  const message = fs.write(path, text, false, true);
   return {
-    document: fs.read(path) === text ? { ...document, saved: text } : document,
+    document: !message ? { ...document, saved: text } : document,
     message: message || `Saved ${fileName(path)}.`
   };
 }

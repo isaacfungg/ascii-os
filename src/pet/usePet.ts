@@ -1,13 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createProgressStorage } from "~/utils/progress-storage";
 import { useAnimationPreferences } from "~/shell/animation-preferences";
-import {
-  createPet,
-  minute,
-  readPet,
-  updatePet,
-  type PetAction,
-  type PetPose
-} from "./progress";
+import { minute, readPet, updatePet, type PetAction, type PetPose } from "./progress";
 
 const key = `ascii-os:neko-progress:v1:${new URL(".", document.baseURI).pathname}`;
 const activities = ["blink", "walk", "stretch"] as const;
@@ -19,49 +13,32 @@ const actionPoses: Partial<Record<PetAction["type"], PetPose>> = {
   reward: "happy"
 };
 
-function restorePet() {
-  const now = Date.now();
-  try {
-    return updatePet(readPet(localStorage.getItem(key), now), { type: "tick" }, now);
-  } catch {
-    return createPet(now);
-  }
-}
+const progress = createProgressStorage(key, (raw) => readPet(raw, Date.now()));
+const tick = () => progress.update((pet) => updatePet(pet, { type: "tick" }, Date.now()));
 
 export function usePet(hidden: boolean) {
-  const [pet, setPet] = useState(restorePet);
+  const pet = useSyncExternalStore(progress.subscribe, progress.getSnapshot);
   const [reaction, setReaction] = useState<PetPose>("idle");
-  const current = useRef(pet);
   const reactionTimer = useRef<number>();
   const motion = useAnimationPreferences((state) => state.preference);
 
   const act = (action: PetAction) => {
-    const previous = current.current;
-    const next = updatePet(previous, action, Date.now());
-    if (next !== previous) {
-      current.current = next;
-      setPet(next);
-      const pose = actionPoses[action.type];
-      if (pose) {
-        setReaction(pose);
-        window.clearTimeout(reactionTimer.current);
-        reactionTimer.current = window.setTimeout(
-          () => setReaction("idle"),
-          pose === "play" ? 2500 : 1400
-        );
-      }
+    void progress.update((latest) => updatePet(latest, action, Date.now()));
+    const pose = actionPoses[action.type];
+    if (pose) {
+      setReaction(pose);
+      window.clearTimeout(reactionTimer.current);
+      reactionTimer.current = window.setTimeout(
+        () => setReaction("idle"),
+        pose === "play" ? 2500 : 1400
+      );
     }
   };
 
   useEffect(() => {
-    try {
-      localStorage.setItem(key, JSON.stringify(pet));
-    } catch {
-      // The current session still works when storage is unavailable.
-    }
-  }, [pet]);
-
-  useEffect(() => () => window.clearTimeout(reactionTimer.current), []);
+    void tick();
+    return () => window.clearTimeout(reactionTimer.current);
+  }, []);
 
   useEffect(() => {
     if (hidden) return;
@@ -69,12 +46,9 @@ export function usePet(hidden: boolean) {
     const sync = () => {
       window.clearTimeout(timer);
       if (document.hidden) return;
+      void tick();
       const now = Date.now();
-      const previous = current.current;
-      const next = updatePet(previous, { type: "tick" }, now);
-      current.current = next;
-      setPet(next);
-      const delay = next.sleepUntil > now ? next.sleepUntil - now : minute;
+      const delay = pet.sleepUntil > now ? pet.sleepUntil - now : minute;
       timer = window.setTimeout(sync, delay);
     };
     sync();

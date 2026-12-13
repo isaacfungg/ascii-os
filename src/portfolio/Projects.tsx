@@ -158,6 +158,7 @@ export default function Projects() {
               {portfolio.projects.map((entry, index) => (
                 <article
                   className="projects-card ascii-scan"
+                  data-neko-platform={`project-${entry.id}`}
                   key={entry.id}
                   onClick={(event) => {
                     if (event.target instanceof Element && event.target.closest("button"))
