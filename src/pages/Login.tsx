@@ -38,22 +38,9 @@ export default function Login({
           <label htmlFor="desktop-password">
             Password <span>(optional)</span>
           </label>
-          <input
-            id="desktop-password"
-            type="password"
-            autoComplete="off"
-            aria-describedby="desktop-sign-in-help"
-            autoFocus
-          />
+          <input id="desktop-password" type="password" autoComplete="off" autoFocus />
           <BracketButton type="submit">Sign In</BracketButton>
         </form>
-        <p id="desktop-sign-in-help">Simulated sign-in. Leave the password blank.</p>
-        <a
-          className="underline"
-          href={`${import.meta.env.BASE_URL}portfolio-summary.html`}
-        >
-          View portfolio summary
-        </a>
       </section>
       <nav className="os-power-controls" aria-label="Power controls">
         <button className="os-action" onClick={sleep}>
