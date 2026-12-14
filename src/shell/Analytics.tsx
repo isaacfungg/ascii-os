@@ -19,7 +19,8 @@ function readChoice() {
 function enabled(choice: Choice | undefined) {
   return (
     production &&
-    choice !== "decline" &&
+    useConsent.getState().eligible &&
+    choice === "allow" &&
     !("globalPrivacyControl" in navigator && navigator.globalPrivacyControl === true)
   );
 }
@@ -27,10 +28,14 @@ function enabled(choice: Choice | undefined) {
 const useConsent = create<{
   choice: Choice | undefined;
   temporary: boolean;
+  eligible: boolean;
+  checked: boolean;
   choose: (choice: Choice) => void;
 }>((set) => ({
   choice: production ? readChoice() : undefined,
   temporary: false,
+  eligible: false,
+  checked: false,
   choose(choice) {
     try {
       localStorage.setItem(key, choice);
@@ -42,7 +47,7 @@ const useConsent = create<{
 }));
 
 export function AnalyticsSettings() {
-  const { choice, choose, temporary } = useConsent();
+  const { choice, choose, temporary, eligible, checked } = useConsent();
   const active = enabled(choice);
   return (
     <>
@@ -53,20 +58,29 @@ export function AnalyticsSettings() {
       <p role="status">
         {!production
           ? "Unavailable outside production"
-          : !enabled(undefined)
-            ? "Off · Global Privacy Control"
-            : active
-              ? choice === "allow"
-                ? "On"
-                : "On by default"
-              : "Off"}
+          : !checked
+            ? "Checking availability"
+            : !eligible
+              ? "Unavailable in this region"
+              : "globalPrivacyControl" in navigator &&
+                  navigator.globalPrivacyControl === true
+                ? "Off · Global Privacy Control"
+                : active
+                  ? choice === "allow"
+                    ? "On"
+                    : "On by default"
+                  : "Off"}
         {temporary && " · Could not save preference"}
       </p>
-      {enabled(undefined) && (
-        <BracketButton onClick={() => choose(active ? "decline" : "allow")}>
-          {active ? "Disable analytics" : "Enable analytics"}
-        </BracketButton>
-      )}
+      {production &&
+        eligible &&
+        !(
+          "globalPrivacyControl" in navigator && navigator.globalPrivacyControl === true
+        ) && (
+          <BracketButton onClick={() => choose(active ? "decline" : "allow")}>
+            {active ? "Disable analytics" : "Enable analytics"}
+          </BracketButton>
+        )}
       <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">
         Privacy policy
       </a>
@@ -75,7 +89,21 @@ export function AnalyticsSettings() {
 }
 
 export function Analytics() {
-  const { choice } = useConsent();
+  const { choice, eligible } = useConsent();
+  useEffect(() => {
+    if (!production) return;
+    const controller = new AbortController();
+    fetch("/api/analytics-policy", { cache: "no-store", signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : Promise.reject()))
+      .then((policy) =>
+        useConsent.setState({ eligible: policy.eligible === true, checked: true })
+      )
+      .catch(() => {
+        if (!controller.signal.aborted)
+          useConsent.setState({ eligible: false, checked: true });
+      });
+    return () => controller.abort();
+  }, []);
   useEffect(() => {
     if (!production) return;
     const sync = () => useConsent.setState({ choice: readChoice(), temporary: false });
@@ -92,7 +120,7 @@ export function Analytics() {
       window.removeEventListener("pageshow", restore);
     };
   }, []);
-  if (!enabled(choice)) return null;
+  if (!eligible || !enabled(choice)) return null;
   return (
     <iframe
       hidden
