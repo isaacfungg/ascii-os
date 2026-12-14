@@ -9,7 +9,7 @@ const resourcePolicy = [
   "default-src 'self'",
   "base-uri 'none'",
   "object-src 'none'",
-  "frame-src 'none'",
+  "frame-src https://www.isaac-fung.com/analytics.html",
   "worker-src 'self'",
   "form-action 'none'",
   "font-src 'self'",

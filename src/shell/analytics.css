@@ -1,0 +1,20 @@
+.analytics-choice {
+  position: fixed;
+  z-index: 10000;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px;
+  width: min(360px, 100vw - 24px);
+  padding: 12px;
+  color: var(--os-text);
+  background: var(--os-bg);
+  border: 2px solid currentColor;
+  border-radius: var(--os-radius);
+  font: 500 14px/1.4 var(--os-font);
+}
+.analytics-choice button {
+  margin: 10px 10px 0 0;
+  padding: 6px 10px;
+  border: 1px solid currentColor;
+  border-radius: var(--os-button-radius);
+}
+.analytics-choice button:focus-visible { outline: 2px dashed currentColor; outline-offset: 2px; }

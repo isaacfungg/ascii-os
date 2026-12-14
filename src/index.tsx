@@ -1,3 +1,4 @@
+import { Analytics } from "~/shell/Analytics";
 import { CrtSignalFilter } from "~/shell/CrtSignalFilter";
 import { syncAnimationPreferences } from "~/shell/animation-preferences";
 import { AsciiLoading } from "~/shell/AsciiUI";
@@ -64,6 +65,7 @@ root.render(
     <CrtSignalFilter />
     <ShellRecovery>
       <App />
+      <Analytics />
     </ShellRecovery>
   </React.StrictMode>
 );

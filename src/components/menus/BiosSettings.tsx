@@ -1,3 +1,4 @@
+import { AnalyticsSettings } from "~/shell/Analytics";
 import { useNekoVisibility } from "~/pet/visibility";
 import { uiScales } from "~/shell/visual-preferences";
 import { animationPreferences } from "~/shell/animation-mode";
@@ -17,7 +18,14 @@ import {
 } from "~/shell/AsciiUI";
 import "~/styles/bios-settings.css";
 
-const tabs = ["Appearance", "Animations", "Desktop", "Sound", "System"] as const;
+const tabs = [
+  "Appearance",
+  "Animations",
+  "Desktop",
+  "Sound",
+  "System",
+  "Privacy"
+] as const;
 
 const computer = String.raw`  .-----------------.
   | .-------------. |
@@ -251,6 +259,7 @@ export default function BiosSettings({
               </div>
             </>
           )}
+          {name === "Privacy" && <AnalyticsSettings />}
           {name === "System" && (
             <>
               <div className="bios-system-profile">
