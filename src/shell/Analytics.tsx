@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { BracketButton } from "./AsciiUI";
-import "./analytics.css";
 
 const production =
   import.meta.env.PROD && location.origin === "https://www.isaac-fung.com";
@@ -13,8 +12,16 @@ function readChoice() {
     const value = localStorage.getItem(key);
     if (value === "allow" || value === "decline") return value;
   } catch {
-    // No tracking by default when storage is unavailable.
+    return "decline";
   }
+}
+
+function enabled(choice: Choice | undefined) {
+  return (
+    production &&
+    choice !== "decline" &&
+    !("globalPrivacyControl" in navigator && navigator.globalPrivacyControl === true)
+  );
 }
 
 const useConsent = create<{
@@ -36,6 +43,7 @@ const useConsent = create<{
 
 export function AnalyticsSettings() {
   const { choice, choose, temporary } = useConsent();
+  const active = enabled(choice);
   return (
     <>
       <h2>Privacy &amp; Analytics</h2>
@@ -45,14 +53,18 @@ export function AnalyticsSettings() {
       <p role="status">
         {!production
           ? "Unavailable outside production"
-          : choice === "allow"
-            ? "Allowed"
-            : "Off"}
+          : !enabled(undefined)
+            ? "Off · Global Privacy Control"
+            : active
+              ? choice === "allow"
+                ? "On"
+                : "On by default"
+              : "Off"}
         {temporary && " · Could not save preference"}
       </p>
-      {production && (
-        <BracketButton onClick={() => choose(choice === "allow" ? "decline" : "allow")}>
-          {choice === "allow" ? "Withdraw consent" : "Allow analytics"}
+      {enabled(undefined) && (
+        <BracketButton onClick={() => choose(active ? "decline" : "allow")}>
+          {active ? "Disable analytics" : "Enable analytics"}
         </BracketButton>
       )}
       <a className="underline" href="/privacy" target="_blank" rel="noopener noreferrer">
@@ -63,7 +75,7 @@ export function AnalyticsSettings() {
 }
 
 export function Analytics() {
-  const { choice, choose } = useConsent();
+  const { choice } = useConsent();
   useEffect(() => {
     if (!production) return;
     const sync = () => useConsent.setState({ choice: readChoice(), temporary: false });
@@ -80,30 +92,19 @@ export function Analytics() {
       window.removeEventListener("pageshow", restore);
     };
   }, []);
-  if (!production || choice === "decline") return null;
-  if (choice === "allow")
-    return (
-      <iframe
-        hidden
-        title="Optional company analytics"
-        sandbox="allow-scripts"
-        referrerPolicy="no-referrer"
-        src="/analytics.html"
-        onLoad={(event) => {
-          // Opaque sandbox origins require '*'. Send only the consent signal.
-          if (useConsent.getState().choice === "allow")
-            event.currentTarget.contentWindow?.postMessage("allow-analytics", "*");
-        }}
-      />
-    );
+  if (!enabled(choice)) return null;
   return (
-    <aside className="analytics-choice" aria-label="Optional analytics">
-      <p>
-        Allow Isaac Fung to use Leadfeeder to identify visiting companies from your IP
-        address, browser and visit data? Change anytime in BIOS → Privacy.
-      </p>
-      <BracketButton onClick={() => choose("decline")}>Decline</BracketButton>
-      <BracketButton onClick={() => choose("allow")}>Allow</BracketButton>
-    </aside>
+    <iframe
+      hidden
+      title="Optional company analytics"
+      sandbox="allow-scripts"
+      referrerPolicy="no-referrer"
+      src="/analytics.html"
+      onLoad={(event) => {
+        // Opaque sandbox origins require '*'. Send only the consent signal.
+        if (enabled(useConsent.getState().choice))
+          event.currentTarget.contentWindow?.postMessage("allow-analytics", "*");
+      }}
+    />
   );
 }
